@@ -25,7 +25,7 @@
       "name": "Centinela del Alcázar",
       "city": "toledo",
       "ability": "lock",
-      "text": "Si hay rivales aquí y ninguno tenía menos cartas que tú, bloquea el territorio una ronda.",
+      "text": "Bloquea este territorio una ronda. No puedes jugarlo boca arriba donde vas por delante.",
       "prompt": "A Castilian sentinel in mail and kettle helmet with a halberd lowers the iron portcullis of the medieval Alcázar of Toledo (a square stone keep with round corner towers, not a Renaissance palace), a heavy key ring at his belt."
     },
     {
@@ -73,7 +73,7 @@
       "name": "Portero de la Alhambra",
       "city": "granada",
       "ability": "lock",
-      "text": "Si hay rivales aquí y ninguno tenía menos cartas que tú, bloquea el territorio una ronda.",
+      "text": "Bloquea este territorio una ronda. No puedes jugarlo boca arriba donde vas por delante.",
       "prompt": "A Nasrid guard with a spear and round leather shield closes the great wooden doors of the Gate of Justice of the Alhambra (horseshoe arch with the carved hand and key), at dusk."
     },
     {
