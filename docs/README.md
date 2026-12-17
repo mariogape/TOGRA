@@ -17,8 +17,10 @@ recoge lo que se sabía en su fecha; los más antiguos tienen arriba una nota qu
 | [`evaluacion/produccion.md`](evaluacion/produccion.md), [`produccion-g1.md`](evaluacion/produccion-g1.md), [`produccion-recuento.md`](evaluacion/produccion-recuento.md) | Mediciones de la versión de producción, tomadas el 16-12-2026 mientras se fijaba. Son la salida del evaluador, sin comentar; las listas que se midieron son `scripts/listas/variantes-produccion*.txt` |
 | [`evaluacion/datos/`](evaluacion/datos/) | Las mediciones guardadas, una por variante y etiqueta. Las lee y las escribe `npm run evaluar` |
 
-El reglamento de la versión de producción, para jugar en mesa, está en preparación.
-<!-- REGLAMENTO-PENDIENTE -->
+El reglamento de la versión de producción, para jugar en mesa, es
+[`imprenta/reglamento/pdf/TOGRA-reglamento-pantalla.pdf`](../imprenta/reglamento/pdf/TOGRA-reglamento-pantalla.pdf).
+Su texto está en [`imprenta/reglamento/contenido.py`](../imprenta/reglamento/contenido.py) y se maqueta con
+`python imprenta/reglamento/reglamento.py` (ver [`imprenta/README.md`](../imprenta/README.md)).
 
 ## Anteriores a la versión de producción
 

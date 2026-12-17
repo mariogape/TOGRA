@@ -24,8 +24,14 @@ lista `PRODUCTION` de [`src/rules/config.ts`](src/rules/config.ts) y es la que v
 aplicación. El reglamento original y las demás variantes que se probaron siguen disponibles en la
 pantalla de preparación.
 
-El reglamento de la versión de producción, para jugar en mesa, está en preparación.
-<!-- REGLAMENTO-PENDIENTE -->
+El **reglamento** de la versión de producción, para jugar en mesa con la baraja física, es un cuadernillo
+A6 de 32 páginas:
+
+- [Leerlo en pantalla](imprenta/reglamento/pdf/TOGRA-reglamento-pantalla.pdf).
+- [Imprimirlo en casa](imprenta/reglamento/pdf/TOGRA-reglamento-cuadernillo-A4.pdf): cuatro hojas A4 a
+  doble cara que se cortan, se doblan y se grapan; la última página explica cómo.
+- [Llevarlo a una imprenta](imprenta/reglamento/pdf/TOGRA-reglamento-imprenta.pdf): páginas sueltas con
+  3 mm de sangrado.
 
 ## Requisitos
 
@@ -102,14 +108,13 @@ documentos, en español.
 
 ## La baraja física y la aplicación
 
-Hoy no son iguales:
+Llevan las mismas cartas: 68 de mano (el Trujamán del Rey, *Royal Interpreter*, está retirado de las dos) y
+20 territorios, dos de cada uno de los 10 lugares. Una prueba (`tests/produccion.test.ts`) comprueba que la
+baraja de la aplicación coincide con la de imprenta.
 
-| | Aplicación (versión de producción) | Baraja física |
-|---|---|---|
-| Cartas de mano | 72 | 68 |
-| Trujamán del Rey (*Royal Interpreter*) | 4 copias | Retirada: 0 copias |
-| Territorios | 10 | 10 |
-| Imágenes | Las cartas originales, con nombres y textos en inglés. Las cartas nuevas (Volteador y Alguacil) se dibujan con un esquema, sin ilustración | Ilustraciones nuevas, con nombres y textos en español |
+Lo que cambia es el aspecto: la aplicación usa las cartas originales, con nombres y textos en inglés, y dibuja
+con un esquema, sin ilustración, las cartas nuevas (Volteador y Alguacil); la baraja física lleva ilustraciones
+nuevas, con nombres y textos en español.
 
 La baraja de la aplicación sale de la variante `mazo-produccion` de `src/rules/config.ts`; la de imprenta,
 de `imprenta/plantillas/copias.json`.
@@ -149,5 +154,14 @@ Anteriores a la versión de producción e históricos:
   de la licencia y los avisos de copyright están en [`imprenta/fuentes/OFL.txt`](imprenta/fuentes/OFL.txt)
   y en los paquetes `@fontsource`.
 
-<!-- LICENCIA-PENDIENTE -->
-La licencia se añadirá antes de publicar.
+## Licencia
+
+Copyright © 2026 mariopeces. El uso comercial queda reservado al autor.
+
+- El código tiene licencia [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.md):
+  se puede usar, estudiar y modificar para fines no comerciales.
+- Las reglas tal como están escritas, el reglamento, las cartas, las ilustraciones y la documentación
+  tienen licencia [CC BY-NC-ND 4.0](LICENSES/CC-BY-NC-ND-4.0.txt): se pueden copiar y compartir sin
+  modificar, citando al autor y sin fines comerciales.
+
+El detalle, carpeta a carpeta, está en [`LICENSE.md`](LICENSE.md).

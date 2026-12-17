@@ -1,6 +1,34 @@
 # Imprenta de TOGRA
 
-Todo lo necesario para imprimir y cortar la baraja física de la versión de producción, en A4 o en A3.
+Todo lo necesario para imprimir y cortar la baraja física de la versión de producción, en A4 o en A3, y
+su reglamento.
+
+## El reglamento: `reglamento/`
+
+Un cuadernillo A6 (105 × 148 mm) de 32 páginas, grapado, con la misma línea gráfica que las cartas. Los
+PDF están en `reglamento/pdf/`:
+
+| Archivo | Para qué |
+|---|---|
+| `TOGRA-reglamento-pantalla.pdf` | Leerlo en pantalla: páginas al tamaño de corte |
+| `TOGRA-reglamento-cuadernillo-A4.pdf` | Imprimirlo en casa: 4 hojas A4 a doble cara y una última hoja con las instrucciones de montaje |
+| `TOGRA-reglamento-imprenta.pdf` | Una imprenta: 32 páginas sueltas de 111 × 154 mm, con 3 mm de sangrado por lado y la caja de corte marcada |
+
+Para montar el cuadernillo en casa: imprime a doble cara, a tamaño real (100 %) y volteando por el borde
+largo; corta cada hoja por la mitad; apila las medias hojas en orden; dobla y grapa en el lomo. Una
+impresora doméstica deja unos milímetros en blanco en los bordes de la hoja: el texto queda dentro.
+
+El texto está en `reglamento/contenido.py`, las piezas de maqueta en `reglamento/maqueta.py` y
+`reglamento/reglamento.py` genera los tres PDF y comprueba que ninguna página desborda ni usa letra de
+menos de 8 puntos:
+
+```
+python imprenta/reglamento/reglamento.py            # comprueba la maqueta y rehace los tres PDF
+python imprenta/reglamento/reglamento.py revisar    # además, una imagen por página en reglamento/_revision/
+```
+
+Las reglas que cuenta son las de la versión de producción (`PRODUCTION` en `src/rules/config.ts`). Si
+cambian, hay que cambiar el texto a mano.
 
 ## Para imprimir: `para-imprimir-A4/` y `para-imprimir-A3/`
 
@@ -35,10 +63,11 @@ Cada carpeta solo tiene lo que se imprime, con los mismos nombres:
 | | Corte | Con sangrado en A4 | Con sangrado en A3 | Cantidad |
 |---|---|---|---|---|
 | Cartas de mano | 63 × 88 mm (póker) | 67 × 92 mm | 69 × 94 mm | 68 + 40 de repuesto = **108** |
-| Territorios | 70 × 120 mm (tarot) | 74 × 124 mm | 76 × 126 mm | 10 + 10 de repuesto = **20** |
+| Territorios | 70 × 120 mm (tarot) | 74 × 124 mm | 76 × 126 mm | 10 lugares × 2 = **20** |
 
-- **Baraja**: 68 cartas de mano de 20 tipos. El Trujamán del Rey se ha retirado: tiene 0 copias en `plantillas/copias.json` y no se maqueta ni se imprime (su texto e ilustración siguen en el repo).
-- **Repuesto**: dos copias más de cada tipo de carta de mano y una más de cada territorio. Así las hojas salen llenas, sin huecos, tanto en A4 como en A3.
+- **Baraja**: 68 cartas de mano de 20 tipos. El Trujamán del Rey se ha retirado, también de la aplicación: tiene 0 copias en `plantillas/copias.json` y no se maqueta ni se imprime (su texto e ilustración siguen en el repo).
+- **Territorios**: el juego usa los 20, dos cartas de cada uno de los 10 lugares (decisión del autor, 17-12-2026). No llevan repuesto.
+- **Repuesto**: dos copias más de cada tipo de carta de mano. Así las hojas salen llenas, sin huecos, tanto en A4 como en A3.
 - **Sangrado**: 3 mm por lado en A3; en A4 se recorta a 2 mm para que quepan 3 × 3 cartas (los PNG de `cartas/` llevan 3 mm). El texto y los puntos quedan a más de 4 mm del corte.
 - **Esquinas** redondeadas de 3 mm.
 - **Color**: las ilustraciones están en RGB (sRGB). Al pasar a CMYK, los naranjas y azules saturados pueden apagarse un poco.
@@ -55,6 +84,7 @@ No se imprime. Es lo que hace falta para rehacer las cartas o los PDF.
 | `cartas/` | Cartas maquetadas a 300 ppp con 3 mm de sangrado: anversos, `reverso.png` y `reverso-territorio.png` |
 | `plantillas/` | Scripts: `render.py` (maqueta), `lacre.py` (plantilla), `reversos.py` (prolonga la celosía de los reversos), `tirada.py` (PDF de impresión), `copias.json`, `puntos.json`, `traer.py` y `portapapeles.ps1` (traer ilustraciones) |
 | `fuentes/` | IM Fell English SC, EB Garamond y Cinzel, con licencia SIL Open Font License 1.1 (`fuentes/OFL.txt`) |
+| `reglamento/` | El reglamento: texto (`contenido.py`), maqueta (`maqueta.py`), generador (`reglamento.py`) y los PDF (`pdf/`) |
 | `requirements.txt` | Dependencias de Python de los scripts |
 
 Las pruebas de maqueta, de estilo y de color que se descartaron, y los scripts y fuentes que solo servían
