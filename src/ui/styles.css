@@ -1,0 +1,1700 @@
+/* TOGRA · interfaz
+   La mesa toma su aspecto del reverso de las cartas: naranja de Toledo a un lado,
+   azul de Granada al otro, tinta oscura y líneas doradas. */
+
+:root {
+  --tinta: #17100b;
+  --tinta-2: #24180f;
+  --noche: #10202f;
+  --pergamino: #f3e6c8;
+  --pergamino-2: #d9c9a3;
+  --oro: #c9a45c;
+  --oro-2: #8f7238;
+  --toledo: #e2802d;
+  --toledo-2: #7b3a13;
+  --granada: #2274b8;
+  --granada-2: #123f60;
+  --flex: #928b7c;
+  --alerta: #e2553d;
+  --panel: rgb(20 14 10 / 0.78);
+  --linea: rgb(201 164 92 / 0.32);
+
+  --display: 'Josefin Sans', 'Trebuchet MS', sans-serif;
+  --texto: 'PT Serif', Georgia, serif;
+
+  --hw: clamp(84px, 14.5vh, 132px);
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--texto);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--pergamino);
+  background:
+    radial-gradient(110% 85% at 0% 0%, var(--toledo-2) 0%, transparent 58%),
+    radial-gradient(110% 85% at 100% 100%, var(--granada-2) 0%, transparent 60%),
+    var(--tinta);
+  background-attachment: fixed;
+}
+
+/* Lacería dorada muy tenue, como el borde del reverso. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a45c' stroke-width='1.2'%3E%3Cpath d='M36 6l8.8 21.2L66 36l-21.2 8.8L36 66l-8.8-21.2L6 36l21.2-8.8z'/%3E%3Cpath d='M14.8 14.8l21.2 8.8 21.2-8.8-8.8 21.2 8.8 21.2-21.2-8.8-21.2 8.8 8.8-21.2z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+h1,
+h2,
+h3,
+button,
+select,
+input,
+legend,
+summary,
+.wordmark {
+  font-family: var(--display);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.muted {
+  color: var(--pergamino-2);
+  opacity: 0.8;
+}
+
+small {
+  display: block;
+  font-family: var(--texto);
+  font-size: 0.82rem;
+  color: var(--pergamino-2);
+  opacity: 0.85;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pergamino);
+  outline-offset: 2px;
+}
+
+.card-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7% / 5%;
+  user-select: none;
+}
+
+/* Carta de prueba sin ilustración: mismo esquema que las originales. */
+.proto {
+  container-type: inline-size;
+  aspect-ratio: 1 / 1.44;
+  display: grid;
+  grid-template-rows: 62% 9% 13% 16%;
+  overflow: hidden;
+  border: 2px solid var(--toledo);
+  background: #3a1e0e;
+  color: var(--pergamino);
+  text-align: center;
+  font-family: var(--display);
+}
+
+.proto-granada {
+  border-color: var(--granada);
+  background: #10263a;
+}
+
+.proto-art {
+  display: grid;
+  place-items: center;
+  font-size: 34cqw;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.06) 0 6cqw, transparent 6cqw 12cqw),
+    linear-gradient(160deg, #f0a24a, #a8551c);
+}
+
+.proto-granada .proto-art {
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.06) 0 6cqw, transparent 6cqw 12cqw),
+    linear-gradient(160deg, #3d7fb5, #143a5c);
+}
+
+.proto-name {
+  display: grid;
+  place-items: center;
+  font-size: 7.4cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.proto-points {
+  display: grid;
+  place-items: center;
+  background: #fff;
+}
+
+.proto-points .pip {
+  width: 8cqw;
+  height: 8cqw;
+}
+
+.proto-text {
+  display: grid;
+  place-items: center;
+  font-family: var(--texto);
+  font-size: 5.6cqw;
+  padding: 0 3cqw;
+}
+
+/* ───────── Botones y controles ───────── */
+
+.btn {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0.55em 1.05em 0.42em;
+  color: var(--pergamino);
+  background: rgb(243 230 200 / 0.06);
+  border: 1px solid var(--oro);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgb(243 230 200 / 0.16);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  color: var(--tinta);
+  background: var(--oro);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #dcb970;
+}
+
+.btn-small {
+  font-size: 0.8rem;
+  padding: 0.4em 0.7em 0.28em;
+}
+
+.btn-big {
+  font-size: 1.15rem;
+  padding: 0.75em 1.4em 0.6em;
+  align-self: flex-start;
+}
+
+.icon-btn {
+  background: none;
+  border: 0;
+  color: var(--pergamino);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0.3em 0.5em;
+}
+
+input,
+select {
+  font-size: 0.95rem;
+  color: var(--pergamino);
+  background: rgb(0 0 0 / 0.35);
+  border: 1px solid var(--linea);
+  border-radius: 3px;
+  padding: 0.5em 0.6em 0.38em;
+  min-width: 0;
+}
+
+select:disabled {
+  opacity: 0.35;
+}
+
+.wordmark {
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.22em;
+  color: var(--pergamino);
+}
+
+.wordmark-big {
+  font-size: clamp(3rem, 7vw, 5.2rem);
+  line-height: 0.95;
+  letter-spacing: 0.16em;
+  /* Las dos ciudades en el propio nombre. */
+  background: linear-gradient(100deg, var(--toledo) 8%, var(--pergamino) 50%, #5aa6e0 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ───────── Preparación ───────── */
+
+.setup {
+  position: relative;
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.setup-art img {
+  width: 100%;
+  max-width: 420px;
+  display: block;
+  margin: 0 auto;
+  border-radius: 10px;
+  box-shadow: 0 30px 60px rgb(0 0 0 / 0.55);
+  transform: rotate(-2.5deg);
+}
+
+.setup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+}
+
+.setup-tag {
+  font-size: 1.15rem;
+  margin-top: 0.6rem;
+  max-width: 34ch;
+}
+
+fieldset {
+  border: 0;
+  border-top: 1px solid var(--linea);
+  margin: 0;
+  padding: 0.9rem 0 0;
+}
+
+legend {
+  padding: 0 0.6rem 0 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--oro);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--oro);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 0.9rem;
+}
+
+.segmented button {
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 0.5em 1.25em 0.36em;
+  background: none;
+  color: var(--pergamino);
+  border: 0;
+  border-right: 1px solid var(--linea);
+  cursor: pointer;
+}
+
+.segmented button:last-child {
+  border-right: 0;
+}
+
+.segmented button.is-on {
+  background: var(--oro);
+  color: var(--tinta);
+}
+
+.seats {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.seats li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.team-chip {
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.3em 0.6em 0.18em;
+  border-radius: 2px;
+  color: #fff;
+}
+
+.team-0 {
+  background: var(--toledo);
+  color: var(--tinta);
+}
+
+.team-1 {
+  background: var(--granada);
+}
+
+.hint {
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--pergamino-2);
+  margin-top: 0.6rem;
+}
+
+.row {
+  margin-top: 0.2rem;
+}
+
+.row-split {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 0.8rem;
+}
+
+.row-split label {
+  display: grid;
+  gap: 0.25rem;
+  font-family: var(--display);
+  font-size: 0.85rem;
+  color: var(--pergamino-2);
+}
+
+.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  cursor: pointer;
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+.check input {
+  margin-top: 0.2rem;
+  accent-color: var(--oro);
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+
+.variants {
+  border-top: 1px solid var(--linea);
+  padding-top: 0.8rem;
+}
+
+.variants summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--oro);
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+}
+
+.variants summary .muted {
+  font-family: var(--texto);
+  font-weight: 400;
+  font-size: 0.88rem;
+}
+
+.variants[open] {
+  max-height: 46vh;
+  overflow: auto;
+  padding-right: 0.4rem;
+}
+
+.variant-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.variant-group h3 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--pergamino-2);
+  margin: 1rem 0 0.5rem;
+  padding-bottom: 0.15rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.variants ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.7rem 1.4rem;
+}
+
+.variant-presets .hint {
+  flex: 1 1 100%;
+  margin-top: 0;
+}
+
+.open-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.6rem;
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--oro);
+  border-radius: 3px;
+}
+
+.open-choices .hint {
+  flex: 1 1 100%;
+  margin-top: 0;
+}
+
+.open-choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+.open-choices .segmented {
+  margin-bottom: 0;
+}
+
+.open-choices .segmented button {
+  font-size: 0.95rem;
+  padding: 0.3em 0.9em 0.2em;
+}
+
+/* La baraja son pocas filas: se despliega entera en vez de tener su propio desplazamiento. */
+.deck-editor[open] {
+  max-height: none;
+  overflow: visible;
+}
+
+.deck-editor ul {
+  margin-top: 0.9rem;
+}
+
+.deck-row label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  font-family: var(--display);
+  font-weight: 600;
+}
+
+.deck-row small {
+  display: block;
+  font-family: var(--texto);
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--pergamino-2);
+}
+
+.deck-row input {
+  width: 4.2rem;
+  flex: none;
+  text-align: center;
+}
+
+.deck-row.is-out span {
+  opacity: 0.55;
+}
+
+.deck-row.is-edited input {
+  border-color: var(--oro);
+  color: var(--oro);
+}
+
+.problems {
+  color: #ffb4a4;
+  font-size: 0.92rem;
+}
+
+/* ───────── Mesa ───────── */
+
+.game {
+  /* Ancho de la carta de territorio: que quepan todas las columnas (--cols lo fija la mesa). */
+  --tw: clamp(88px, calc(((100vw - 380px) / var(--cols, 4) - 16px) / 1.45), 168px);
+  --th: calc(var(--tw) * 1.45);
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+.board {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-height: 0;
+  padding: 0.7rem 0.9rem 0.6rem;
+  gap: 0.6rem;
+}
+
+/* Jugadores */
+
+.players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.player {
+  position: relative;
+  flex: 1 1 150px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.7rem;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-left: 4px solid var(--pc);
+  border-radius: 3px;
+}
+
+.player.is-active {
+  border-color: var(--pergamino);
+  border-left-color: var(--pc);
+  background: rgb(243 230 200 / 0.13);
+}
+
+.player-id {
+  display: grid;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.player-id strong {
+  font-family: var(--display);
+  font-size: 1.02rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-id .muted {
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-id .team-chip {
+  font-size: 0.68rem;
+  padding: 0.12em 0.45em 0.02em;
+  margin-left: 0.35rem;
+}
+
+.player-terrs {
+  display: flex;
+  gap: 4px;
+}
+
+.terr-slot {
+  width: 22px;
+  height: 32px;
+  border: 1px dashed var(--oro-2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.terr-slot.is-won {
+  border: 1px solid var(--oro);
+}
+
+.terr-slot.is-exchanged {
+  display: grid;
+  place-items: center;
+  background: var(--oro);
+  color: var(--tinta);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.72rem;
+}
+
+.player-points {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--linea);
+}
+
+.player-points small {
+  font-size: 0.62rem;
+  font-weight: 400;
+}
+
+.turn-flag {
+  position: absolute;
+  top: -0.55rem;
+  left: 2.4rem;
+  font-family: var(--display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2em 0.6em 0.08em;
+  background: var(--pergamino);
+  color: var(--tinta);
+  border-radius: 2px;
+}
+
+/* Territorios */
+
+.table {
+  display: flex;
+  justify-content: safe center;
+  align-items: flex-start;
+  gap: 14px;
+  overflow: auto;
+  padding: 0.3rem 0.2rem 0.6rem;
+  min-height: 0;
+}
+
+.terr {
+  flex: none;
+  container-type: inline-size;
+  width: var(--th);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.terr-box {
+  position: relative;
+  width: var(--th);
+  height: var(--th);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+}
+
+.terr-box:disabled {
+  cursor: default;
+}
+
+.terr-card {
+  width: var(--tw);
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.5);
+  transition: transform 0.5s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+/* El reglamento marca el desafío girando el territorio 90°. */
+.terr.in-challenge .terr-card {
+  transform: rotate(90deg);
+  box-shadow: 0 0 0 3px var(--alerta), 0 10px 22px rgb(0 0 0 / 0.55);
+}
+
+.terr.is-locked .terr-card {
+  filter: saturate(0.35) brightness(0.62);
+}
+
+.lock-badge {
+  position: absolute;
+  font-size: calc(var(--tw) * 0.36);
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.8));
+}
+
+.terr.is-legal .terr-box {
+  cursor: pointer;
+  outline: 2px dashed var(--pergamino);
+  outline-offset: -2px;
+  background: rgb(243 230 200 / 0.1);
+}
+
+.terr.is-legal .terr-box:hover {
+  background: rgb(243 230 200 / 0.22);
+}
+
+.play-here {
+  position: absolute;
+  bottom: 6px;
+  max-width: calc(100% - 8px);
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 0.3em 0.7em 0.2em;
+  background: var(--pergamino);
+  color: var(--tinta);
+  border-radius: 2px;
+}
+
+.play-preview {
+  display: block;
+  font-family: var(--texto);
+  font-weight: 400;
+  font-size: 0.76rem;
+  line-height: 1.25;
+}
+
+.play-preview em {
+  display: block;
+  font-style: normal;
+  font-weight: 700;
+  color: #a02a16;
+}
+
+.terr-empty .terr-box {
+  border: 1px dashed var(--oro-2);
+  font-size: 0.8rem;
+  color: var(--pergamino-2);
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.terr-status {
+  min-height: 1.4rem;
+}
+
+.terr-name {
+  display: block;
+  font-family: var(--display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--toledo);
+}
+
+.terr.city-granada .terr-name {
+  border-left-color: var(--granada);
+}
+
+.status {
+  font-size: 0.76rem;
+  line-height: 1.3;
+  margin-top: 0.25rem;
+  padding: 0.3rem 0.45rem;
+  border-radius: 2px;
+}
+
+.status-challenge {
+  background: rgb(226 85 61 / 0.22);
+  border-left: 3px solid var(--alerta);
+}
+
+.status-lock {
+  background: rgb(0 0 0 / 0.4);
+  border-left: 3px solid var(--pergamino-2);
+}
+
+/* Pilas */
+
+.piles {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pile {
+  background: var(--panel);
+  border: 1px solid var(--linea);
+  border-top: 3px solid var(--pc);
+  border-radius: 3px;
+}
+
+.pile.is-leading {
+  border-color: var(--pergamino-2);
+  border-top-color: var(--pc);
+}
+
+.pile-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.22rem 0.4rem 0.12rem;
+  font-family: var(--display);
+  font-size: 0.8rem;
+}
+
+.pile-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pile-score {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.pile-bonus b {
+  margin-left: 0.2em;
+  color: var(--oro);
+}
+
+.pile-total {
+  font-weight: 700;
+  font-size: 1.02rem;
+  min-width: 1.5em;
+  text-align: center;
+  padding: 0.05em 0.3em 0;
+  border-radius: 2px;
+  background: rgb(243 230 200 / 0.14);
+}
+
+.pile.is-leading .pile-total {
+  background: var(--pergamino);
+  color: var(--tinta);
+}
+
+.strip {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.35rem;
+  height: 24px;
+  padding: 0 0.35rem 0 0;
+  border: 0;
+  border-top: 1px solid rgb(243 230 200 / 0.1);
+  background: none;
+  color: inherit;
+  font-family: var(--texto);
+  font-size: 0.72rem;
+  text-align: left;
+}
+
+.strip-art {
+  width: 22px;
+  height: 23px;
+  overflow: hidden;
+}
+
+.strip-art .card-img {
+  border-radius: 0;
+  width: 22px;
+  height: 32px;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.strip-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ability-icon {
+  font-size: 0.78rem;
+  line-height: 1;
+}
+
+.pips {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.pip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+.pip-toledo {
+  background: var(--toledo);
+}
+
+.pip-granada {
+  background: var(--granada);
+}
+
+.pip-flex {
+  background: var(--flex);
+}
+
+/* En columnas estrechas (5 o 6 territorios) se prescinde de la miniatura. */
+@container (max-width: 165px) {
+  .strip {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    padding-left: 0.35rem;
+  }
+
+  .strip-art {
+    display: none;
+  }
+
+  .pile-bonus {
+    display: none;
+  }
+}
+
+.strip.is-down .strip-name {
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.strip-art .proto {
+  width: 22px;
+  border-width: 1px;
+}
+
+.withdraw-btn {
+  width: calc(100% - 0.6rem);
+  margin: 0.3rem;
+}
+
+.strip.is-recent {
+  animation: recent 1.6s ease-out 1;
+  background: rgb(243 230 200 / 0.08);
+}
+
+@keyframes recent {
+  from {
+    background: rgb(243 230 200 / 0.55);
+  }
+  to {
+    background: rgb(243 230 200 / 0.08);
+  }
+}
+
+button.strip.is-target {
+  cursor: pointer;
+  background: rgb(226 85 61 / 0.2);
+  box-shadow: inset 0 0 0 1.5px var(--pergamino);
+}
+
+button.strip.is-target:hover {
+  background: rgb(226 85 61 / 0.45);
+}
+
+/* Aviso de acción */
+
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.9rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 3px;
+  background: var(--panel);
+  border: 1px solid var(--linea);
+}
+
+.prompt p {
+  flex: 1;
+  font-family: var(--display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  padding-top: 0.15em;
+}
+
+.prompt-last {
+  display: block;
+  font-family: var(--texto);
+  font-size: 0.82rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.prompt-act {
+  background: var(--pergamino);
+  color: var(--tinta);
+  border-color: var(--pergamino);
+}
+
+.prompt-act .btn:not(.btn-primary) {
+  color: var(--tinta);
+  border-color: var(--tinta);
+  background: none;
+}
+
+.prompt-act .btn-primary {
+  background: var(--tinta);
+  color: var(--pergamino);
+  border-color: var(--tinta);
+}
+
+.prompt-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Mano */
+
+.hand-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 1rem;
+  align-items: end;
+}
+
+.hand-meta {
+  grid-column: 1 / -1;
+  font-family: var(--display);
+  font-size: 0.85rem;
+  margin-bottom: 0.3rem;
+}
+
+.hand-owner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hand {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.65rem 0.25rem 0.3rem;
+}
+
+.hand-card {
+  flex: none;
+  width: var(--hw);
+  aspect-ratio: 1 / 1.44;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 7% / 5%;
+  cursor: pointer;
+  transition: transform 0.15s;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.5);
+}
+
+.hand-card .card-img {
+  height: 100%;
+  object-fit: cover;
+}
+
+.hand-card:disabled {
+  cursor: default;
+}
+
+.hand-card:disabled .card-img {
+  filter: brightness(0.6) saturate(0.7);
+}
+
+.hand-card.is-playable:hover {
+  transform: translateY(-0.4rem);
+}
+
+.hand-card.is-selected {
+  transform: translateY(-0.55rem);
+  box-shadow: 0 0 0 3px var(--pergamino), 0 12px 22px rgb(0 0 0 / 0.6);
+}
+
+.hand-empty {
+  align-self: center;
+}
+
+.stock {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.stock-pile {
+  width: calc(var(--hw) * 0.62);
+  display: grid;
+  gap: 0.2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pergamino-2);
+  font-family: var(--display);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+button.stock-pile {
+  cursor: pointer;
+}
+
+.stock-empty {
+  aspect-ratio: 1 / 1.45;
+  border: 1px dashed var(--oro-2);
+  border-radius: 5px;
+}
+
+/* ───────── Panel lateral ───────── */
+
+.side {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  min-height: 0;
+  padding: 0.8rem 0.9rem 0.6rem;
+  background: rgb(14 10 7 / 0.72);
+  border-left: 1px solid var(--linea);
+}
+
+.side-top {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.side-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.inspector {
+  min-height: 150px;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 0.7rem;
+}
+
+.detail h3 {
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.detail-text {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.detail-points {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.detail-points .pip {
+  width: 12px;
+  height: 12px;
+}
+
+.city-tag {
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.city-tag.city-toledo {
+  color: #f0a563;
+}
+
+.city-tag.city-granada {
+  color: #73b3e8;
+}
+
+.log {
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 0.4rem;
+}
+
+.log h2 {
+  font-size: 1rem;
+  color: var(--oro);
+  margin-bottom: 0.3rem;
+}
+
+.log-turn {
+  margin-bottom: 0.55rem;
+}
+
+.log-turn h3 {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--pergamino-2);
+  border-bottom: 1px solid var(--linea);
+  padding-bottom: 0.1rem;
+  margin-bottom: 0.15rem;
+}
+
+.log-who {
+  color: color-mix(in srgb, var(--pc) 55%, var(--pergamino));
+}
+
+.log-line {
+  font-size: 0.83rem;
+  line-height: 1.38;
+  padding: 0.08rem 0;
+}
+
+.tone-minor {
+  color: var(--pergamino-2);
+  opacity: 0.72;
+  font-size: 0.78rem;
+}
+
+.tone-challenge {
+  color: #ffb9a8;
+}
+
+.tone-conquer,
+.tone-over {
+  font-weight: 700;
+  color: var(--oro);
+}
+
+.seed {
+  font-size: 0.72rem;
+}
+
+/* ───────── Ventanas ───────── */
+
+.modal-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(8 6 4 / 0.66);
+}
+
+.veil-solid {
+  background: var(--tinta);
+}
+
+.modal {
+  width: min(520px, 100%);
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--tinta-2);
+  border: 1px solid var(--oro);
+  border-radius: 4px;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.7);
+}
+
+.modal-wide {
+  width: min(880px, 100%);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.2rem 0.6rem;
+  border-bottom: 1px solid var(--linea);
+}
+
+.modal-head h2 {
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+
+.modal-body {
+  padding: 1rem 1.2rem;
+  overflow: auto;
+  display: grid;
+  gap: 0.8rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.7rem 1.2rem 0.9rem;
+  border-top: 1px solid var(--linea);
+}
+
+.handoff {
+  align-items: center;
+  text-align: center;
+  gap: 0.8rem;
+  padding: 2rem 1.5rem;
+}
+
+/* Resolución de desafío */
+
+.resolve {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 1.2rem;
+}
+
+.resolve-terr {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  font-size: 0.85rem;
+}
+
+.resolve-rows {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.resolve-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'who math' 'cards math';
+  gap: 0.3rem 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--linea);
+  border-left: 5px solid var(--pc);
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.25);
+}
+
+.resolve-row.is-winner {
+  background: rgb(243 230 200 / 0.14);
+  border-color: var(--pergamino);
+  border-left-color: var(--pc);
+}
+
+.resolve-who {
+  grid-area: who;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--display);
+  font-size: 1.05rem;
+}
+
+.win-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2em 0.6em 0.08em;
+  background: var(--oro);
+  color: var(--tinta);
+  border-radius: 2px;
+}
+
+.resolve-cards {
+  grid-area: cards;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.mini-card {
+  width: 58px;
+}
+
+.resolve-math {
+  grid-area: math;
+  display: grid;
+  justify-items: end;
+  align-content: center;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.math-total {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 2.3rem;
+  line-height: 1;
+  margin-top: 0.15rem;
+}
+
+.math-bonus {
+  color: var(--oro);
+}
+
+.math-gain {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--pergamino);
+}
+
+.resolve-note {
+  font-style: italic;
+  font-size: 0.9rem;
+}
+
+/* Ojeador */
+
+.scout-choices {
+  display: flex;
+  justify-content: center;
+  gap: 1.2rem;
+}
+
+.scout-card {
+  width: 170px;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: none;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  color: var(--pergamino);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scout-card:hover:not(:disabled) {
+  border-color: var(--pergamino);
+  background: rgb(243 230 200 / 0.1);
+}
+
+/* Descartes */
+
+.discard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 0.8rem;
+}
+
+.discard-grid li {
+  position: relative;
+}
+
+.count-tag {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.15em 0.5em 0.02em;
+  background: var(--pergamino);
+  color: var(--tinta);
+  border-radius: 999px;
+}
+
+/* Reglas */
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  font-size: 0.92rem;
+}
+
+.rules h3 {
+  font-size: 1rem;
+  color: var(--oro);
+  margin: 0.9rem 0 0.3rem;
+}
+
+.rules h3:first-child {
+  margin-top: 0;
+}
+
+.rules ol {
+  list-style: decimal;
+  padding-left: 1.3rem;
+}
+
+.rules p + p {
+  margin-top: 0.5rem;
+}
+
+.rules-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.rules-list li {
+  display: grid;
+}
+
+.rules-list b {
+  font-family: var(--display);
+}
+
+/* Fin de partida */
+
+.final-board {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.final-board li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--linea);
+  border-left: 5px solid var(--pc);
+  border-radius: 3px;
+}
+
+.final-board li.is-winner {
+  background: rgb(243 230 200 / 0.14);
+  border-color: var(--pergamino);
+  border-left-color: var(--pc);
+}
+
+.final-who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--display);
+  font-size: 1.1rem;
+}
+
+.final-terrs {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.final-place {
+  min-width: 2.2rem;
+  font-size: 1.25rem;
+  color: var(--pergamino);
+}
+
+.final-score {
+  font-family: var(--body, inherit);
+  font-size: 0.95rem;
+}
+
+.mini-terr {
+  width: 52px;
+}
+
+.review-back {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+}
+
+.error-bar {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 30;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+  background: #5c1d14;
+  border: 1px solid var(--alerta);
+  border-radius: 3px;
+}
+
+/* ───────── Pantallas estrechas ───────── */
+
+@media (max-width: 980px) {
+  .game {
+    --tw: clamp(92px, 26vw, 132px);
+  }
+
+  .game {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 100%;
+  }
+
+  .board {
+    grid-template-rows: auto auto auto auto;
+  }
+
+  .table {
+    justify-content: flex-start;
+  }
+
+  .side {
+    border-left: 0;
+    border-top: 1px solid var(--linea);
+    grid-template-rows: auto auto 320px auto;
+  }
+
+  .setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .setup-art img {
+    max-width: 220px;
+  }
+
+  .row-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .seats li {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .resolve {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resolve-terr {
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Carta tapada (variante): etiqueta en la tira de la carta. */
+.strip-tag {
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.strip.is-covered {
+  outline: 1px dashed rgba(255, 255, 255, 0.35);
+  outline-offset: -2px;
+}
+
+.prompt-closing {
+  font-weight: 700;
+}

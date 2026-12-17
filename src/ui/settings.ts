@@ -1,0 +1,133 @@
+/**
+ * Ajustes de partida de la interfaz y su persistencia local.
+ */
+import { DIFFICULTY } from '../ai/index.ts';
+import { CARD_TYPES } from '../cards/catalog.ts';
+import { OFFICIAL, PRODUCTION, VARIANTS, validateConfig, withRules, type RuleConfig } from '../rules/config.ts';
+
+export interface Seat {
+  name: string;
+  kind: 'human' | 'ai';
+  /** Clave de DIFFICULTY. */
+  level: string;
+}
+
+export interface GameSettings {
+  seats: Seat[];
+  teams: boolean;
+  /** Claves de VARIANTS activas. */
+  variants: string[];
+  /** Copias por carta (clave del catálogo) fijadas a mano en el menú; mandan sobre las variantes. */
+  deck: Record<string, number>;
+  /** 'random' o índice de asiento. */
+  first: 'random' | number;
+  /** Semilla fija (vacío = aleatoria). */
+  seed: string;
+  /** Pausa entre jugadas de la IA, en ms. */
+  pace: number;
+}
+
+/** Colores de jugador: esmaltes heráldicos, distintos del naranja y el azul de las ciudades. */
+export const PLAYER_COLORS = [
+  { name: 'Gules', fill: '#b8343a', ink: '#fff4e2' },
+  { name: 'Sinople', fill: '#4f8a3f', ink: '#fff4e2' },
+  { name: 'Púrpura', fill: '#8756a6', ink: '#fff4e2' },
+  { name: 'Oro', fill: '#d9b23f', ink: '#2a1c0c' },
+  { name: 'Plata', fill: '#d6d2c4', ink: '#2a1c0c' },
+] as const;
+
+const DEFAULT_NAMES = ['Jugador', 'Isabel', 'Boabdil', 'Alfonso', 'Aixa'];
+
+export function defaultSeat(i: number): Seat {
+  return { name: DEFAULT_NAMES[i], kind: i === 0 ? 'human' : 'ai', level: 'normal' };
+}
+
+export const DEFAULT_SETTINGS: GameSettings = {
+  seats: [defaultSeat(0), defaultSeat(1)],
+  teams: false,
+  // Al abrir el juego viene cargada la versión de producción.
+  variants: [...PRODUCTION],
+  deck: {},
+  first: 'random',
+  seed: '',
+  pace: 900,
+};
+
+const KEY = 'togra.settings.v3';
+/** Ajustes guardados antes de que la versión de producción fuera la de por defecto. */
+const OLD_KEY = 'togra.settings.v2';
+
+/** Ajustes de la versión anterior: se conservan jugadores y ritmo, pero se cargan las reglas y la baraja de producción. */
+function migrate(old: string | null): string | null {
+  if (!old) return null;
+  try {
+    return JSON.stringify({ ...(JSON.parse(old) as object), variants: [...PRODUCTION], deck: {} });
+  } catch {
+    return null;
+  }
+}
+
+export function loadSettings(): GameSettings {
+  try {
+    const raw = localStorage.getItem(KEY) ?? migrate(localStorage.getItem(OLD_KEY));
+    if (!raw) return structuredClone(DEFAULT_SETTINGS);
+    const parsed = { ...structuredClone(DEFAULT_SETTINGS), ...(JSON.parse(raw) as Partial<GameSettings>) };
+    if (!Array.isArray(parsed.seats) || parsed.seats.length < 2 || parsed.seats.length > 5) return structuredClone(DEFAULT_SETTINGS);
+    parsed.seats = parsed.seats.map((s, i) => ({ ...defaultSeat(i), ...s, level: s.level in DIFFICULTY ? s.level : 'normal' }));
+    parsed.variants = parsed.variants.filter((k) => VARIANTS.some((v) => v.key === k));
+    const deck: Record<string, number> = {};
+    for (const [key, copies] of Object.entries(parsed.deck && typeof parsed.deck === 'object' ? parsed.deck : {})) {
+      if (CARD_TYPES.some((t) => t.key === key) && Number.isInteger(copies) && copies >= 0 && copies <= MAX_COPIES) deck[key] = copies;
+    }
+    parsed.deck = deck;
+    return parsed;
+  } catch {
+    return structuredClone(DEFAULT_SETTINGS);
+  }
+}
+
+export function saveSettings(s: GameSettings): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    // Sin almacenamiento disponible: los ajustes no se recuerdan.
+  }
+}
+
+/** Tope de copias de una misma carta que admite el editor de la baraja. */
+export const MAX_COPIES = 12;
+
+export function buildConfig(s: GameSettings): RuleConfig {
+  const patches = s.variants.map((k) => VARIANTS.find((v) => v.key === k)!.patch);
+  const cfg = withRules(OFFICIAL, ...patches, { deck: { copies: s.deck } });
+  cfg.teams = s.teams && s.seats.length % 2 === 0;
+  cfg.name = s.variants.length ? s.variants.join('+') : 'Oficial';
+  return cfg;
+}
+
+/** Copias de cada carta que fijan las variantes activas, sin contar los cambios hechos a mano. */
+export function variantCopies(s: GameSettings): Record<string, number> {
+  const cfg = buildConfig({ ...s, deck: {} });
+  return Object.fromEntries(CARD_TYPES.map((t) => [t.key, cfg.deck.copies[t.key] ?? t.copies]));
+}
+
+/** Copias de cada carta con las que se jugará la partida. */
+export function deckCopies(s: GameSettings): Record<string, number> {
+  return { ...variantCopies(s), ...s.deck };
+}
+
+export function deckSize(s: GameSettings): number {
+  return Object.values(deckCopies(s)).reduce((a, b) => a + b, 0);
+}
+
+export function settingsProblems(s: GameSettings): string[] {
+  const cfg = buildConfig(s);
+  const errs = validateConfig(cfg, s.seats.length);
+  const deal = s.seats.length * cfg.handSize + (s.seats.length - 1) * cfg.startCompensation;
+  if (deckSize(s) < deal + s.seats.length) {
+    errs.push(`La baraja tiene ${deckSize(s)} cartas: hacen falta al menos ${deal + s.seats.length} para repartir y empezar a robar.`);
+  }
+  if (s.seats.some((seat) => !seat.name.trim())) errs.push('Todos los jugadores necesitan un nombre.');
+  if (s.seed.trim() && !/^\d+$/.test(s.seed.trim())) errs.push('La semilla debe ser un número entero.');
+  return errs;
+}
