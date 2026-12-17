@@ -1,0 +1,36 @@
+# Dependencias y compilación
+node_modules/
+dist/
+.vite/
+
+# Resultados locales de simulación y registros
+results/
+*.log
+
+# Herramientas locales
+.playwright-mcp/
+.claude/
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+
+# Imprenta: material que no se versiona (ver imprenta/README.md)
+imprenta/para-imprimir-*/
+imprenta/pruebas/
+imprenta/referencias/
+imprenta/plantillas/variantes.py
+imprenta/plantillas/variantes2.py
+imprenta/fuentes/AlegreyaSans-Medium.ttf
+imprenta/fuentes/AlegreyaSansSC-ExtraBold.ttf
+imprenta/fuentes/BebasNeue.ttf
+imprenta/fuentes/GrenzeGotisch.ttf
+imprenta/fuentes/UncialAntiqua.ttf
+imprenta/reglamento/_cache/
+*.tmp.png
+
+# Sistema
+.DS_Store
+Thumbs.db
