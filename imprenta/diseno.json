@@ -17,7 +17,7 @@
       "name": "Emisario de Toledo",
       "city": "toledo",
       "ability": "messenger",
-      "text": "Mueve la última carta de una pila tuya a cualquier territorio no bloqueado.",
+      "text": "Mueve la última carta de otra pila tuya a otro territorio donde puedas jugar.",
       "prompt": "A royal messenger of King Pedro I of Castile in a red-and-gold tabard gallops on a chestnut horse across the medieval Alcántara bridge out of Toledo, holding up a sealed letter with a wax seal; the walled city behind him."
     },
     {
@@ -25,7 +25,7 @@
       "name": "Centinela del Alcázar",
       "city": "toledo",
       "ability": "lock",
-      "text": "Si no tienes más cartas aquí que ningún rival, bloquea este territorio una ronda entera.",
+      "text": "Si hay rivales aquí y ninguno tenía menos cartas que tú, bloquea el territorio una ronda.",
       "prompt": "A Castilian sentinel in mail and kettle helmet with a halberd lowers the iron portcullis of the medieval Alcázar of Toledo (a square stone keep with round corner towers, not a Renaissance palace), a heavy key ring at his belt."
     },
     {
@@ -65,7 +65,7 @@
       "name": "Correo Nazarí",
       "city": "granada",
       "ability": "messenger",
-      "text": "Mueve la última carta de una pila tuya a cualquier territorio no bloqueado.",
+      "text": "Mueve la última carta de otra pila tuya a otro territorio donde puedas jugar.",
       "prompt": "A Nasrid courier on a swift grey Arabian horse rides along a moonlit path below the Alhambra, a rolled message in a leather tube on his shoulder, his white burnous flowing."
     },
     {
@@ -73,7 +73,7 @@
       "name": "Portero de la Alhambra",
       "city": "granada",
       "ability": "lock",
-      "text": "Si no tienes más cartas aquí que ningún rival, bloquea este territorio una ronda entera.",
+      "text": "Si hay rivales aquí y ninguno tenía menos cartas que tú, bloquea el territorio una ronda.",
       "prompt": "A Nasrid guard with a spear and round leather shield closes the great wooden doors of the Gate of Justice of the Alhambra (horseshoe arch with the carved hand and key), at dusk."
     },
     {
