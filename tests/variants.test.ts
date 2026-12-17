@@ -133,8 +133,8 @@ describe('configuración de reglas', () => {
     expect(cfg.hidden.ownerCanLook).toBe(false);
     expect(cfg.hidden).toMatchObject({ enabled: true, worth: 'flat', flatPoints: 1 });
     expect(cfg.scoring.bonus).toEqual({ balance: 5, allLocal: 3, monoOther: 0, localMajority: 0 });
-    // Candado: en inferioridad o igualdad, nunca en superioridad, y dura una ronda entera.
-    expect(cfg.abilities.lock).toMatchObject({ onlyWhenBehind: true, allowTie: true, playableWhenAhead: false, duration: 'round' });
+    // Candado: bloquea siempre que no vayas por delante, no se juega boca arriba en superioridad, y dura una ronda entera.
+    expect(cfg.abilities.lock).toMatchObject({ onlyWhenBehind: true, behindVs: 'notAhead', behindCount: 'before', playableWhenAhead: false, duration: 'round' });
     // Mensajero: una carta propia, de cualquier valor, a cualquier territorio.
     expect(cfg.abilities.messenger).toEqual({ maxValue: 3, ownOnly: true, uncoveredOnly: true, destination: 'any' });
     // Ojeador: la carta elegida es el robo del turno.

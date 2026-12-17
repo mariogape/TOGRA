@@ -1200,6 +1200,12 @@ function lockApplies(s: GameState, slot: Slot): boolean {
 
   // Inferioridad de cartas. El Candado recién jugado ya está en la pila.
   const mine = slot.piles[me].length - (rule.behindCount === 'before' ? 1 : 0);
+  if (rule.behindVs === 'notAhead') {
+    // Bloquea salvo que vaya por delante: con cartas allí y más que cada uno de los demás jugadores.
+    if (mine <= 0) return true;
+    for (let p = 0; p < n; p++) if (p !== me && slot.piles[p].length >= mine) return true;
+    return false;
+  }
   let rivals = 0;
   let ahead = 0;
   for (let p = 0; p < n; p++) {

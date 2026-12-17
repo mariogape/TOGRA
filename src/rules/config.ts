@@ -191,8 +191,14 @@ export interface RuleConfig {
        * - strength: ir perdiendo el territorio (menos fuerza total que el mejor rival, contando el Candado).
        */
       behindBy: 'cards' | 'strength';
-      /** Con 'cards': hay que tener menos cartas que cada rival presente (every) o que alguno (any). */
-      behindVs: 'every' | 'any';
+      /**
+       * Con 'cards': con quién te comparas.
+       * - every: hay que tener menos cartas que cada rival presente.
+       * - any: basta con tener menos que alguno de los rivales presentes.
+       * - notAhead: bloquea siempre que no vayas por delante, es decir, salvo que tengas cartas allí y más que
+       *   cada uno de los demás jugadores. Cuentan también los que no tienen cartas: con el territorio vacío, bloquea.
+       */
+      behindVs: 'every' | 'any' | 'notAhead';
       /** Con 'cards': también vale tener las mismas cartas que el rival (inferioridad o igualdad). */
       allowTie: boolean;
       /** false: no se puede jugar un Candado en un territorio donde tienes más cartas que cualquier otro jugador. */
@@ -426,6 +432,13 @@ export const VARIANTS: readonly Variant[] = [
     label: 'Candado: menos cartas que algún rival',
     description: 'Prueba: basta con tener menos cartas en el territorio que uno de los rivales presentes.',
     patch: { abilities: { lock: { behindVs: 'any' } } },
+  },
+  {
+    key: 'candado-no-delante',
+    label: 'Candado: siempre que no vayas por delante',
+    description:
+      'Versión de producción: el Candado bloquea salvo que vayas por delante en el territorio (tienes cartas allí y más que cada uno de los demás). Bloquea también si vas segundo o si nadie tiene cartas.',
+    patch: { abilities: { lock: { behindVs: 'notAhead' } } },
   },
   {
     key: 'candado-inferioridad-estricta',
@@ -829,7 +842,9 @@ export const AUTHOR_GAME: readonly string[] = [
  * canjea coge una carta del mazo de territorios, que lleva 20 cartas: dos de cada territorio
  * (`territorios-dobles`).
  *
- * El Candado dura una ronda entera (hasta que vuelve a tocarle a quien lo jugó); si es la carta con la que se
+ * El Candado bloquea siempre que quien lo juega no vaya por delante en ese territorio, también si va segundo o
+ * si nadie tiene cartas allí (`candado-no-delante`, corrección del autor del 17-12-2026); yendo por delante no se
+ * puede jugar boca arriba. Dura una ronda entera (hasta que vuelve a tocarle a quien lo jugó); si es la carta con la que se
  * llega al tope, el desafío se proclama al momento y la ronda de respuesta se juega con el territorio bloqueado
  * (`candado-4-inmediato`). El Mensajero mueve una carta propia a cualquier territorio, el Ojeador no da carta
  * extra y el Alguacil destierra la última carta de una pila rival valga lo que valga; si con ella ese rival
@@ -856,6 +871,7 @@ const PRODUCTION_CORE: readonly string[] = [
   'carta-alguacil',
   'alguacil-cualquier-valor',
   'candado-4-inmediato',
+  'candado-no-delante',
   'desafio-forzado-ronda',
   'territorios-dobles',
   'mazo-12-interaccion',
@@ -949,6 +965,7 @@ export const VARIANT_GROUPS: readonly { label: string; keys: readonly string[] }
       'candado-igualdad',
       'candado-perdiendo',
       'candado-menos-que-alguno',
+      'candado-no-delante',
       'candado-inferioridad-estricta',
       'candado-1-turno',
       'candado-permanente',

@@ -171,6 +171,95 @@ describe('Candado de la versión de producción', () => {
     expect(s.slots[0]!.lockOwner).toBe(-1);
     expect(canPlay(s, 'cartographer', 0)).toBe(true);
   });
+
+  /** Tres jugadores con estas cartas en el hueco 0 (J0, J1, J2). J0 tiene un Candado en la mano. */
+  function lockTable(piles: readonly [number, number, number], config = production): GameState {
+    const s = blankGame(3, config, ['toledo', 'toledo', 'granada']);
+    const plain = (): number => s.deck.splice(s.deck.findIndex((c) => !CARD_TYPES[s.setup.cardType[c]].ability), 1)[0];
+    piles.forEach((count, p) => {
+      for (let i = 0; i < count; i++) s.slots[0]!.piles[p].push(plain());
+    });
+    give(s, 0, 'alcazar-sentinel');
+    for (const p of [0, 1, 2]) s.hands[p].push(plain(), plain());
+    return s;
+  }
+
+  /** La jugada del Candado de J0 en el hueco 0, boca arriba o boca abajo, si es legal. */
+  const lockPlay = (s: GameState, hidden: boolean) =>
+    legalActions(s).find((x) => x.type === 'play' && x.slot === 0 && !!x.hidden === hidden && CARD_TYPES[s.setup.cardType[x.card]].ability === 'lock');
+
+  it('bloquea también si vas el segundo: 2 cartas frente a 3 y 1', () => {
+    const s = lockTable([2, 3, 1]);
+    applyAction(s, lockPlay(s, false)!);
+    expect(s.slots[0]!.lockOwner).toBe(0);
+    expect(eventsOf(s, 'lock')).toHaveLength(1);
+    expect(eventsOf(s, 'noEffect')).toHaveLength(0);
+  });
+
+  it('bloquea también en igualdad a 0 cartas: un territorio donde nadie ha jugado', () => {
+    const s = lockTable([0, 0, 0]);
+    applyAction(s, lockPlay(s, false)!);
+    expect(s.slots[0]!.lockOwner).toBe(0);
+    // También con dos jugadores.
+    const t = blankGame(2, production, ['toledo', 'granada']);
+    give(t, 0, 'alcazar-sentinel');
+    give(t, 1, 'cartographer');
+    applyAction(t, lockPlay(t, false)!);
+    expect(t.slots[0]!.lockOwner).toBe(0);
+    expect(legalActions(t).some((x) => x.type === 'play' && x.slot === 0)).toBe(false);
+    expect(legalActions(t).some((x) => x.type === 'play' && x.slot === 1)).toBe(true);
+  });
+
+  it('bloquea si empatas en cabeza, aunque otro rival tenga menos: 3 cartas frente a 3 y 1', () => {
+    const s = lockTable([3, 3, 1]);
+    applyAction(s, lockPlay(s, false)!);
+    expect(s.slots[0]!.lockOwner).toBe(0);
+  });
+
+  it('boca arriba se puede jugar siempre que no vayas por delante, y entonces siempre bloquea', () => {
+    for (let a = 0; a <= 3; a++) {
+      for (let b = 0; b <= 3; b++) {
+        for (let c = 0; c <= 3; c++) {
+          const s = lockTable([a, b, c]);
+          const ahead = a > 0 && a > b && a > c;
+          const faceUp = lockPlay(s, false);
+          expect(faceUp !== undefined, `${a}/${b}/${c}`).toBe(!ahead);
+          if (!faceUp) continue;
+          applyAction(s, faceUp);
+          expect(s.slots[0]!.lockOwner, `${a}/${b}/${c}`).toBe(0);
+        }
+      }
+    }
+  });
+
+  it('yendo por delante solo se puede jugar boca abajo, y así no bloquea', () => {
+    for (const piles of [[2, 1, 0], [1, 0, 0]] as const) {
+      const s = lockTable(piles);
+      expect(lockPlay(s, false)).toBeUndefined();
+      applyAction(s, lockPlay(s, true)!);
+      expect(s.slots[0]!.lockOwner).toBe(-1);
+      expect(eventsOf(s, 'lock')).toHaveLength(0);
+    }
+  });
+
+  it('es una variante de la versión de producción; sin ella, el Candado pedía que ningún rival presente tuviera menos cartas', () => {
+    expect(PRODUCTION).toContain('candado-no-delante');
+    expect(isProduction(PRODUCTION.filter((k) => k !== 'candado-no-delante'))).toBe(false);
+    expect(production.abilities.lock).toMatchObject({ onlyWhenBehind: true, behindVs: 'notAhead', behindCount: 'before', playableWhenAhead: false });
+    const before = configFromVariants(PRODUCTION.filter((k) => k !== 'candado-no-delante'));
+    for (const piles of [[2, 3, 1], [0, 0, 0]] as const) {
+      const s = lockTable(piles, before);
+      applyAction(s, lockPlay(s, false)!);
+      expect(s.slots[0]!.lockOwner).toBe(-1);
+    }
+    expect(OFFICIAL.abilities.lock.behindVs).toBe('every');
+  });
+
+  it('la carta lo explica', () => {
+    const text = abilityRule('lock', production);
+    expect(text).toContain('Bloquea siempre que no vayas por delante');
+    expect(text).toContain('No se puede jugar boca arriba donde vas por delante');
+  });
 });
 
 describe('partidas completas con la versión de producción', () => {

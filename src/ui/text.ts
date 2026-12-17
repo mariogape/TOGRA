@@ -65,12 +65,18 @@ export function abilityRule(ability: Ability, cfg: RuleConfig): string {
         ? ''
         : a.lock.behindBy === 'strength'
           ? ' Solo bloquea si no vas ganando este territorio.'
-          : a.lock.behindVs === 'any'
-            ? ' Solo bloquea si tienes menos cartas aquí que algún rival.'
-            : a.lock.allowTie
-              ? ' Solo bloquea si no tienes más cartas aquí que ningún rival presente.'
-              : ' Solo bloquea si estás en inferioridad: menos cartas aquí que cada rival presente.';
-      const ahead = a.lock.onlyWhenBehind && !a.lock.playableWhenAhead ? ' No se puede jugar donde tienes más cartas que nadie.' : '';
+          : a.lock.behindVs === 'notAhead'
+            ? ' Bloquea siempre que no vayas por delante aquí, también si vas segundo o si nadie tiene cartas.'
+            : a.lock.behindVs === 'any'
+              ? ' Solo bloquea si tienes menos cartas aquí que algún rival.'
+              : a.lock.allowTie
+                ? ' Solo bloquea si no tienes más cartas aquí que ningún rival presente.'
+                : ' Solo bloquea si estás en inferioridad: menos cartas aquí que cada rival presente.';
+      const ahead = !a.lock.onlyWhenBehind || a.lock.playableWhenAhead
+        ? ''
+        : a.lock.behindVs === 'notAhead'
+          ? ` No se puede jugar${cfg.hidden.enabled ? ' boca arriba' : ''} donde vas por delante: donde tienes más cartas que cada uno de los demás.`
+          : ' No se puede jugar donde tienes más cartas que nadie.';
       // Solo se explica aquí la regla del desafío inmediato; las otras dos están en la ventana de reglas.
       const asLast =
         cfg.challenge.lockAsFourth === 'immediate'

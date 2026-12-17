@@ -137,6 +137,12 @@ describe('ajustes de partida', () => {
     expect(upgraded.pace).toBe(300);
     // El orden de las variantes no importa: las reglas son las de la versión de producción.
     expect({ ...buildConfig({ ...upgraded, variants: upgraded.variants.filter((k) => k !== 'mano-5') }), name: '' }).toEqual({ ...configFromVariants(PRODUCTION), name: '' });
+    // Lo mismo con los ajustes guardados antes de la corrección del Candado: solo les falta esa regla.
+    const beforeLock = PRODUCTION.filter((k) => k !== 'candado-no-delante');
+    expect(isProduction(beforeLock)).toBe(false);
+    const upgradedLock = JSON.parse(upgradeProduction(JSON.stringify({ ...DEFAULT_SETTINGS, variants: beforeLock }))!) as GameSettings;
+    expect(upgradedLock.variants.slice().sort()).toEqual([...PRODUCTION].sort());
+    expect(buildConfig(upgradedLock).abilities.lock.behindVs).toBe('notAhead');
     // Cualquier otra combinación guardada se deja como estaba.
     const other = JSON.stringify({ ...DEFAULT_SETTINGS, variants: ['mano-5', 'desafio-5'] });
     expect(upgradeProduction(other)).toBe(other);
