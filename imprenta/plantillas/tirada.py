@@ -6,8 +6,8 @@ cara), marcas de corte y el trazado de troquel.
   quepan 3 × 3, el sangrado se recorta a 2 mm y las cartas van juntas: entre dos cartas quedan 4 mm de
   sangrado y se corta dos veces (doble corte), sin que se vea el blanco del papel.
 - SRA3 y A3: 3 mm de sangrado y 4 mm de calle entre cartas (10 mm entre líneas de corte).
-- Copias de repuesto: 2 más de cada tipo de carta de mano y 1 más de cada territorio (así las hojas A4
-  quedan llenas). Las cartas con 0 copias en copias.json no se imprimen.
+- Copias de repuesto: 2 más de cada tipo de carta de mano (así las hojas A4 quedan llenas). Las cartas
+  con 0 copias en copias.json no se imprimen. De cada territorio van las 2 cartas que usa el juego.
 - Reversos en espejo (volteo por el borde largo) para que coincidan con su anverso.
 - Troquel: rectángulos de esquinas redondeadas (3 mm) en tinta plana «CutContour» sobreimpresa. Va en un
   PDF aparte (<nombre>-troquel.pdf) y también dentro del de impresión, encima de cada anverso
@@ -37,7 +37,8 @@ FORMATOS = {
 POR_DEFECTO = ['A4', 'A3']
 SANGRADO_PNG = 3.0  # el que traen los PNG de render.py
 RADIO = 3.0
-EXTRA = {'mano': 2, 'territorio': 1}  # copias de repuesto de cada tipo
+EXTRA = {'mano': 2}  # copias de repuesto de cada tipo de carta de mano
+COPIAS_TERRITORIO = 2  # el juego usa dos cartas de cada territorio (decisión del autor, 17-12-2026)
 
 MANO = {'trim': (63.0, 88.0), 'back': 'reverso'}
 TERR = {'trim': (70.0, 120.0), 'back': 'reverso-territorio'}
@@ -58,7 +59,7 @@ def lista_mano() -> list:
 
 def lista_territorios() -> list:
     datos = json.loads((RAIZ / 'diseno.json').read_text(encoding='utf-8'))
-    return [t['key'] for t in datos['territorios'] for _ in range(1 + EXTRA['territorio'])]
+    return [t['key'] for t in datos['territorios'] for _ in range(COPIAS_TERRITORIO)]
 
 
 def rejilla(fmt: dict, trim: tuple) -> tuple:
