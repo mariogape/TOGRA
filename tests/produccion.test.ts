@@ -1077,3 +1077,42 @@ describe('La baraja de producción y la baraja impresa', () => {
     expect(createGame({ numPlayers: 3, config: cfg, seed: 1 }).setup.cardType.length).toBe(68);
   });
 });
+
+describe('Canjear es voluntario también cuando no se puede jugar carta', () => {
+  /** Ana (J0) tiene 5 cartas en los dos territorios y 20 puntos: no puede jugar, pero sí canjear. */
+  function stuck(): GameState {
+    const s = blankGame(2, configFromVariants(PRODUCTION), ['toledo', 'toledo']);
+    for (const slot of [0, 1]) place(s, slot, 0, 'cartographer', 'cartographer', 'capitulations', 'damascene-forge', 'silk-guild');
+    give(s, 0, 'courts-of-the-tagus', 'courts-of-the-tagus');
+    give(s, 1, 'road-alliance');
+    s.points[0] = 20;
+    return s;
+  }
+
+  it('puede pasar sin canjear: roba, conserva sus puntos y juega el siguiente', () => {
+    const s = stuck();
+    expect(legalActions(s).map((a) => a.type).sort()).toEqual(['exchange', 'pass']);
+    applyAction(s, { type: 'pass' });
+    expect(s.points[0]).toBe(20);
+    expect(victoryScore(s, 0)).toBe(0);
+    expect(s.hands[0].length).toBe(3);
+    expect(toMove(s)).toBe(1);
+    expect(invariantErrors(s)).toEqual([]);
+  });
+
+  it('o canjear: después pasa solo, porque sigue sin poder jugar', () => {
+    const s = stuck();
+    applyAction(s, { type: 'exchange' });
+    expect(s.points[0]).toBe(0);
+    expect(victoryScore(s, 0)).toBe(1);
+    expect(toMove(s)).toBe(1);
+  });
+
+  it('quien puede jugar una carta no puede pasar', () => {
+    const s = blankGame(2, configFromVariants(PRODUCTION), ['toledo', 'toledo']);
+    give(s, 0, 'cartographer');
+    s.points[0] = 20;
+    expect(legalActions(s).some((a) => a.type === 'pass')).toBe(false);
+    expect(() => applyAction(s, { type: 'pass' })).toThrow();
+  });
+});

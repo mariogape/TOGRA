@@ -189,7 +189,7 @@ describe('victoria por puntos', () => {
       give(s, 1, 'silk-guild');
       s.points[0] = 20; // J0 no tiene cartas en la mano
       s.current = 0;
-      expect(legalActions(s)).toEqual([{ type: 'exchange' }]);
+      expect(legalActions(s)).toEqual([{ type: 'pass' }, { type: 'exchange' }]); // canjear es voluntario
       applyAction(s, { type: 'exchange' });
       expect(s.exchanged[0]).toBe(1);
       expect(eventsOf(s, 'pass').length).toBe(1);

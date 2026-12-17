@@ -75,7 +75,9 @@ export type Action =
   /** No jugar la carta extra de respuesta. */
   | { type: 'skip' }
   /** Canjear puntos por un territorio (canje en el turno). No gasta el turno: después se juega carta. */
-  | { type: 'exchange' };
+  | { type: 'exchange' }
+  /** No canjear y pasar el turno robando: solo cuando no se puede jugar ninguna carta y sí canjear (canjear es voluntario). */
+  | { type: 'pass' };
 
 export type EndReason = 'conquest' | 'points' | 'stalemate' | 'territoriesExhausted' | 'turnLimit';
 

@@ -401,6 +401,8 @@ export function actionKey(s: GameState, a: Action): number {
       return 11_000_000;
     case 'exchange':
       return 12_000_000;
+    case 'pass':
+      return 13_000_000;
   }
 }
 
@@ -662,7 +664,11 @@ export function legalActions(s: GameState): Action[] {
   const pend = s.pending;
   if (!pend) {
     const out = turnActions(s);
-    if (canExchange(s)) out.push({ type: 'exchange' });
+    if (canExchange(s)) {
+      // Canjear es voluntario: quien no puede jugar ninguna carta también puede pasar sin canjear.
+      if (!out.length) out.push({ type: 'pass' });
+      out.push({ type: 'exchange' });
+    }
     return out;
   }
   switch (pend.kind) {
@@ -1363,6 +1369,12 @@ export function applyAction(s: GameState, a: Action): void {
       if (isOver(s)) return;
       // El turno sigue: ahora juega su carta. Si no puede jugar ninguna (ni canjear más), pasa.
       if (!turnActions(s).length && !canExchange(s) && passTurn(s)) beginTurn(s);
+      return;
+    }
+
+    case 'pass': {
+      if (pend || turnActions(s).length || !canExchange(s)) throw new Error('Solo se pasa sin canjear cuando no se puede jugar ninguna carta.');
+      if (passTurn(s)) beginTurn(s);
       return;
     }
 

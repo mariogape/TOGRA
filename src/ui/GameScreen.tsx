@@ -627,10 +627,12 @@ export function Prompt({
       const canPlay = options.some((a) => a.type === 'play');
       if (canSwap) {
         buttons = [{ label: `Canjear ${st.setup.config.victory.exchange} puntos por un territorio`, action: { type: 'exchange' }, primary: true }];
+        // Canjear es voluntario: sin carta que jugar, también se puede pasar y robar.
+        if (options.some((a) => a.type === 'pass')) buttons.push({ label: 'Pasar sin canjear', action: { type: 'pass' } });
       }
       text =
         canSwap && !canPlay
-          ? `${who}no puedes jugar ninguna carta, pero tienes puntos para canjear.`
+          ? `${who}no puedes jugar ninguna carta. Puedes canjear tus puntos o pasar sin canjear.`
           : selected === null
           ? `${who}elige una carta de tu mano${options.some((a) => a.type === 'withdraw') ? ', o retírate de un territorio' : ''}${canSwap ? '. Antes puedes canjear tus puntos' : ''}.`
           : `${who}elige el territorio donde jugar ${CARD_TYPES[ct[selected]].name}${tapada ? (st.setup.config.hidden.worth === 'flat' ? ` tapada (sin enseñarla, sin habilidad y valiendo ${st.setup.config.hidden.flatPoints})` : ' tapada (sin enseñarla y sin usar su habilidad)') : ''}.`;
