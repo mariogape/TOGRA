@@ -10,12 +10,24 @@ export function rules(...patches: RulePatch[]): RuleConfig {
   return withRules(OFFICIAL, ...patches);
 }
 
+/** Carta de relleno de las pruebas: 1 punto gris y sin habilidad. */
+export const FILLER = 'royal-interpreter';
+
+/**
+ * La versión de producción juega sin el Royal Interpreter. Las partidas preparadas a mano lo siguen
+ * usando de relleno, así que `blankGame` lo devuelve al mazo; las partidas al azar (`createGame`) no.
+ */
+function withFiller(config: RuleConfig): RuleConfig {
+  if (config.deck.copies[FILLER] !== 0) return config;
+  return { ...config, deck: { ...config.deck, copies: { ...config.deck.copies, [FILLER]: 4 } } };
+}
+
 /**
  * Partida vacía y controlada: manos vacías, todas las cartas en el mazo, territorios en un
  * orden fijo (primero los de `cities`). Las cartas se colocan después con give/place.
  */
 export function blankGame(numPlayers: number, config: RuleConfig = OFFICIAL, cities: City[] = []): GameState {
-  const s = createGame({ numPlayers, config, seed: 7, firstPlayer: 0, record: true });
+  const s = createGame({ numPlayers, config: withFiller(config), seed: 7, firstPlayer: 0, record: true });
   for (const hand of s.hands) {
     s.deck.push(...hand);
     hand.length = 0;

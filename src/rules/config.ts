@@ -747,7 +747,7 @@ export const VARIANTS: readonly Variant[] = [
   {
     key: 'mazo-produccion',
     label: 'Mazo de la versión de producción',
-    description: 'Baraja del autor para la versión de producción (se aplica sobre «12 Ladrones y 12 Mensajeros» y «menos cartas fuertes»): 5 Ojeadores de cada ciudad, 5 Ladrones de cada ciudad, 6 Mensajeros de cada ciudad, 2 Damascene Forge, 2 Albaicín Silk Guild, 1 Toledo Steelmaster y 1 Warden of the Alhambra (mazo de 72 con Volteadores y Alguaciles).',
+    description: 'Baraja del autor para la versión de producción (se aplica sobre «12 Ladrones y 12 Mensajeros» y «menos cartas fuertes»): 5 Ojeadores de cada ciudad, 5 Ladrones de cada ciudad, 6 Mensajeros de cada ciudad, 2 Damascene Forge, 2 Albaicín Silk Guild, 1 Toledo Steelmaster y 1 Warden of the Alhambra, y sin el Royal Interpreter (mazo de 68 con Volteadores y Alguaciles: el mismo que la baraja impresa).',
     patch: {
       deck: {
         copies: {
@@ -761,6 +761,7 @@ export const VARIANTS: readonly Variant[] = [
           'silk-guild': 2,
           'toledo-steelmaster': 1,
           'warden-of-the-alhambra': 1,
+          'royal-interpreter': 0, // retirado por el autor (17-12-2026): tampoco está en la baraja impresa
         },
       },
     },
@@ -837,7 +838,7 @@ export const AUTHOR_GAME: readonly string[] = [
  *
  * Se pueden jugar varias cartas tapadas en un mismo territorio y, una vez jugadas, nadie las mira, tampoco su
  * dueño (`tapadas-sin-mirar`). Si alguien llega a la meta, la partida termina con un recuento de la mesa
- * (`final-recuento`). La baraja es la del autor (`mazo-produccion`, 72 cartas).
+ * (`final-recuento`). La baraja es la del autor (`mazo-produccion`, 68 cartas, sin el Royal Interpreter).
  * Las decisiones aún abiertas están en `PRODUCTION_OPEN`.
  */
 const PRODUCTION_CORE: readonly string[] = [

@@ -3,9 +3,10 @@
  * Mensajero que mueve una carta propia a cualquier territorio, Ojeador sin carta extra y Candado
  * que dura una ronda entera. Al final, las decisiones con las que el autor la cerró el 17-12-2026.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { botAction, makeBot } from '../src/ai/index.ts';
-import { TERRITORIES } from '../src/cards/catalog.ts';
+import { CARD_TYPES, TERRITORIES } from '../src/cards/catalog.ts';
 import {
   applyAction,
   challengeResolver,
@@ -1062,5 +1063,17 @@ describe('decisiones del autor del 17-12-2026', () => {
       expect(twins).toBeGreaterThan(0);
       expect(taken).toBeGreaterThan(0);
     });
+  });
+});
+
+describe('La baraja de producción y la baraja impresa', () => {
+  it('llevan las mismas cartas: 68, sin el Royal Interpreter (Trujamán del Rey)', () => {
+    const printed = JSON.parse(readFileSync(new URL('../imprenta/plantillas/copias.json', import.meta.url), 'utf8')) as Record<string, number>;
+    const cfg = configFromVariants(PRODUCTION);
+    const app = Object.fromEntries(CARD_TYPES.map((t) => [t.key, cfg.deck.copies[t.key] ?? t.copies]).filter(([, n]) => n !== 0));
+    const paper = Object.fromEntries(Object.entries(printed).filter(([, n]) => n !== 0));
+    expect(app).toEqual(paper);
+    expect(app['royal-interpreter']).toBeUndefined();
+    expect(createGame({ numPlayers: 3, config: cfg, seed: 1 }).setup.cardType.length).toBe(68);
   });
 });

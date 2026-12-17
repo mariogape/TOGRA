@@ -159,15 +159,15 @@ describe('ajustes de partida', () => {
   it('la baraja parte de las variantes y los cambios a mano mandan sobre ellas', () => {
     expect(deckSize(four)).toBe(62);
     const production: GameSettings = { ...four, variants: [...PRODUCTION] };
-    expect(deckSize(production)).toBe(72);
+    expect(deckSize(production)).toBe(68);
     expect(variantCopies(production)['toledo-cutpurse']).toBe(5);
     const edited: GameSettings = { ...production, deck: { 'toledo-cutpurse': 3, 'toledo-steelmaster': 2, 'toledo-herald': 2 } };
     expect(deckCopies(edited)).toMatchObject({ 'toledo-cutpurse': 3, 'toledo-steelmaster': 2, 'toledo-herald': 2, 'albayzin-shadow': 5 });
-    expect(deckSize(edited)).toBe(72 - 2 + 1 + 2);
+    expect(deckSize(edited)).toBe(68 - 2 + 1 + 2);
     expect(variantCopies(edited)['toledo-cutpurse']).toBe(5);
     const cfg = buildConfig(edited);
     expect(cfg.deck.copies).toMatchObject({ 'toledo-cutpurse': 3, 'toledo-steelmaster': 2, 'toledo-herald': 2 });
-    expect(createGame({ numPlayers: 4, config: cfg, seed: 3 }).setup.cardType.length).toBe(73);
+    expect(createGame({ numPlayers: 4, config: cfg, seed: 3 }).setup.cardType.length).toBe(69);
     expect(settingsProblems(edited)).toEqual([]);
   });
 

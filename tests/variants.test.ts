@@ -158,8 +158,9 @@ describe('configuración de reglas', () => {
       'silk-guild': 2,
       'toledo-steelmaster': 1,
       'warden-of-the-alhambra': 1,
+      'royal-interpreter': 0,
     });
-    expect(createGame({ numPlayers: 3, config: cfg, seed: 1 }).setup.cardType.length).toBe(72);
+    expect(createGame({ numPlayers: 3, config: cfg, seed: 1 }).setup.cardType.length).toBe(68);
     // Lo demás coincide con el «Juego del autor».
     const author = configFromVariants(AUTHOR_GAME);
     expect(author.victory.exchangeTiming).toBe('auto');
