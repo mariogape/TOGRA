@@ -1,0 +1,8 @@
+# Dependencias de Python de los scripts de imprenta (probados con Python 3.12).
+#   pip install -r imprenta/requirements.txt
+# Además hace falta Google Chrome o Chromium para maquetar (ver imprenta/README.md).
+Pillow          # render.py, reversos.py, traer.py, reglamento
+reportlab       # tirada.py (PDF de impresión)
+numpy           # reversos.py
+scikit-image    # reversos.py
+pymupdf         # reglamento y scripts/extract_cards.py

@@ -1,0 +1,84 @@
+# Imprenta de TOGRA
+
+Todo lo necesario para imprimir y cortar la baraja física de la versión de producción, en A4 o en A3.
+
+## Para imprimir: `para-imprimir-A4/` y `para-imprimir-A3/`
+
+Los PDF de impresión no están en el repositorio: son ocho archivos que suman unos 270 MB. Se generan con
+`python imprenta/plantillas/tirada.py` a partir de `cartas/` (ver «Material de trabajo») y se publicarán
+también como descarga aparte.
+
+Cada carpeta solo tiene lo que se imprime, con los mismos nombres:
+
+| Archivo | A4 | A3 |
+|---|---|---|
+| `1-cartas-de-mano.pdf` | 108 cartas: 12 hojas a doble cara (24 páginas, 9 por hoja, 3 × 3) | 108 cartas: 9 hojas a doble cara (18 páginas, 12 por hoja, 3 × 4) |
+| `2-territorios.pdf` | 20 territorios: 5 hojas (10 páginas, 4 por hoja, 2 × 2) | 20 territorios: 2 hojas (4 páginas, 10 por hoja, girados) |
+| `para-plotter/` | Lo mismo con la línea de corte encima de cada anverso. **Solo** si la imprenta corta con plóter | Ídem |
+
+### Cómo imprimir
+
+- **Doble cara, volteo por el borde largo.** Los reversos ya van en espejo para casar con su anverso.
+- **Tamaño real (100 %)**, sin «ajustar a la página».
+- Cartulina de **300–350 g/m²**, mejor mate.
+- Antes de imprimirlo todo, imprime solo las páginas 1 y 2 de `1-cartas-de-mano.pdf` y mira al trasluz que el reverso casa con el anverso (las impresoras suelen descuadrar 0,5–1 mm entre caras; el sangrado lo absorbe).
+- Los PDF de `para-plotter/` no se imprimen en una impresora normal: la línea de corte saldría como un trazo magenta.
+
+### Cómo cortar
+
+- **Con guillotina o cizalla**: las marcas de corte están en los márgenes de cada hoja. Cada carta se corta por sus dos líneas (doble corte) y la tira de en medio se tira: en A4 las cartas van juntas, con 4 mm de sangrado entre una y otra; en A3 hay 10 mm entre líneas de corte (3 mm de sangrado por carta y 4 mm de calle). Después, esquinas redondeadas de 3 mm con una redondeadora.
+- **Con plóter**: los PDF de `para-plotter/` llevan la línea de corte, con las esquinas ya redondeadas, en tinta plana **CutContour** (magenta 100 %) sobreimpresa, solo en los anversos. La imprenta añade las marcas de registro de su máquina.
+- En las cartas de mano en A4 el margen lateral es de 4,5 mm, así que las marcas laterales entran un poco en el sangrado exterior (que se tira) para que se vean aunque la impresora no imprima hasta el borde.
+
+## Medidas y cantidades
+
+| | Corte | Con sangrado en A4 | Con sangrado en A3 | Cantidad |
+|---|---|---|---|---|
+| Cartas de mano | 63 × 88 mm (póker) | 67 × 92 mm | 69 × 94 mm | 68 + 40 de repuesto = **108** |
+| Territorios | 70 × 120 mm (tarot) | 74 × 124 mm | 76 × 126 mm | 10 + 10 de repuesto = **20** |
+
+- **Baraja**: 68 cartas de mano de 20 tipos. El Trujamán del Rey se ha retirado: tiene 0 copias en `plantillas/copias.json` y no se maqueta ni se imprime (su texto e ilustración siguen en el repo).
+- **Repuesto**: dos copias más de cada tipo de carta de mano y una más de cada territorio. Así las hojas salen llenas, sin huecos, tanto en A4 como en A3.
+- **Sangrado**: 3 mm por lado en A3; en A4 se recorta a 2 mm para que quepan 3 × 3 cartas (los PNG de `cartas/` llevan 3 mm). El texto y los puntos quedan a más de 4 mm del corte.
+- **Esquinas** redondeadas de 3 mm.
+- **Color**: las ilustraciones están en RGB (sRGB). Al pasar a CMYK, los naranjas y azules saturados pueden apagarse un poco.
+
+## Material de trabajo
+
+No se imprime. Es lo que hace falta para rehacer las cartas o los PDF.
+
+| Carpeta / archivo | Contenido |
+|---|---|
+| `muestrario.jpg` | Todas las cartas de un vistazo, para revisarlas |
+| `diseno.json` | Nombres, textos (en español) y encargos de ilustración de cada carta |
+| `ilustraciones/` | Ilustraciones sin texto (Nano Banana 3 desde Gemini), una por tipo de carta |
+| `cartas/` | Cartas maquetadas a 300 ppp con 3 mm de sangrado: anversos, `reverso.png` y `reverso-territorio.png` |
+| `plantillas/` | Scripts: `render.py` (maqueta), `lacre.py` (plantilla), `reversos.py` (prolonga la celosía de los reversos), `tirada.py` (PDF de impresión), `copias.json`, `puntos.json`, `traer.py` y `portapapeles.ps1` (traer ilustraciones) |
+| `fuentes/` | IM Fell English SC, EB Garamond y Cinzel, con licencia SIL Open Font License 1.1 (`fuentes/OFL.txt`) |
+| `requirements.txt` | Dependencias de Python de los scripts |
+
+Las pruebas de maqueta, de estilo y de color que se descartaron, y los scripts y fuentes que solo servían
+para ellas, no se publican en el repositorio.
+
+Para rehacerlo todo hacen falta Python 3 con las dependencias de `requirements.txt` y, para maquetar,
+Google Chrome o Chromium. `render.py` busca Chrome en su ruta habitual de Windows; en otro equipo, indica
+la ruta del ejecutable en la variable de entorno `TOGRA_CHROME`.
+
+```
+pip install -r imprenta/requirements.txt
+python imprenta/plantillas/render.py      # maqueta todas las cartas y el muestrario (o pasa claves concretas)
+python imprenta/plantillas/tirada.py      # rehace para-imprimir-A4/ y para-imprimir-A3/ (o pasa A4, A3, SRA3)
+```
+
+`tirada.py SRA3` genera también `para-imprimir-SRA3/` (320 × 450 mm, 16 cartas por pliego), por si algún día se imprime en una imprenta de pliego grande.
+
+## Diseño
+
+- Época: hacia **1365**, con Pedro I en Castilla y Muhammad V en Granada (aliados). Toledo ya es cristiana; Granada sigue siendo nazarí.
+- Estilo: cartel serigrafiado retro con sombreado cel, sin contornos negros, de colores planos y grano punteado. Toledo en ocres y terracotas; Granada en añiles, rosas y violetas.
+- Maqueta «Lacre»: la ilustración a sangre; los puntos son sellos de lacre con el emblema en relieve (castillo, granada, estrella); el nombre va en una etiqueta de papel y el texto en un pie de papel rasgado. El papel y el lacre llevan el mismo grano de serigrafía que las ilustraciones.
+- El papel del pie y de la etiqueta va teñido del color de la carta: naranja (Toledo), azul (Granada) o gris (flexible). Las cartas con puntos de los dos colores llevan un degradado directo del naranja al azul, cuyo punto medio cae según la proporción de puntos de cada color. Los territorios van del color de su ciudad. El texto tiene un contraste de más de 9:1 con el papel y los rótulos de más de 6,5:1. Los tintes están en `TINTES` de `lacre.py` (en producción, «medio»).
+- Maquetación fija en todas las cartas: los puntos arriba a la izquierda, siempre en las mismas tres casillas (naranja → azul → gris); la habilidad en el sello oscuro de arriba a la derecha; la etiqueta del nombre debajo; el texto en el pie. Las cartas sin habilidad solo dicen «Sin habilidad».
+- Reversos: el medallón a sangre y centrado, sin texto. El de las cartas de mano lleva el sello gris en la primera casilla, en la misma posición que los puntos del anverso. Las ilustraciones originales no tenían la proporción de la carta; `reversos.py` prolonga su celosía (que es periódica) y genera `ilustraciones/*-full.jpg`. Solo hay que volver a ejecutarlo si cambian las ilustraciones de reverso.
+- Territorios: las cuatro esquinas llevan una escuadra con la silueta de una carta, que marca dónde pone sus cartas cada jugador; el nombre va en una etiqueta bajo las escuadras de arriba.
+- La maqueta anterior (bandas oscuras con marco dorado) se puede rehacer con `render.py --clasico`.

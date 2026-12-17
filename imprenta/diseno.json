@@ -1,0 +1,250 @@
+{
+  "época": "Hacia 1365: Pedro I reina en Castilla (Toledo, cristiana desde 1085) y Muhammad V en el reino nazarí de Granada. Son aliados; se construye el Palacio de los Leones (1362-1391), la sinagoga de Samuel ha-Leví (El Tránsito) se acabó en 1357 y la catedral gótica de Toledo sigue en obras desde 1226.",
+  "estilo": "Flat-shaded digital illustration with clean dark outlines and subtle painterly texture, like a vintage travel poster crossed with a graphic novel, exactly matching the reference images. Toledo scenes: warm golden-hour palette (amber, ochre, terracotta). Granada scenes: cool twilight palette (indigo, turquoise, rose-pink Alhambra walls). Neutral scenes: both palettes balanced. Historically accurate for the year 1365: Castilian dress for Toledo, Nasrid Andalusi dress for Granada. Absolutely no text, no letters, no numbers, no borders, no frames, no card layout: a single full-bleed illustration only.",
+  "composición_mano": "Portrait 3:4. Keep the top 24% of the image calm (sky, wall or vault) and the bottom 22% calm (ground or floor): they will be covered by the card bands. Put the main character and action in the middle of the image, fully visible.",
+  "composición_territorio": "Portrait 9:16. A landscape view of the place, no people in the foreground. Keep the top 15% calm sky and the bottom 22% calm ground; keep the four corners simple. The monument fills the centre.",
+  "mano": [
+    {
+      "key": "tagus-lookout",
+      "name": "Vigía del Tajo",
+      "city": "toledo",
+      "ability": "scout",
+      "text": "Mira las 2 primeras cartas del mazo. Quédate 1 como robo del turno y descarta la otra.",
+      "prompt": "A Castilian watchman with a crossbow on his back stands on the crenellated walls of Toledo above the deep Tagus gorge at dawn, shading his eyes and scanning the horizon; the river curls far below."
+    },
+    {
+      "key": "toledo-emissary",
+      "name": "Emisario de Toledo",
+      "city": "toledo",
+      "ability": "messenger",
+      "text": "Mueve la última carta de una pila tuya a cualquier territorio no bloqueado.",
+      "prompt": "A royal messenger of King Pedro I of Castile in a red-and-gold tabard gallops on a chestnut horse across the medieval Alcántara bridge out of Toledo, holding up a sealed letter with a wax seal; the walled city behind him."
+    },
+    {
+      "key": "alcazar-sentinel",
+      "name": "Centinela del Alcázar",
+      "city": "toledo",
+      "ability": "lock",
+      "text": "Si no tienes más cartas aquí que ningún rival, bloquea este territorio una ronda entera.",
+      "prompt": "A Castilian sentinel in mail and kettle helmet with a halberd lowers the iron portcullis of the medieval Alcázar of Toledo (a square stone keep with round corner towers, not a Renaissance palace), a heavy key ring at his belt."
+    },
+    {
+      "key": "toledo-cutpurse",
+      "name": "Cortabolsas de Toledo",
+      "city": "toledo",
+      "ability": "thief",
+      "text": "Descarta la última carta de cualquier pila, en cualquier territorio.",
+      "prompt": "A hooded cutpurse slices the purse string of a distracted merchant in the crowded Zocodover market of medieval Toledo, stalls with cloth awnings, pottery and spices; golden afternoon light."
+    },
+    {
+      "key": "toledo-trickster",
+      "name": "Juglar de Toledo",
+      "city": "toledo",
+      "ability": "flip",
+      "text": "Voltea la última carta de otra pila. Boca abajo vale 1 punto gris.",
+      "prompt": "A grinning medieval jongleur in a parti-coloured tunic and feathered cap performs sleight of hand at a wooden table in a Toledo square, flipping a painted card face down with a flourish while townsfolk watch in amazement."
+    },
+    {
+      "key": "toledo-bailiff",
+      "name": "Alguacil de Toledo",
+      "city": "toledo",
+      "ability": "exile",
+      "text": "Elige la última carta de la pila de un rival: debe moverla a otro territorio.",
+      "prompt": "A stern Castilian alguacil (bailiff) in a dark robe holding the tall staff of office (vara) points firmly down a street, ordering a reluctant merchant to pack his cart and leave; Toledo's stone houses behind."
+    },
+    {
+      "key": "mirador-lookout",
+      "name": "Vigía de la Vela",
+      "city": "granada",
+      "ability": "scout",
+      "text": "Mira las 2 primeras cartas del mazo. Quédate 1 como robo del turno y descarta la otra.",
+      "prompt": "A Nasrid watchman in a turban and quilted coat looks out from the top of the Torre de la Vela of the Alhambra at twilight, one hand on the parapet, the plain of Granada and Sierra Nevada stretching beyond."
+    },
+    {
+      "key": "sacromonte-guide",
+      "name": "Correo Nazarí",
+      "city": "granada",
+      "ability": "messenger",
+      "text": "Mueve la última carta de una pila tuya a cualquier territorio no bloqueado.",
+      "prompt": "A Nasrid courier on a swift grey Arabian horse rides along a moonlit path below the Alhambra, a rolled message in a leather tube on his shoulder, his white burnous flowing."
+    },
+    {
+      "key": "alhambra-gatekeeper",
+      "name": "Portero de la Alhambra",
+      "city": "granada",
+      "ability": "lock",
+      "text": "Si no tienes más cartas aquí que ningún rival, bloquea este territorio una ronda entera.",
+      "prompt": "A Nasrid guard with a spear and round leather shield closes the great wooden doors of the Gate of Justice of the Alhambra (horseshoe arch with the carved hand and key), at dusk."
+    },
+    {
+      "key": "albayzin-shadow",
+      "name": "Sombra del Albaicín",
+      "city": "granada",
+      "ability": "thief",
+      "text": "Descarta la última carta de cualquier pila, en cualquier territorio.",
+      "prompt": "A thief in a dark hooded cloak slips through a narrow whitewashed alley of the Albaicín at night, clutching a stolen pouch; the Alhambra glows on the hill in the distance."
+    },
+    {
+      "key": "albayzin-trickster",
+      "name": "Embaucador de Bibarrambla",
+      "city": "granada",
+      "ability": "flip",
+      "text": "Voltea la última carta de otra pila. Boca abajo vale 1 punto gris.",
+      "prompt": "A smiling Andalusi street storyteller and trickster in a striped robe performs in the Bab al-Ramla square of Nasrid Granada, flipping a painted card face down on a small carpet while children gasp; lanterns at twilight."
+    },
+    {
+      "key": "alhambra-bailiff",
+      "name": "Zalmedina de Granada",
+      "city": "granada",
+      "ability": "exile",
+      "text": "Elige la última carta de la pila de un rival: debe moverla a otro territorio.",
+      "prompt": "A Nasrid chief of police (sahib al-shurta) in a fine green robe and white turban, with two armed guards, sternly points a merchant out of a courtyard with horseshoe arches and plasterwork, in the Alhambra at dusk."
+    },
+    {
+      "key": "royal-interpreter",
+      "name": "Trujamán del Rey",
+      "city": "neutral",
+      "flavor": "Árabe, hebreo, latín y castellano: todo tratado pasa por su pluma.",
+      "prompt": "A Jewish court translator of Toledo in a dark robe and cap sits at a desk between a Castilian noble and a Nasrid envoy, translating an Arabic letter into Castilian; books, scrolls and an oil lamp."
+    },
+    {
+      "key": "damascene-forge",
+      "name": "Taller Mudéjar",
+      "city": "toledo",
+      "flavor": "Manos mudéjares labraron las yeserías de la nueva sinagoga, acabada en 1357.",
+      "prompt": "Mudéjar craftsmen in a Toledo workshop carve intricate geometric and floral plasterwork panels and paint glazed tiles; one master holds up a carved panel to the warm light of the door."
+    },
+    {
+      "key": "silk-guild",
+      "name": "Sederos de la Alcaicería",
+      "city": "granada",
+      "flavor": "Seda nazarí de la Alcaicería, codiciada de Génova a El Cairo.",
+      "prompt": "Nasrid silk merchants in the Alcaicería bazaar of Granada unroll shimmering silk cloths with geometric patterns in crimson, gold and indigo for a Genoese buyer; lanterns and arches."
+    },
+    {
+      "key": "cartographer",
+      "name": "Cartógrafo",
+      "city": "neutral",
+      "flavor": "Una carta portulana de dos reinos, trazada rumbo a rumbo.",
+      "prompt": "A medieval Jewish cartographer of the Majorcan school leans over a large portolan chart of the Iberian Peninsula on parchment, with compass rose and rhumb lines, dividers in hand; windows show Toledo on one side and the Alhambra on the other."
+    },
+    {
+      "key": "road-alliance",
+      "name": "Mercaderes de la Frontera",
+      "city": "neutral",
+      "flavor": "Con tregua o con guerra, las recuas siguen cruzando la frontera.",
+      "prompt": "A caravan of mules and covered carts led by a Castilian merchant and a Nasrid merchant side by side crosses a dusty frontier road between hills, a watchtower on a ridge; half warm golden light, half cool blue sky."
+    },
+    {
+      "key": "courts-of-the-tagus",
+      "name": "Cortes de Toledo",
+      "city": "neutral",
+      "flavor": "Las Cortes se reúnen en Toledo; hasta Granada envía a su embajador.",
+      "prompt": "The Cortes of Castile assembled in a vaulted Gothic hall in Toledo: nobles, clergy and townsmen on benches before the king's empty throne, and a Nasrid envoy in a white turban standing with a gift."
+    },
+    {
+      "key": "capitulations",
+      "name": "Tributo de Parias",
+      "city": "neutral",
+      "flavor": "Oro a cambio de paz: Granada paga las parias a Castilla.",
+      "prompt": "In a Nasrid hall with tiled walls and carved arches, Granadan treasurers count chests of gold dinars before a Castilian envoy who records the tribute in a ledger."
+    },
+    {
+      "key": "toledo-steelmaster",
+      "name": "Espadero de Toledo",
+      "city": "toledo",
+      "flavor": "Hojas templadas en las aguas del Tajo.",
+      "prompt": "A master swordsmith of Toledo in a leather apron quenches a glowing sword blade in a trough of water, sparks and steam rising, in a vaulted stone forge with swords on the wall."
+    },
+    {
+      "key": "warden-of-the-alhambra",
+      "name": "Alcaide de la Alhambra",
+      "city": "granada",
+      "flavor": "Guarda de la fortaleza roja y de todos sus secretos.",
+      "prompt": "A dignified Nasrid commander in an embroidered robe, turban and gilded scabbard stands in the Court of the Myrtles of the Alhambra at twilight, the long reflecting pool and the Comares tower behind him."
+    }
+  ],
+  "territorios": [
+    {
+      "key": "t-toledo-cathedral",
+      "name": "Catedral de Toledo",
+      "city": "toledo",
+      "blurb": "Catedral gótica en obras desde 1226, sobre la antigua mezquita mayor.",
+      "prompt": "The Gothic cathedral of Toledo under construction in 1365: soaring flying buttresses and the unfinished tower wrapped in wooden scaffolding, cranes with treadwheels, the old city around it; golden afternoon."
+    },
+    {
+      "key": "t-puente-san-martin",
+      "name": "Puente de San Martín",
+      "city": "toledo",
+      "blurb": "Puente fortificado sobre el Tajo que guarda la entrada de poniente.",
+      "prompt": "The medieval Puente de San Martín in Toledo: a stone bridge with a great pointed arch over the Tagus and fortified gate towers at both ends, the walled city on the cliff above; sunset."
+    },
+    {
+      "key": "t-la-juderia",
+      "name": "La Judería",
+      "city": "toledo",
+      "blurb": "Barrio judío de Toledo; la sinagoga de Samuel ha-Leví se acabó en 1357.",
+      "prompt": "The Jewish quarter of medieval Toledo: a narrow street with brick and stone houses leading to the plain brick facade of Samuel ha-Levi's synagogue (El Tránsito), the Tagus valley beyond; warm light."
+    },
+    {
+      "key": "t-toledo-alcazar",
+      "name": "Alcázar de Toledo",
+      "city": "toledo",
+      "blurb": "Fortaleza real en lo más alto de la ciudad.",
+      "prompt": "The medieval Alcázar of Toledo in 1365: a massive square stone castle with crenellated walls and square towers on the highest hill above the city (not the later Renaissance palace), the Tagus below; golden hour."
+    },
+    {
+      "key": "t-vega-del-tajo",
+      "name": "Vega del Tajo",
+      "city": "toledo",
+      "blurb": "Ribera fértil regada por grandes norias sobre el Tajo.",
+      "prompt": "The fertile plain of the Tagus below Toledo: orchards and fields, a great wooden water wheel (noria) lifting water from the river, the walled city on its rocky hill in the distance; golden morning light."
+    },
+    {
+      "key": "t-alhambra",
+      "name": "La Alhambra",
+      "city": "granada",
+      "blurb": "Ciudad palatina nazarí; Muhammad V levanta el Palacio de los Leones.",
+      "prompt": "The Alhambra in 1365 seen from the Albaicín: red walls and towers (Comares, Vela) on the wooded Sabika hill, snowy Sierra Nevada behind, no Renaissance palace; rose and indigo twilight."
+    },
+    {
+      "key": "t-albaycin",
+      "name": "El Albaicín",
+      "city": "granada",
+      "blurb": "Barrio musulmán de mezquitas, aljibes y callejas empinadas.",
+      "prompt": "The Albaicín of Nasrid Granada: steep whitewashed houses, a slender brick minaret, gardens with cypresses, a public cistern, the Alhambra on the opposite hill; blue twilight with first lanterns."
+    },
+    {
+      "key": "t-sacromonte",
+      "name": "Cerro de Valparaíso",
+      "city": "granada",
+      "blurb": "Cerro de huertas y olivos frente a la Alhambra, sobre el valle del Darro.",
+      "prompt": "The Valparaíso hill of Granada in 1365: a dry hillside with terraced orchards, olive and almond trees and Mediterranean scrub, the Nasrid defensive wall with square towers climbing the ridge, the Darro river valley below and the Alhambra across the valley; dusk. No caves, no cactus, no agaves."
+    },
+    {
+      "key": "t-catedral-granada",
+      "name": "Mezquita Mayor",
+      "city": "granada",
+      "blurb": "Gran mezquita de Granada, corazón de la ciudad nazarí.",
+      "prompt": "The Great Mosque (Mezquita Mayor) of Nasrid Granada: a courtyard with orange trees and a fountain, rows of horseshoe arches and a square minaret, the city's roofs around; turquoise twilight."
+    },
+    {
+      "key": "t-cahorros-monachil",
+      "name": "Cahorros de Monachil",
+      "city": "granada",
+      "blurb": "Desfiladero del río Monachil en la falda de Sierra Nevada.",
+      "prompt": "The Cahorros gorge of the Monachil river near Granada: towering limestone walls, a narrow rocky path and a rope footbridge over rushing water, pines, Sierra Nevada snow above; cool morning light."
+    }
+  ],
+  "reversos": [
+    {
+      "key": "back-art",
+      "prompt": "A symmetrical heraldic emblem for a card back: the castle of Castile (Toledo) on the left and a Nasrid pomegranate (Granada) on the right, joined by a ribbon and surrounded by an eight-pointed Nasrid star pattern combined with Gothic tracery, in deep blue, terracotta and gold on a dark background. Centered, perfectly symmetrical, no text. Same flat cel-shaded screen-print poster style, no black outlines, subtle stippled grain."
+    },
+    {
+      "key": "territory-back-art",
+      "prompt": "A symmetrical decorative map-like emblem for the back of territory cards: a stylised view of two walled hill cities facing each other (Toledo with a Gothic tower, Granada with Nasrid towers) inside an ornamental circle of mixed Gothic and Nasrid geometric patterns, in parchment, gold, terracotta and blue. Centered, symmetrical, no text. Same flat cel-shaded screen-print poster style, no black outlines, subtle stippled grain."
+    }
+  ],
+  "idioma": "Todo el texto impreso de las cartas va en español (decisión del autor, 17-12-2026); los prompts de las ilustraciones van en inglés y las ilustraciones no llevan texto."
+}

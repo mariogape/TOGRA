@@ -1,0 +1,140 @@
+{
+ "tagus-lookout": {
+  "orange": 1,
+  "blue": 0,
+  "flex": 0,
+  "ability": "scout"
+ },
+ "mirador-lookout": {
+  "orange": 0,
+  "blue": 1,
+  "flex": 0,
+  "ability": "scout"
+ },
+ "toledo-emissary": {
+  "orange": 1,
+  "blue": 0,
+  "flex": 0,
+  "ability": "messenger"
+ },
+ "sacromonte-guide": {
+  "orange": 0,
+  "blue": 1,
+  "flex": 0,
+  "ability": "messenger"
+ },
+ "alcazar-sentinel": {
+  "orange": 1,
+  "blue": 0,
+  "flex": 0,
+  "ability": "lock"
+ },
+ "alhambra-gatekeeper": {
+  "orange": 0,
+  "blue": 1,
+  "flex": 0,
+  "ability": "lock"
+ },
+ "toledo-cutpurse": {
+  "orange": 1,
+  "blue": 0,
+  "flex": 0,
+  "ability": "thief"
+ },
+ "albayzin-shadow": {
+  "orange": 0,
+  "blue": 1,
+  "flex": 0,
+  "ability": "thief"
+ },
+ "royal-interpreter": {
+  "orange": 0,
+  "blue": 0,
+  "flex": 1,
+  "ability": null
+ },
+ "damascene-forge": {
+  "orange": 2,
+  "blue": 0,
+  "flex": 0,
+  "ability": null
+ },
+ "silk-guild": {
+  "orange": 0,
+  "blue": 2,
+  "flex": 0,
+  "ability": null
+ },
+ "cartographer": {
+  "orange": 1,
+  "blue": 1,
+  "flex": 0,
+  "ability": null
+ },
+ "road-alliance": {
+  "orange": 0,
+  "blue": 0,
+  "flex": 2,
+  "ability": null
+ },
+ "courts-of-the-tagus": {
+  "orange": 2,
+  "blue": 1,
+  "flex": 0,
+  "ability": null
+ },
+ "capitulations": {
+  "orange": 1,
+  "blue": 2,
+  "flex": 0,
+  "ability": null
+ },
+ "toledo-steelmaster": {
+  "orange": 3,
+  "blue": 0,
+  "flex": 0,
+  "ability": null
+ },
+ "warden-of-the-alhambra": {
+  "orange": 0,
+  "blue": 3,
+  "flex": 0,
+  "ability": null
+ },
+ "toledo-trickster": {
+  "orange": 1,
+  "blue": 0,
+  "flex": 0,
+  "ability": "flip"
+ },
+ "albayzin-trickster": {
+  "orange": 0,
+  "blue": 1,
+  "flex": 0,
+  "ability": "flip"
+ },
+ "toledo-bailiff": {
+  "orange": 1,
+  "blue": 0,
+  "flex": 0,
+  "ability": "exile"
+ },
+ "alhambra-bailiff": {
+  "orange": 0,
+  "blue": 1,
+  "flex": 0,
+  "ability": "exile"
+ },
+ "toledo-herald": {
+  "orange": 1,
+  "blue": 0,
+  "flex": 0,
+  "ability": "herald"
+ },
+ "nasrid-herald": {
+  "orange": 0,
+  "blue": 1,
+  "flex": 0,
+  "ability": "herald"
+ }
+}
