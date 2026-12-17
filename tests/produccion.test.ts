@@ -1,18 +1,37 @@
 /**
  * Versión de producción (autor, 16-12-2026): las reglas que la distinguen del resto de variantes.
  * Mensajero que mueve una carta propia a cualquier territorio, Ojeador sin carta extra y Candado
- * que dura una ronda entera.
+ * que dura una ronda entera. Al final, las decisiones con las que el autor la cerró el 17-12-2026.
  */
 import { describe, expect, it } from 'vitest';
 import { botAction, makeBot } from '../src/ai/index.ts';
-import { applyAction, createGame, legalActions, makeRng, outcome, ranking, rngInt, scorePile, tableValue, toMove, victoryScore } from '../src/engine/index.ts';
+import { TERRITORIES } from '../src/cards/catalog.ts';
+import {
+  applyAction,
+  challengeResolver,
+  challengeResponders,
+  cloneState,
+  createGame,
+  legalActions,
+  makeRng,
+  outcome,
+  ranking,
+  rngInt,
+  scorePile,
+  tableValue,
+  toMove,
+  victoryScore,
+} from '../src/engine/index.ts';
 import type { GameState } from '../src/engine/index.ts';
-import { PRODUCTION, PRODUCTION_OPEN, configFromVariants, isProduction } from '../src/rules/config.ts';
+import { OFFICIAL, PRODUCTION, PRODUCTION_OPEN, configFromVariants, isProduction, validateConfig } from '../src/rules/config.ts';
 import { pileTargets, targetAction } from '../src/ui/targets.ts';
-import { abilityRule } from '../src/ui/text.ts';
-import { blankGame, canPlay, eventsOf, give, invariantErrors, move, pileKeys, place, play, rules, stackDeck } from './helpers.ts';
+import { abilityRule, challengeStatus, describeEvent } from '../src/ui/text.ts';
+import { blankGame, canPlay, eventsOf, give, handKeys, invariantErrors, move, pileKeys, place, play, rules, stackDeck } from './helpers.ts';
 
 const production = configFromVariants(PRODUCTION);
+/** La versión de producción sin alguna de sus reglas: lo que hacía antes de esa decisión. */
+const productionWithout = (...keys: string[]) => configFromVariants(PRODUCTION.filter((k) => !keys.includes(k)));
+const NAMES = ['Ana', 'Beto', 'Carla', 'Dani', 'Eva'];
 const relocateTo = (s: GameState): number[] => legalActions(s).flatMap((a) => (a.type === 'relocate' ? [a.to] : []));
 
 describe('Mensajero de la versión de producción', () => {
@@ -716,5 +735,332 @@ describe('recuento final al llegar alguien a la meta', () => {
     }
     expect(tallies).toBeGreaterThan(0);
     expect(resolvedAtEnd).toBeGreaterThan(0);
+  });
+});
+
+describe('decisiones del autor del 17-12-2026', () => {
+  it('son variantes de la versión de producción y no tocan el reglamento oficial', () => {
+    for (const key of ['candado-4-inmediato', 'desafio-forzado-ronda', 'territorios-dobles', 'tapadas-sin-mirar']) {
+      expect(PRODUCTION).toContain(key);
+      expect(isProduction(PRODUCTION.filter((k) => k !== key))).toBe(false);
+    }
+    expect(production.challenge).toMatchObject({ lockAsFourth: 'immediate', foreignResolve: 'round' });
+    expect(production).toMatchObject({ territoryCopies: 2, victory: { exchangeTakesTerritory: true }, hidden: { ownerCanLook: false } });
+    expect(OFFICIAL.challenge).toMatchObject({ lockAsFourth: 'onExpiry', foreignResolve: 'owner' });
+    expect(OFFICIAL).toMatchObject({ territoryCopies: 1, victory: { exchangeTakesTerritory: false }, hidden: { ownerCanLook: true } });
+  });
+
+  describe('1. Candado como quinta carta', () => {
+    /** J0 y J1 tienen 4 cartas en el hueco 0. J0 juega allí un Candado: bloquea (está en igualdad) y es su quinta carta. */
+    function lockAsFifth(config = production): GameState {
+      const s = blankGame(3, config, ['toledo', 'toledo', 'granada']);
+      place(s, 0, 0, 'cartographer', 'cartographer', 'road-alliance', 'road-alliance');
+      place(s, 0, 1, 'royal-interpreter', 'royal-interpreter', 'capitulations', 'capitulations');
+      give(s, 0, 'alcazar-sentinel', 'courts-of-the-tagus');
+      give(s, 1, 'courts-of-the-tagus', 'royal-interpreter');
+      give(s, 2, 'courts-of-the-tagus', 'royal-interpreter');
+      play(s, 'alcazar-sentinel', 0);
+      return s;
+    }
+
+    it('el desafío se proclama al momento, la ronda se juega con el territorio bloqueado y se resuelve antes del siguiente turno de quien lo proclamó', () => {
+      const s = lockAsFifth();
+      expect(s.slots[0]).toMatchObject({ lockOwner: 0, lockUntil: 2, challenge: 0, deferred: -1, resolveAt: 3 });
+      expect(eventsOf(s, 'challenge')).toMatchObject([{ initiator: 0, slot: 0, by: 'play', turn: 0, resolveAt: 3 }]);
+      for (const p of [1, 2]) {
+        expect(s.current).toBe(p);
+        const slot = s.slots[0]!;
+        expect(slot).toMatchObject({ lockOwner: 0, challenge: 0 });
+        // Bloqueado: nadie puede responder allí, tampoco J1, que tiene sitio para una quinta carta.
+        expect(canPlay(s, 'royal-interpreter', 0)).toBe(false);
+        expect(challengeResponders(s, slot)).toEqual([]);
+        expect(challengeResolver(s, slot)).toBe(0);
+        expect(challengeStatus(s, slot, NAMES)).toBe('En desafío, iniciado por Ana. Nadie puede responder: sigue bloqueado. Se resuelve antes del turno de Ana.');
+        expect(eventsOf(s, 'resolve')).toHaveLength(0);
+        play(s, 'courts-of-the-tagus', 1);
+      }
+      // Justo antes del turno de J0 se resuelve, con las pilas tal como estaban al bloquearse.
+      expect(s.current).toBe(0);
+      const resolved = eventsOf(s, 'resolve');
+      expect(resolved).toMatchObject([{ slot: 0, initiator: 0, turn: 3 }]);
+      expect(resolved[0].piles.map((pile) => pile.length)).toEqual([5, 4, 0]);
+      expect(s.conquered.flat()).toHaveLength(1);
+      expect(s.slots[0]!.lockOwner).toBe(-1);
+      expect(invariantErrors(s)).toEqual([]);
+    });
+
+    it('sin la variante, el desafío quedaba aplazado hasta que terminaba el bloqueo', () => {
+      const s = lockAsFifth(productionWithout('candado-4-inmediato'));
+      expect(s.slots[0]).toMatchObject({ lockOwner: 0, challenge: -1, deferred: 0 });
+      expect(eventsOf(s, 'challenge')).toHaveLength(0);
+    });
+
+    it('la carta lo explica', () => {
+      expect(abilityRule('lock', production)).toContain('tu desafío se proclama igualmente');
+      expect(abilityRule('lock', OFFICIAL)).not.toContain('se proclama igualmente');
+    });
+  });
+
+  describe('2. Desafío provocado por el Alguacil de otro jugador', () => {
+    /**
+     * J2 y J3 tienen 4 cartas iguales en el hueco 0. J0 juega un Alguacil en el hueco 1 y destierra la única carta
+     * de J2 en el hueco 2; J2 la lleva al hueco 0 y se queda allí con 5 cartas.
+     */
+    function forced(config = production): GameState {
+      const s = blankGame(4, config, ['toledo', 'toledo', 'granada']);
+      place(s, 0, 2, 'cartographer', 'cartographer', 'road-alliance', 'road-alliance');
+      place(s, 0, 3, 'cartographer', 'cartographer', 'road-alliance', 'road-alliance');
+      const [exiled] = place(s, 2, 2, 'royal-interpreter');
+      give(s, 0, 'alhambra-bailiff', 'capitulations');
+      give(s, 1, 'capitulations');
+      give(s, 2, 'capitulations');
+      give(s, 3, 'royal-interpreter');
+      play(s, 'alhambra-bailiff', 1);
+      applyAction(s, legalActions(s).find((a) => a.type === 'exile' && a.card === exiled)!);
+      expect(toMove(s)).toBe(2);
+      applyAction(s, { type: 'relocate', to: 0 });
+      return s;
+    }
+
+    it('el desafío es del rival que llega a 5 cartas, pero se resuelve una ronda después: antes del turno de quien jugó el Alguacil', () => {
+      const s = forced();
+      expect(eventsOf(s, 'challenge')).toMatchObject([{ initiator: 2, actor: 0, slot: 0, by: 'move', turn: 0, resolveAt: 4 }]);
+      expect(s.slots[0]).toMatchObject({ challenge: 2, resolveAt: 4 });
+      expect(challengeResolver(s, s.slots[0]!)).toBe(0);
+      expect(challengeResponders(s, s.slots[0]!)).toEqual([1, 3]);
+      play(s, 'capitulations', 1); // J1
+      // Turno de J2, el iniciador: su desafío sigue abierto (antes se resolvía justo aquí).
+      expect(s.current).toBe(2);
+      expect(eventsOf(s, 'resolve')).toHaveLength(0);
+      expect(s.slots[0]!.challenge).toBe(2);
+      expect(challengeResponders(s, s.slots[0]!)).toEqual([3]);
+      expect(challengeStatus(s, s.slots[0]!, NAMES)).toBe('En desafío, iniciado por Carla. Aún responden: Dani. Se resuelve antes del turno de Ana.');
+      play(s, 'capitulations', 1); // J2
+      // J3, sentado después del iniciador, también responde: iguala la pila de J2 carta por carta.
+      play(s, 'royal-interpreter', 0);
+      // Se resuelve antes del turno de J0. En el empate completo gana el iniciador, que sigue siendo J2.
+      expect(s.current).toBe(0);
+      expect(eventsOf(s, 'resolve')).toMatchObject([{ slot: 0, initiator: 2, turn: 4, winner: 2, tiebreak: 'initiator' }]);
+      expect(invariantErrors(s)).toEqual([]);
+    });
+
+    it('sin la variante, se resolvía antes del turno del rival y solo respondían los sentados entre los dos', () => {
+      const s = forced(productionWithout('desafio-forzado-ronda'));
+      expect(s.slots[0]).toMatchObject({ challenge: 2, resolveAt: 2 });
+      expect(challengeResponders(s, s.slots[0]!)).toEqual([1]);
+      play(s, 'capitulations', 1); // J1
+      expect(eventsOf(s, 'resolve')).toMatchObject([{ slot: 0, initiator: 2, turn: 2 }]);
+    });
+
+    it('con 2 jugadores el rival juega su turno con el desafío abierto y se resuelve antes del turno de quien jugó el Alguacil', () => {
+      const s = blankGame(2, production, ['toledo', 'toledo']);
+      place(s, 0, 1, 'cartographer', 'cartographer', 'road-alliance', 'road-alliance');
+      const [exiled] = place(s, 1, 1, 'royal-interpreter');
+      give(s, 0, 'alhambra-bailiff', 'capitulations');
+      give(s, 1, 'capitulations');
+      // El Alguacil se juega en el mismo territorio al que irá a parar la carta desterrada.
+      play(s, 'alhambra-bailiff', 0);
+      applyAction(s, legalActions(s).find((a) => a.type === 'exile' && a.card === exiled)!);
+      applyAction(s, { type: 'relocate', to: 0 });
+      expect(s.slots[0]).toMatchObject({ challenge: 1, resolveAt: 2 });
+      expect(s.current).toBe(1);
+      expect(eventsOf(s, 'resolve')).toHaveLength(0);
+      expect(challengeStatus(s, s.slots[0]!, NAMES)).toBe('En desafío, iniciado por Beto. Ya no responde nadie. Se resuelve antes del turno de Ana.');
+      play(s, 'capitulations', 1);
+      expect(eventsOf(s, 'resolve')).toMatchObject([{ slot: 0, initiator: 1, turn: 2 }]);
+    });
+
+    it('el historial y la carta dicen quién lo provoca y en el turno de quién se resuelve', () => {
+      const s = forced();
+      const line = describeEvent(s, eventsOf(s, 'challenge')[0], NAMES, () => false)!.text;
+      expect(line).toContain('iniciado por Carla');
+      expect(line).toContain('El Alguacil de Ana deja a Carla con el máximo de cartas');
+      expect(line).toContain('La respuesta se cuenta desde Ana: se resuelve antes de su turno');
+      const before = forced(productionWithout('desafio-forzado-ronda'));
+      expect(describeEvent(before, eventsOf(before, 'challenge')[0], NAMES, () => false)!.text).not.toContain('La respuesta se cuenta');
+      expect(abilityRule('exile', production)).toContain('se resuelve antes de tu turno');
+      expect(abilityRule('exile', OFFICIAL)).toContain('se resuelve antes de su turno');
+    });
+  });
+
+  describe('3. Ojeador con una sola carta en el mazo', () => {
+    /** J0 juega un Ojeador con una única carta en el mazo; el resto está en los descartes. */
+    function lastCard(config = production): GameState {
+      const s = blankGame(2, config, ['toledo', 'toledo']);
+      give(s, 0, 'tagus-lookout', 'cartographer', 'cartographer', 'road-alliance');
+      give(s, 1, 'royal-interpreter');
+      stackDeck(s, 'capitulations');
+      s.discard.push(...s.deck.splice(0, s.deck.length - 1));
+      expect(s.deck).toHaveLength(1);
+      play(s, 'tagus-lookout', 0);
+      return s;
+    }
+
+    it('esa carta es el robo del turno: no roba otra y la mano no crece', () => {
+      const s = lastCard();
+      expect(s.pending).toBeNull();
+      expect(s.current).toBe(1);
+      expect(eventsOf(s, 'scout')).toMatchObject([{ player: 0, rest: [] }]);
+      expect(handKeys(s, 0).sort()).toEqual(['capitulations', 'cartographer', 'cartographer', 'road-alliance']);
+      expect(eventsOf(s, 'draw').filter((ev) => ev.player === 0)).toHaveLength(0);
+      expect(s.keptThisTurn).toBe(0);
+      expect(invariantErrors(s)).toEqual([]);
+    });
+
+    it('con el Ojeador que da carta extra (reglamento oficial) sigue robando después', () => {
+      const s = lastCard(rules());
+      expect(s.hands[0]).toHaveLength(5);
+      expect(eventsOf(s, 'draw').filter((ev) => ev.player === 0)).toHaveLength(1);
+    });
+  });
+
+  describe('4. 20 cartas de territorio y canje con carta', () => {
+    const copiesOf = (s: GameState): number[] => {
+      const count = new Array<number>(TERRITORIES.length).fill(0);
+      for (const t of [...s.territoryDeck, ...s.slots.flatMap((sl) => (sl ? [sl.territory] : [])), ...s.conquered.flat(), ...s.exchangeCards.flat()]) count[t]++;
+      return count;
+    };
+
+    it('el mazo de territorios lleva dos cartas de cada uno de los 10 territorios', () => {
+      for (const n of [2, 3, 4, 5]) {
+        const s = createGame({ numPlayers: n, config: production, seed: 40 + n });
+        expect(s.slots).toHaveLength(production.territoriesOnTable[n]);
+        expect(s.territoryDeck.length + s.slots.length).toBe(20);
+        expect(copiesOf(s)).toEqual(new Array(10).fill(2));
+        expect(invariantErrors(s)).toEqual([]);
+      }
+      const official = createGame({ numPlayers: 4, seed: 44 });
+      expect(official.territoryDeck.length + official.slots.length).toBe(10);
+      expect(copiesOf(official)).toEqual(new Array(10).fill(1));
+    });
+
+    it('la configuración admite en mesa tantos territorios como cartas tiene el mazo', () => {
+      expect(validateConfig(rules({ territoriesOnTable: { 2: 11 } }), 2)).toHaveLength(1);
+      expect(validateConfig(rules({ territoryCopies: 2, territoriesOnTable: { 2: 11 } }), 2)).toEqual([]);
+      expect(validateConfig(rules({ territoryCopies: 2, territoriesOnTable: { 2: 21 } }), 2)).toHaveLength(1);
+      expect(validateConfig(rules({ territoryCopies: 0 }), 2).length).toBeGreaterThan(0);
+    });
+
+    it('pueden coincidir en la mesa dos territorios iguales, y un jugador puede conquistar los dos', () => {
+      const s = blankGame(2, production, ['toledo', 'toledo']);
+      // Se fuerza la coincidencia: la otra carta del territorio del hueco 0 pasa al hueco 1.
+      const twin = s.slots[0]!.territory;
+      const at = s.territoryDeck.indexOf(twin);
+      expect(at).toBeGreaterThanOrEqual(0);
+      [s.territoryDeck[at], s.slots[1]!.territory] = [s.slots[1]!.territory, twin];
+      expect(s.slots.map((sl) => sl!.territory)).toEqual([twin, twin]);
+      for (const slot of [0, 1]) {
+        place(s, slot, 0, 'cartographer', 'road-alliance');
+        s.slots[slot]!.challenge = 0;
+        s.slots[slot]!.resolveAt = 2;
+      }
+      give(s, 0, 'capitulations');
+      give(s, 1, 'capitulations');
+      play(s, 'capitulations', 0);
+      play(s, 'capitulations', 1);
+      expect(eventsOf(s, 'conquer')).toMatchObject([{ player: 0, territory: twin, slot: 0 }, { player: 0, territory: twin, slot: 1 }]);
+      expect(s.conquered[0]).toEqual([twin, twin]);
+      expect(victoryScore(s, 0)).toBe(2);
+      expect(invariantErrors(s)).toEqual([]);
+    });
+
+    it('al canjear en su turno, el jugador coge la carta de arriba del mazo de territorios', () => {
+      const s = blankGame(3, production, ['toledo', 'toledo', 'granada']);
+      give(s, 0, 'cartographer');
+      s.points[0] = 23;
+      const top = s.territoryDeck[s.territoryDeck.length - 1];
+      const left = s.territoryDeck.length - 1;
+      applyAction(s, { type: 'exchange' });
+      expect(s.exchanged).toEqual([1, 0, 0]);
+      expect(s.exchangeCards).toEqual([[top], [], []]);
+      expect(s.territoryDeck).toHaveLength(left);
+      expect(s.points[0]).toBe(3);
+      expect(eventsOf(s, 'exchange')).toMatchObject([{ player: 0, spent: 20, left: 3, exchanged: 1, territory: top }]);
+      expect(describeEvent(s, eventsOf(s, 'exchange')[0], NAMES, () => false)!.text).toContain(`coge ${TERRITORIES[top].name} del mazo de territorios`);
+      // El territorio canjeado cuenta igual que uno conquistado, y la carta no cuenta dos veces.
+      expect(victoryScore(s, 0)).toBe(1);
+      expect(ranking(s).find((r) => r.player === 0)!.territories).toBe(1);
+      // La copia del estado (la que usa la IA) lleva sus propias cartas.
+      const copy = cloneState(s);
+      expect(copy.exchangeCards).toEqual(s.exchangeCards);
+      copy.exchangeCards[0].push(0);
+      expect(s.exchangeCards[0]).toEqual([top]);
+      expect(invariantErrors(s)).toEqual([]);
+    });
+
+    it('si no quedan cartas en el mazo de territorios, el canje cuenta igual', () => {
+      const s = blankGame(3, production, ['toledo', 'toledo', 'granada']);
+      give(s, 0, 'cartographer');
+      s.points[0] = 20;
+      s.territoryDeck.length = 0;
+      applyAction(s, { type: 'exchange' });
+      expect(s.exchanged[0]).toBe(1);
+      expect(s.exchangeCards[0]).toEqual([]);
+      expect(eventsOf(s, 'exchange')[0].territory).toBeUndefined();
+      expect(victoryScore(s, 0)).toBe(1);
+      expect(describeEvent(s, eventsOf(s, 'exchange')[0], NAMES, () => false)!.text).not.toContain('mazo de territorios');
+    });
+
+    it('sin la variante, canjear no saca ninguna carta del mazo de territorios', () => {
+      const s = blankGame(3, productionWithout('territorios-dobles'), ['toledo', 'toledo', 'granada']);
+      give(s, 0, 'cartographer');
+      s.points[0] = 20;
+      const before = s.territoryDeck.slice();
+      applyAction(s, { type: 'exchange' });
+      expect(s.exchanged[0]).toBe(1);
+      expect(s.exchangeCards[0]).toEqual([]);
+      expect(s.territoryDeck).toEqual(before);
+      expect(eventsOf(s, 'exchange')[0]).not.toHaveProperty('territory');
+    });
+
+    it('en el canje automático del recuento final también se coge carta', () => {
+      const s = blankGame(3, production, ['toledo', 'toledo', 'granada']);
+      s.conquered[0].push(s.territoryDeck.pop()!, s.territoryDeck.pop()!);
+      give(s, 0, 'cartographer');
+      s.points[0] = 20;
+      s.points[1] = 45;
+      const [third, second, first] = s.territoryDeck.slice(-3);
+      // J0 canjea, llega a 3 territorios y la partida termina con el recuento: J1 canjea solo sus 45 puntos.
+      applyAction(s, { type: 'exchange' });
+      expect(s.phase).toBe('over');
+      expect(eventsOf(s, 'exchange')).toMatchObject([
+        { player: 0, territory: first },
+        { player: 1, auto: true, left: 25, territory: second },
+        { player: 1, auto: true, left: 5, territory: third },
+      ]);
+      expect(s.exchangeCards).toEqual([[first], [second, third], []]);
+      expect(s.exchanged).toEqual([1, 2, 0]);
+      expect([0, 1, 2].map((p) => victoryScore(s, p))).toEqual([3, 2, 0]);
+      expect(outcome(s)).toMatchObject({ winners: [0], draw: false });
+      expect(invariantErrors(s)).toEqual([]);
+    });
+
+    it('en partidas enteras coinciden territorios iguales en la mesa y el mazo de territorios no se agota', () => {
+      let twins = 0;
+      let taken = 0;
+      for (let seed = 301; seed <= 340; seed++) {
+        const n = 2 + (seed % 4);
+        const s = createGame({ numPlayers: n, config: production, seed, record: true });
+        const rng = makeRng(seed);
+        const bots = Array.from({ length: n }, () => makeBot('greedy'));
+        let steps = 0;
+        let sawTwins = false;
+        while (s.phase !== 'over' && steps++ < 6000) {
+          applyAction(s, botAction(bots[toMove(s)], s, rng));
+          const onTable = s.slots.flatMap((sl) => (sl ? [sl.territory] : []));
+          if (new Set(onTable).size < onTable.length) sawTwins = true;
+          expect(invariantErrors(s)).toEqual([]);
+        }
+        expect(s.phase).toBe('over');
+        expect(s.reason).toBe('conquest');
+        expect(s.slots.every((sl) => sl !== null)).toBe(true);
+        if (sawTwins) twins++;
+        // Cada canje se llevó su carta: el mazo nunca se quedó sin ellas.
+        expect(s.exchangeCards.map((c) => c.length)).toEqual(s.exchanged);
+        taken += s.exchangeCards.flat().length;
+      }
+      expect(twins).toBeGreaterThan(0);
+      expect(taken).toBeGreaterThan(0);
+    });
   });
 });

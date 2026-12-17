@@ -20,6 +20,12 @@ describe('configuración de reglas', () => {
     expect(OFFICIAL.abilities.messenger.maxValue).toBe(1);
     expect(OFFICIAL.victory.mode).toBe('territories');
     expect(OFFICIAL.deck.reshuffleDiscard).toBe(true);
+    // Las reglas de la versión de producción entran como parámetros que el reglamento oficial deja como estaban.
+    expect(OFFICIAL.challenge.foreignResolve).toBe('owner');
+    expect(OFFICIAL.challenge.lockAsFourth).toBe('onExpiry');
+    expect(OFFICIAL.territoryCopies).toBe(1);
+    expect(OFFICIAL.victory.exchangeTakesTerritory).toBe(false);
+    expect(OFFICIAL.hidden.ownerCanLook).toBe(true);
   });
 
   it('withRules no modifica la configuración base', () => {
@@ -118,6 +124,13 @@ describe('configuración de reglas', () => {
     // El ganador del territorio no suma puntos; los demás suman su pila.
     expect(cfg.points).toEqual({ strength: 'losers', winnerBonus: 0, secondBonus: 0 });
     expect(cfg.challenge).toMatchObject({ responseRounds: 1, responseCards: 1 });
+    // Decisiones del 17-12-2026. El Candado que llega al tope proclama el desafío al momento; el desafío que
+    // provoca el Alguacil de otro jugador se resuelve una ronda después; el mazo de territorios lleva dos cartas
+    // de cada uno y al canjear se coge una; y las cartas tapadas no las vuelve a mirar nadie.
+    expect(cfg.challenge).toMatchObject({ lockAsFourth: 'immediate', onForeignMove: true, foreignResolve: 'round' });
+    expect(cfg.territoryCopies).toBe(2);
+    expect(cfg.victory.exchangeTakesTerritory).toBe(true);
+    expect(cfg.hidden.ownerCanLook).toBe(false);
     expect(cfg.hidden).toMatchObject({ enabled: true, worth: 'flat', flatPoints: 1 });
     expect(cfg.scoring.bonus).toEqual({ balance: 5, allLocal: 3, monoOther: 0, localMajority: 0 });
     // Candado: en inferioridad o igualdad, nunca en superioridad, y dura una ronda entera.
@@ -150,8 +163,13 @@ describe('configuración de reglas', () => {
     // Lo demás coincide con el «Juego del autor».
     const author = configFromVariants(AUTHOR_GAME);
     expect(author.victory.exchangeTiming).toBe('auto');
-    const rest = (c: typeof cfg) => ({ ...c, name: '', points: null, victory: null, abilities: null, hidden: null, deck: null });
+    const rest = (c: typeof cfg) => ({ ...c, name: '', points: null, victory: null, abilities: null, hidden: null, deck: null, challenge: null, territoryCopies: null });
     expect(rest(cfg)).toEqual(rest(author));
+    // De los desafíos solo cambian las dos decisiones del 17-12-2026; el juego del autor sigue como estaba.
+    const challenge = (c: typeof cfg) => ({ ...c.challenge, lockAsFourth: null, foreignResolve: null });
+    expect(challenge(cfg)).toEqual(challenge(author));
+    expect(author.challenge).toMatchObject({ lockAsFourth: 'onExpiry', foreignResolve: 'owner' });
+    expect(author).toMatchObject({ territoryCopies: 1, victory: { exchangeTakesTerritory: false }, hidden: { ownerCanLook: true } });
     expect({ ...cfg.abilities, lock: null, messenger: null, scout: null, exile: null }).toEqual({ ...author.abilities, lock: null, messenger: null, scout: null, exile: null });
   });
 

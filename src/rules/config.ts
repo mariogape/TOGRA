@@ -6,6 +6,7 @@
  *
  * `OFFICIAL` = Word + aclaraciones del autor. Ver docs/reglamento-interpretacion.md.
  */
+import { TERRITORIES } from '../cards/catalog.ts';
 
 export interface RuleConfig {
   /** Nombre descriptivo de la configuración. */
@@ -20,6 +21,11 @@ export interface RuleConfig {
   maxPlayersPerTerritory: number;
   /** Territorios en mesa según el número de jugadores. */
   territoriesOnTable: Record<number, number>;
+  /**
+   * Copias de cada territorio en el mazo de territorios (hay 10 territorios distintos). Con 2, el mazo
+   * tiene 20 cartas y pueden coincidir en la mesa, o en manos de un mismo jugador, dos territorios iguales.
+   */
+  territoryCopies: number;
   /** Territorios conquistados necesarios para ganar (por jugador o por equipo). */
   territoriesToWin: number;
 
@@ -38,6 +44,12 @@ export interface RuleConfig {
      * - turn: el jugador los canjea en su turno, además de jugar su carta; hasta entonces no cuentan.
      */
     exchangeTiming: 'auto' | 'turn';
+    /**
+     * true (solo con el canje en el turno): quien canjea coge la carta de arriba del mazo de territorios y
+     * se la queda. Si el mazo está agotado, el canje cuenta igual, sin carta. La carta no cambia el
+     * recuento: un territorio canjeado vale lo mismo con carta que sin ella.
+     */
+    exchangeTakesTerritory: boolean;
     /**
      * true: si alguien alcanza la meta mientras hay otros desafíos proclamados, la partida no termina
      * todavía: sigue hasta que se resuelvan esos desafíos y entonces gana quien vaya por delante.
@@ -85,6 +97,12 @@ export interface RuleConfig {
      */
     worth: 'real' | 'flat';
     flatPoints: number;
+    /**
+     * true: el dueño de una carta tapada puede mirarla cuando quiera (la interfaz se la enseña).
+     * false: una vez jugada, nadie la mira, tampoco su dueño: tiene que acordarse de cuál es. No cambia
+     * el motor ni lo que sabe la IA (que recuerda sus cartas); solo lo que enseña la interfaz.
+     */
+    ownerCanLook: boolean;
   };
 
   /** Puntos de victoria que da cada desafío resuelto (solo importan en los modos points e hybrid). */
@@ -104,6 +122,14 @@ export interface RuleConfig {
     automatic: boolean;
     /** Un Mensajero rival que te deja en el tope de cartas proclama el desafío contigo como iniciador. */
     onForeignMove: boolean;
+    /**
+     * Cuándo se resuelve el desafío que provoca la carta de otro jugador (su Mensajero o su Alguacil te deja
+     * en el tope de cartas). El iniciador eres tú en los dos casos, y cuenta para el desempate.
+     * - owner: antes de tu siguiente turno; solo responden los jugadores sentados entre quien jugó la carta y tú.
+     * - round: una ronda completa después, justo antes del siguiente turno de quien jugó la carta, como
+     *   cualquier otro desafío proclamado en ese turno.
+     */
+    foreignResolve: 'owner' | 'round';
     /**
      * Qué pasa si la carta con la que alcanzas el tope es un Candado:
      * - onExpiry: el desafío se proclama cuando expira el bloqueo (un territorio bloqueado no admite
@@ -258,13 +284,23 @@ export const OFFICIAL: RuleConfig = {
   cardsPerTerritory: 4,
   maxPlayersPerTerritory: 4,
   territoriesOnTable: { 2: 3, 3: 4, 4: 5, 5: 6 },
+  territoryCopies: 1,
   territoriesToWin: 2,
-  victory: { mode: 'territories', points: 40, exchange: 15, exchangeTiming: 'auto', finishOpenChallenges: false, finalExchange: false, settleTable: false },
+  victory: {
+    mode: 'territories',
+    points: 40,
+    exchange: 15,
+    exchangeTiming: 'auto',
+    exchangeTakesTerritory: false,
+    finishOpenChallenges: false,
+    finalExchange: false,
+    settleTable: false,
+  },
   withdraw: { mode: 'off', minCards: 2, points: 'half', inChallenge: true },
-  hidden: { enabled: false, maxPerPile: 1, protected: false, worth: 'real', flatPoints: 1 },
+  hidden: { enabled: false, maxPerPile: 1, protected: false, worth: 'real', flatPoints: 1, ownerCanLook: true },
   points: { strength: 'all', winnerBonus: 3, secondBonus: 0 },
   teams: false,
-  challenge: { automatic: true, onForeignMove: true, lockAsFourth: 'onExpiry', responseRounds: 1, responseCards: 1, loserDraws: 0 },
+  challenge: { automatic: true, onForeignMove: true, foreignResolve: 'owner', lockAsFourth: 'onExpiry', responseRounds: 1, responseCards: 1, loserDraws: 0 },
   scoring: {
     minCardsToScore: 1,
     bonusMinCards: 1,
@@ -334,8 +370,14 @@ export const VARIANTS: readonly Variant[] = [
   {
     key: 'candado-4-inmediato',
     label: 'Candado 4.ª: desafío blindado',
-    description: 'Si tu 4.ª carta es un Candado, se proclama el desafío y el territorio queda bloqueado durante toda la respuesta.',
+    description: 'Versión de producción: si la carta con la que llegas al tope (la 4.ª, o la 5.ª con el desafío a 5) es un Candado que bloquea, el desafío se proclama al momento, el territorio queda bloqueado durante la ronda de respuesta y se resuelve justo antes de tu siguiente turno.',
     patch: { challenge: { lockAsFourth: 'immediate' } },
+  },
+  {
+    key: 'desafio-forzado-ronda',
+    label: 'Desafío forzado: una ronda desde quien lo provoca',
+    description: 'Versión de producción: si la carta de otro jugador (su Alguacil o su Mensajero) te deja con el tope de cartas, el desafío es tuyo (cuenta para el desempate), pero la ronda de respuesta se cuenta desde quien jugó esa carta: se resuelve justo antes de su siguiente turno, y no antes del tuyo.',
+    patch: { challenge: { foreignResolve: 'round' } },
   },
   {
     key: 'compensar-inicio',
@@ -486,6 +528,12 @@ export const VARIANTS: readonly Variant[] = [
     label: 'Territorios: uno por jugador, máximo 3',
     description: 'Prueba: en mesa hay tantos territorios como jugadores, con un máximo de 3 (2 con dos jugadores).',
     patch: { territoriesOnTable: { 2: 2, 3: 3, 4: 3, 5: 3 } },
+  },
+  {
+    key: 'territorios-dobles',
+    label: '20 cartas de territorio y canje con carta',
+    description: 'Versión de producción: el mazo de territorios lleva dos cartas de cada uno de los 10 territorios (20 en total), así que pueden coincidir dos iguales. Con el canje en el turno, quien canjea sus puntos coge la carta de arriba del mazo de territorios y se la queda; si no quedan cartas, el canje cuenta igual.',
+    patch: { territoryCopies: 2, victory: { exchangeTakesTerritory: true } },
   },
   {
     key: 'desafio-3',
@@ -643,6 +691,12 @@ export const VARIANTS: readonly Variant[] = [
     patch: { hidden: { maxPerPile: 99 } },
   },
   {
+    key: 'tapadas-sin-mirar',
+    label: 'Cartas tapadas: nadie las mira',
+    description: 'Versión de producción: una vez jugada una carta tapada, nadie puede mirarla, tampoco su dueño, que tiene que acordarse de cuál es. La interfaz le enseña el reverso, como a los demás, hasta que la carta se descubre o sale de la mesa. Solo tiene efecto con las cartas tapadas activas.',
+    patch: { hidden: { ownerCanLook: false } },
+  },
+  {
     key: 'carta-tapada-protegida',
     label: 'Carta tapada y protegida',
     description: 'Prueba: como «Carta tapada», pero una carta tapada no puede ser objetivo de ninguna habilidad.',
@@ -768,13 +822,22 @@ export const AUTHOR_GAME: readonly string[] = [
 ];
 
 /**
- * Versión de producción, tal como la fijó el autor el 16-12-2026. Es su juego con un cambio: en cada
- * desafío el ganador no suma puntos (ya se lleva el territorio); solo suman los demás. Y el canje no es
- * automático: se hace en el turno propio, además de jugar carta. El Candado dura una ronda entera (hasta que
- * vuelve a tocarle a quien lo jugó), el Mensajero mueve una carta propia a cualquier territorio, el Ojeador
- * no da carta extra y el Alguacil destierra la última carta de una pila rival valga lo que valga. Si alguien
- * llega a la meta, la partida termina con un recuento de la mesa (`final-recuento`). Se pueden jugar varias
- * cartas tapadas en un mismo territorio, y la baraja es la del autor (`mazo-produccion`, 72 cartas).
+ * Versión de producción, tal como la fijó el autor el 16-12-2026 y la cerró el 17-12-2026 para el reglamento
+ * impreso. Es su juego con un cambio: en cada desafío el ganador no suma puntos (ya se lleva el territorio);
+ * solo suman los demás. Y el canje no es automático: se hace en el turno propio, además de jugar carta, y quien
+ * canjea coge una carta del mazo de territorios, que lleva 20 cartas: dos de cada territorio
+ * (`territorios-dobles`).
+ *
+ * El Candado dura una ronda entera (hasta que vuelve a tocarle a quien lo jugó); si es la carta con la que se
+ * llega al tope, el desafío se proclama al momento y la ronda de respuesta se juega con el territorio bloqueado
+ * (`candado-4-inmediato`). El Mensajero mueve una carta propia a cualquier territorio, el Ojeador no da carta
+ * extra y el Alguacil destierra la última carta de una pila rival valga lo que valga; si con ella ese rival
+ * llega al tope, el desafío es suyo pero se resuelve una ronda después, antes del siguiente turno de quien jugó
+ * el Alguacil (`desafio-forzado-ronda`).
+ *
+ * Se pueden jugar varias cartas tapadas en un mismo territorio y, una vez jugadas, nadie las mira, tampoco su
+ * dueño (`tapadas-sin-mirar`). Si alguien llega a la meta, la partida termina con un recuento de la mesa
+ * (`final-recuento`). La baraja es la del autor (`mazo-produccion`, 72 cartas).
  * Las decisiones aún abiertas están en `PRODUCTION_OPEN`.
  */
 const PRODUCTION_CORE: readonly string[] = [
@@ -787,9 +850,13 @@ const PRODUCTION_CORE: readonly string[] = [
   'canje-en-turno',
   'carta-tapada-vale-1',
   'tapadas-sin-limite',
+  'tapadas-sin-mirar',
   'carta-volteador',
   'carta-alguacil',
   'alguacil-cualquier-valor',
+  'candado-4-inmediato',
+  'desafio-forzado-ronda',
+  'territorios-dobles',
   'mazo-12-interaccion',
   'mazo-menos-fuertes',
   'mazo-produccion',
@@ -859,13 +926,13 @@ export const FINALS: readonly { key: string; label: string; summary: string; var
 
 /** Agrupación de las variantes para mostrarlas en la interfaz. */
 export const VARIANT_GROUPS: readonly { label: string; keys: readonly string[] }[] = [
-  { label: 'Mesa y mano', keys: ['tres-territorios', 'territorios-max-3', 'territorios-jugadores', '5j-3-territorios', 'mano-5', 'compensar-inicio', 'desafio-3', 'desafio-5', 'ganar-3', 'ganar-4'] },
+  { label: 'Mesa y mano', keys: ['tres-territorios', 'territorios-max-3', 'territorios-jugadores', '5j-3-territorios', 'territorios-dobles', 'mano-5', 'compensar-inicio', 'desafio-3', 'desafio-5', 'ganar-3', 'ganar-4'] },
   { label: 'Formas de ganar', keys: ['victoria-puntos', 'victoria-canje', 'canje-todos-suman', 'canje-rivales-suman', 'canje-a-20', 'canje-en-turno', 'final-desafios-abiertos', 'canje-final-automatico', 'final-recuento', 'segundo-puntua'] },
   { label: 'Retirada', keys: ['retirada-mano', 'retirada-canje', 'retirada-todo-o-nada', 'retirada-canje-fuerza'] },
-  { label: 'Faroles', keys: ['carta-tapada', 'carta-tapada-vale-1', 'tapadas-sin-limite', 'carta-tapada-protegida'] },
+  { label: 'Faroles', keys: ['carta-tapada', 'carta-tapada-vale-1', 'tapadas-sin-limite', 'tapadas-sin-mirar', 'carta-tapada-protegida'] },
   { label: 'Cartas nuevas', keys: ['carta-volteador', 'volteador-vale-0', 'volteador-cualquier-carta', 'carta-alguacil', 'alguacil-cualquier-valor', 'carta-heraldo'] },
   { label: 'Composición del mazo', keys: ['mazo-12-interaccion', 'mazo-sin-treses', 'mazo-menos-fuertes', 'mazo-produccion'] },
-  { label: 'Desafíos y puntuación', keys: ['consuelo-roba', 'respuesta-doble', 'respuesta-dos-cartas', 'dos-jugadores-desafio-5', 'dos-jugadores-una-carta', 'dos-bonos', 'bonos-color-altos', 'bono-desde-2-cartas', 'bonos-por-cartas', 'solo-4-puntuan', 'desafio-opcional'] },
+  { label: 'Desafíos y puntuación', keys: ['consuelo-roba', 'respuesta-doble', 'respuesta-dos-cartas', 'desafio-forzado-ronda', 'dos-jugadores-desafio-5', 'dos-jugadores-una-carta', 'dos-bonos', 'bonos-color-altos', 'bono-desde-2-cartas', 'bonos-por-cartas', 'solo-4-puntuan', 'desafio-opcional'] },
   {
     label: 'Habilidades',
     keys: [
@@ -959,8 +1026,10 @@ export function validateConfig(cfg: RuleConfig, numPlayers: number): string[] {
   if (cfg.cardsPerTerritory < 1) errs.push('cardsPerTerritory debe ser al menos 1.');
   if (cfg.maxPlayersPerTerritory < 1) errs.push('maxPlayersPerTerritory debe ser al menos 1.');
   if (cfg.territoriesToWin < 1) errs.push('territoriesToWin debe ser al menos 1.');
+  if (!Number.isInteger(cfg.territoryCopies) || cfg.territoryCopies < 1) errs.push('territoryCopies debe ser un entero positivo.');
+  // En mesa no caben más territorios que cartas tiene el mazo de territorios: 10 por cada copia.
   const onTable = cfg.territoriesOnTable[numPlayers];
-  if (!onTable || onTable < 1 || onTable > 10) errs.push(`Territorios en mesa no válidos para ${numPlayers} jugadores.`);
+  if (!onTable || onTable < 1 || onTable > TERRITORIES.length * Math.max(1, cfg.territoryCopies)) errs.push(`Territorios en mesa no válidos para ${numPlayers} jugadores.`);
   if (cfg.abilities.scout.look < 1) errs.push('El Ojeador debe mirar al menos 1 carta.');
   if (cfg.victory.mode !== 'territories' && cfg.victory.points < 1) errs.push('La meta de puntos debe ser positiva.');
   if (cfg.victory.mode === 'hybrid' && cfg.victory.exchange < 1) errs.push('El canje de puntos debe ser positivo.');

@@ -162,15 +162,23 @@ export function invariantErrors(s: GameState): string[] {
   });
   if (s.points.some((x) => x < 0)) errs.push('puntos negativos');
 
-  const terr = new Set<number>();
+  // Cartas de territorio: de cada territorio hay `territoryCopies`, repartidas entre el mazo, la mesa,
+  // los conquistados y las cartas cogidas al canjear.
+  const terr = new Array<number>(TERRITORIES.length).fill(0);
   const addT = (t: number): void => {
-    if (terr.has(t)) errs.push(`territorio ${t} duplicado`);
-    terr.add(t);
+    terr[t]++;
+    if (terr[t] === cfg.territoryCopies + 1) errs.push(`territorio ${t} duplicado`);
   };
   s.territoryDeck.forEach(addT);
   s.slots.forEach((sl) => sl && addT(sl.territory));
   s.conquered.forEach((list) => list.forEach(addT));
-  if (terr.size !== TERRITORIES.length) errs.push(`hay ${terr.size} territorios, deberían ser ${TERRITORIES.length}`);
+  s.exchangeCards.forEach((list) => list.forEach(addT));
+  const cards = terr.reduce((a, b) => a + b, 0);
+  if (cards !== TERRITORIES.length * cfg.territoryCopies) errs.push(`hay ${cards} territorios, deberían ser ${TERRITORIES.length * cfg.territoryCopies}`);
+  s.exchangeCards.forEach((list, p) => {
+    if (list.length > s.exchanged[p]) errs.push(`J${p} tiene más cartas de canje que canjes`);
+    if (list.length && !cfg.victory.exchangeTakesTerritory) errs.push(`J${p} tiene cartas de canje sin la regla activa`);
+  });
 
   if (s.phase !== 'over') {
     if (!legalActions(s).length) errs.push('partida en curso sin jugadas legales');

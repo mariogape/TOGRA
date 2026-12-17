@@ -377,8 +377,11 @@ export function runGame(config: RuleConfig, numPlayers: number, seats: string[],
   const teamOf = state.setup.teamOf;
   // Equipo que va primero según la evaluación heurística, en cada turno.
   const leaders: number[] = [];
-  // Último territorio donde jugó cada jugador (por identidad del territorio, no por hueco).
+  // Último territorio donde jugó cada jugador: la carta de territorio concreta, no el hueco ni el nombre.
+  // Con el mazo doble puede haber dos cartas del mismo territorio, así que cada carta se identifica por
+  // su hueco y por las veces que ese hueco se ha repuesto.
   const lastTerritory = new Array<number>(n).fill(-1);
+  const refills = state.slots.map(() => 0);
 
   const place = (ev: GameEvent, slot: number, player: number): void => {
     const tr = tracks[slot];
@@ -459,11 +462,12 @@ export function runGame(config: RuleConfig, numPlayers: number, seats: string[],
         t.playsWithCards++;
         if (mine === most) t.playsPredictable++;
       }
+      const territoryCard = action.slot + state.slots.length * refills[action.slot];
       if (lastTerritory[p] >= 0) {
         t.playsAfterFirst++;
-        if (lastTerritory[p] !== slot.territory) t.playsSwitching++;
+        if (lastTerritory[p] !== territoryCard) t.playsSwitching++;
       }
-      lastTerritory[p] = slot.territory;
+      lastTerritory[p] = territoryCard;
       if (slot.challenge >= 0 && teamOf[slot.challenge] !== teamOf[p]) responded = true;
     }
 
@@ -490,6 +494,8 @@ export function runGame(config: RuleConfig, numPlayers: number, seats: string[],
         t.leadChanges.push(tr.changes);
         t.life.push(tr.firstTurn >= 0 ? ev.turn - tr.firstTurn : 0);
         tracks[ev.slot] = freshTrack();
+      } else if (ev.e === 'refill') {
+        refills[ev.slot]++;
       }
     }
     if (responded && turnCouldRespond && !turnResponded) {

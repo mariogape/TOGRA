@@ -20,7 +20,11 @@ export interface Slot {
   piles: number[][];
   /** Jugador que inició el desafío, o -1. */
   challenge: number;
-  /** Turno global al comienzo del cual se resuelve el desafío. */
+  /**
+   * Turno global al comienzo del cual se resuelve el desafío. Suele ser el siguiente turno del iniciador,
+   * pero no siempre (desafío provocado por la carta de otro jugador, Heraldo): quién falta por responder
+   * y cuándo se resuelve se calcula siempre a partir de este turno, nunca del iniciador.
+   */
   resolveAt: number;
   /** Jugador que puso el Candado, o -1 si no está bloqueado. */
   lockOwner: number;
@@ -135,8 +139,11 @@ export type GameEvent = { turn: number } & (
   | { e: 'closing'; player: number; slots: number[]; territories: number[]; settle?: boolean }
   /** Recuento final de un territorio sin desafío: nadie lo conquista y cada jugador suma `gains` (el valor de sus cartas, sin bonos). */
   | { e: 'tally'; slot: number; territory: number; gains: number[] }
-  /** Canje: `spent` puntos por un territorio; `left` son los puntos que le quedan. `auto`: canje automático al acabar la partida. */
-  | { e: 'exchange'; player: number; spent: number; left: number; exchanged: number; auto?: boolean }
+  /**
+   * Canje: `spent` puntos por un territorio; `left` son los puntos que le quedan. `auto`: canje automático al
+   * acabar la partida. `territory`: carta que coge del mazo de territorios (solo con esa regla y si quedan cartas).
+   */
+  | { e: 'exchange'; player: number; spent: number; left: number; exchanged: number; auto?: boolean; territory?: number }
   | { e: 'over'; winners: number[]; reason: EndReason }
 );
 
@@ -156,6 +163,12 @@ export interface GameState {
   points: number[];
   /** Territorios obtenidos por cada jugador canjeando puntos en su turno (canje en el turno). */
   exchanged: number[];
+  /**
+   * Cartas de territorio que cada jugador ha cogido del mazo de territorios al canjear (regla
+   * `victory.exchangeTakesTerritory`). Puede haber menos que `exchanged`: sin esa regla no se coge carta,
+   * y tampoco si el mazo está agotado. Para ganar cuenta `exchanged`, no estas cartas.
+   */
+  exchangeCards: number[][];
   /** Primer jugador que alcanzó la meta mientras quedaban desafíos abiertos por resolver, o -1. */
   closing: number;
   /** 1 si la carta está boca abajo en la mesa. */

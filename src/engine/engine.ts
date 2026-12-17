@@ -63,6 +63,7 @@ export function createGame(opts: GameOptions): GameState {
     conquered: [],
     points: new Array<number>(n).fill(0),
     exchanged: new Array<number>(n).fill(0),
+    exchangeCards: [],
     closing: -1,
     faceDown: setup.cardType.map(() => 0),
     hidden: setup.cardType.map(() => 0),
@@ -81,8 +82,10 @@ export function createGame(opts: GameOptions): GameState {
     events: opts.record ? [] : null,
   };
 
-  // 1-2. Territorios: barajar y revelar (jugadores + 1).
-  s.territoryDeck = shuffle(TERRITORIES.map((_, i) => i), s);
+  // 1-2. Territorios: barajar y revelar (jugadores + 1). El mazo lleva `territoryCopies` cartas de cada territorio.
+  const territoryCards: number[] = [];
+  for (let k = 0; k < config.territoryCopies; k++) TERRITORIES.forEach((_, i) => territoryCards.push(i));
+  s.territoryDeck = shuffle(territoryCards, s);
   const onTable = Math.min(config.territoriesOnTable[n], s.territoryDeck.length);
   for (let i = 0; i < onTable; i++) s.slots.push(newSlot(s.territoryDeck.pop()!, n));
 
@@ -91,6 +94,7 @@ export function createGame(opts: GameOptions): GameState {
   for (let p = 0; p < n; p++) {
     s.hands.push([]);
     s.conquered.push([]);
+    s.exchangeCards.push([]);
   }
   for (let k = 0; k < config.handSize; k++) {
     for (let p = 0; p < n; p++) {
@@ -135,6 +139,7 @@ export function cloneState(s: GameState, keepEvents = false): GameState {
     conquered: s.conquered.map((c) => c.slice()),
     points: s.points.slice(),
     exchanged: s.exchanged.slice(),
+    exchangeCards: s.exchangeCards.map((c) => c.slice()),
     closing: s.closing,
     faceDown: s.faceDown.slice(),
     hidden: s.hidden.slice(),
@@ -182,6 +187,32 @@ export function participants(slot: Slot): number {
   let n = 0;
   for (const pile of slot.piles) if (pile.length) n++;
   return n;
+}
+
+/**
+ * Jugador en cuyo turno se resuelve el desafío del hueco: justo antes de que juegue. Se deduce de `resolveAt`,
+ * porque no siempre es el iniciador (desafío provocado por la carta de otro jugador, Heraldo).
+ */
+export function challengeResolver(s: GameState, slot: Slot): number {
+  return (s.current + Math.max(0, slot.resolveAt - s.turn)) % s.setup.numPlayers;
+}
+
+/**
+ * Jugadores que aún tienen un turno en el que pueden responder al desafío del hueco antes de que se resuelva,
+ * en orden de turno y contando el turno en curso. No cuenta al iniciador ni los turnos en los que el territorio
+ * seguirá bloqueado por un Candado que caduca solo (durante el bloqueo no se puede jugar allí ni afectarle).
+ */
+export function challengeResponders(s: GameState, slot: Slot): number[] {
+  const out: number[] = [];
+  if (slot.challenge < 0) return out;
+  const n = s.setup.numPlayers;
+  // Turnos, desde el actual, que el territorio pasará bloqueado: hasta que acabe el de `lockUntil`.
+  const lockedTurns = slot.lockOwner >= 0 && slot.lockUntil >= 0 ? ((slot.lockUntil - s.current + n) % n) + 1 : 0;
+  for (let k = lockedTurns; s.turn + k < slot.resolveAt; k++) {
+    const p = (s.current + k) % n;
+    if (p !== slot.challenge && !out.includes(p)) out.push(p);
+  }
+  return out;
 }
 
 /** ¿Puede el jugador tener una carta más en este hueco? (bloqueo, tope de cartas y tope de jugadores) */
@@ -785,12 +816,30 @@ function finalExchange(s: GameState, force = false): void {
   const cfg = s.setup.config;
   if (!(force || cfg.victory.finalExchange) || !exchangeInTurn(cfg)) return;
   for (let p = 0; p < s.setup.numPlayers; p++) {
-    while (s.points[p] >= cfg.victory.exchange) {
-      s.points[p] -= cfg.victory.exchange;
-      s.exchanged[p]++;
-      emit(s, { e: 'exchange', player: p, spent: cfg.victory.exchange, left: s.points[p], exchanged: s.exchanged[p], auto: true });
-    }
+    while (s.points[p] >= cfg.victory.exchange) exchangePoints(s, p, true);
   }
+}
+
+/**
+ * Un canje: el jugador cambia los puntos del canje por un territorio. Con `exchangeTakesTerritory` coge además
+ * la carta de arriba del mazo de territorios; si el mazo está agotado, el canje cuenta igual, sin carta.
+ * `auto`: canje automático al acabar la partida.
+ */
+function exchangePoints(s: GameState, p: number, auto: boolean): void {
+  const cfg = s.setup.config;
+  s.points[p] -= cfg.victory.exchange;
+  s.exchanged[p]++;
+  const territory = cfg.victory.exchangeTakesTerritory ? s.territoryDeck.pop() : undefined;
+  if (territory !== undefined) s.exchangeCards[p].push(territory);
+  emit(s, {
+    e: 'exchange',
+    player: p,
+    spent: cfg.victory.exchange,
+    left: s.points[p],
+    exchanged: s.exchanged[p],
+    ...(auto ? { auto: true } : {}),
+    ...(territory !== undefined ? { territory } : {}),
+  });
 }
 
 /** Comprueba la victoria tras resolverse un desafío que ganó `lastWinner`. */
@@ -982,8 +1031,9 @@ function advance(s: GameState): void {
 }
 
 /**
- * Inicio de turno: se resuelven los desafíos que vencen ("justo antes del siguiente turno de quien
- * lo inició") y, si el jugador no puede jugar ninguna carta, pasa (robando si puede).
+ * Inicio de turno: se resuelven los desafíos que vencen (los que tienen este turno como `resolveAt`;
+ * lo normal es "justo antes del siguiente turno de quien lo inició") y, si el jugador no puede jugar
+ * ninguna carta, pasa (robando si puede).
  */
 function beginTurn(s: GameState): void {
   for (;;) {
@@ -1070,7 +1120,8 @@ function afterAbility(s: GameState, slotIdx: number, movedOwner: number, fast = 
     // Normal: se resuelve antes del siguiente turno del iniciador. Heraldo: tras los turnos indicados.
     const resolveAt = fast ? s.turn + Math.min(1 + cfg.abilities.herald.turns, n) : s.turn + n * cfg.challenge.responseRounds;
     if (slot.lockOwner >= 0) {
-      // Solo ocurre si la carta jugada es un Candado: un territorio bloqueado no admite desafío.
+      // Solo ocurre si la carta jugada es un Candado que bloquea. Según la regla, el desafío se proclama ya
+      // (la ronda de respuesta se juega con el territorio bloqueado), se aplaza al final del bloqueo o no lo hay.
       if (cfg.challenge.lockAsFourth === 'immediate') declareChallenge(s, slotIdx, p, 'play', resolveAt);
       else if (cfg.challenge.lockAsFourth === 'onExpiry') slot.deferred = p;
     } else if (cfg.challenge.automatic) {
@@ -1098,7 +1149,11 @@ function ownChallenge(s: GameState, slotIdx: number): void {
   }
 }
 
-/** Otro jugador ha quedado con el tope de cartas fuera de su turno: el desafío es suyo. */
+/**
+ * Otro jugador ha quedado con el tope de cartas fuera de su turno (lo ha dejado así el Mensajero o el Alguacil
+ * del jugador en turno): el desafío es suyo, y él es el iniciador a efectos del desempate. Cuándo se resuelve
+ * lo fija `challenge.foreignResolve`.
+ */
 function foreignChallenge(s: GameState, slotIdx: number, owner: number): void {
   const cfg = s.setup.config;
   const n = s.setup.numPlayers;
@@ -1111,8 +1166,13 @@ function foreignChallenge(s: GameState, slotIdx: number, owner: number): void {
     slot.lockOwner < 0 &&
     slot.piles[owner].length >= cfg.cardsPerTerritory
   ) {
-    // Se resuelve antes del siguiente turno del nuevo iniciador.
-    declareChallenge(s, slotIdx, owner, 'move', s.turn + ((owner - s.current + n) % n) + n * (cfg.challenge.responseRounds - 1));
+    const resolveAt =
+      cfg.challenge.foreignResolve === 'round'
+        ? // La ronda se cuenta desde quien jugó la carta: se resuelve antes de su siguiente turno, como un desafío normal.
+          s.turn + n * cfg.challenge.responseRounds
+        : // Se resuelve antes del siguiente turno del nuevo iniciador: solo responden los jugadores sentados entre los dos.
+          s.turn + ((owner - s.current + n) % n) + n * (cfg.challenge.responseRounds - 1);
+    declareChallenge(s, slotIdx, owner, 'move', resolveAt);
   }
 }
 
@@ -1222,6 +1282,8 @@ function startAbility(s: GameState, ability: Ability, slotIdx: number, card: num
       if (count === 1) {
         // Si solo queda 1 carta en el mazo, se roba y no se descarta ninguna.
         s.hands[p].push(revealed[0]);
+        // Con el Ojeador que sustituye al robo, esta carta también es el robo del turno: no se roba otra.
+        if (cfg.abilities.scout.replacesDraw) s.keptThisTurn++;
         emit(s, { e: 'scout', player: p, kept: revealed[0], rest: [], restTo: cfg.abilities.scout.rest });
         afterAbility(s, slotIdx, -1);
         return;
@@ -1296,9 +1358,7 @@ export function applyAction(s: GameState, a: Action): void {
 
     case 'exchange': {
       if (!canExchange(s)) throw new Error('No puedes canjear puntos ahora.');
-      s.points[p] -= cfg.victory.exchange;
-      s.exchanged[p]++;
-      emit(s, { e: 'exchange', player: p, spent: cfg.victory.exchange, left: s.points[p], exchanged: s.exchanged[p] });
+      exchangePoints(s, p, false);
       checkVictory(s, p);
       if (isOver(s)) return;
       // El turno sigue: ahora juega su carta. Si no puede jugar ninguna (ni canjear más), pasa.
