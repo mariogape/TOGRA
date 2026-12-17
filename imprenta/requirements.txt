@@ -6,3 +6,4 @@ reportlab       # tirada.py (PDF de impresión)
 numpy           # reversos.py
 scikit-image    # reversos.py
 pymupdf         # reglamento y scripts/extract_cards.py
+playwright      # reglamento: maqueta con el Chrome del sistema (no hace falta «playwright install»)
