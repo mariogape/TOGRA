@@ -352,30 +352,28 @@ def mensajero(r, indice):
 @pag('candado', 'Las habilidades')
 def candado(r, indice):
     bloque = hab('lock', 'Candado', ('alcazar-sentinel', 'alhambra-gatekeeper'),
-                 'Puede bloquear durante una ronda el territorio donde lo juegas.', '')
+                 'Bloquea durante una ronda el territorio donde lo juegas.', '')
 
     def caso(tu: int, bruno: int, carla: int, que: str) -> str:
         return f'<tr><td class="n">{tu}</td><td class="n">{bruno}</td><td class="n">{carla}</td><td style="padding-left:2.4mm">{que}</td></tr>'
     casos = ('<table style="margin-top:.2mm"><tr><th class="n" style="width:8mm">Tú</th><th class="n" style="width:11mm">Bruno</th>'
              '<th class="n" style="width:10mm">Carla</th><th style="padding-left:2.4mm">Tu Candado, boca arriba…</th></tr>'
-             + caso(1, 1, 0, '<b>Bloquea.</b> Carla no tiene cartas: no cuenta.')
-             + caso(0, 2, 0, '<b>Bloquea.</b>')
-             + caso(2, 3, 1, '<b>No bloquea:</b> Carla tiene menos que tú.')
-             + caso(0, 0, 0, '<b>No bloquea:</b> ningún rival tiene cartas.')
+             + caso(0, 0, 0, '<b>Bloquea.</b> Nadie va por delante.')
+             + caso(1, 1, 0, '<b>Bloquea.</b> Empatas con Bruno.')
+             + caso(2, 3, 1, '<b>Bloquea.</b> Vas segundo.')
+             + caso(3, 3, 1, '<b>Bloquea.</b> Empatas en cabeza con Bruno.')
              + caso(2, 1, 0, '<b>No puedes jugarlo:</b> vas por delante.')
+             + caso(1, 0, 0, '<b>No puedes jugarlo:</b> vas por delante.')
              + '</table>')
     return f"""
 {bloque}
 <p>En toda esta página, <b>tus cartas</b> son las que tenías en ese territorio antes de poner el Candado.</p>
 {h2('Dónde puedes jugarlo')}
 <p>Boca arriba, no puedes jugarlo en un territorio donde <b>vas por delante</b>: donde tienes más cartas que cada uno de los demás jugadores. También vas por delante si solo tú tienes cartas allí.</p>
+<p>No vas por delante si otro jugador tiene tantas cartas como tú o más, ni si nadie tiene cartas en ese territorio.</p>
 <p>Boca abajo puedes jugarlo donde quieras, como cualquier carta.</p>
 {h2('Cuándo bloquea')}
-<p>Compárate solo con los rivales que tienen cartas en ese territorio:</p>
-{lista([
-    'Si cada uno de ellos tiene tantas cartas como tú o más, el territorio queda <b>bloqueado</b>.',
-    'Si alguno tiene menos que tú, o si ningún rival tiene cartas allí, el Candado no bloquea: es una carta más de tu pila.',
-])}
+<p>Siempre que lo juegas boca arriba: el territorio queda <b>bloqueado</b> ({r('bloqueado')}). Boca abajo no bloquea ({r('boca-abajo')}).</p>
 <p style="margin:1.5mm 0 0">Ejemplos, según las cartas de cada uno en el territorio:</p>
 {casos}"""
 
@@ -388,7 +386,7 @@ def bloqueado(r, indice):
     return f"""
 {h1('Territorio bloqueado')}
 <div style="display:flex;gap:4mm;align-items:flex-start"><div>
-<p>Si tu Candado bloquea el territorio, déjalo <b>girado 90°</b> en tu pila. Así se ve qué territorio está bloqueado y quién lo bloqueó.</p>
+<p>Al jugar tu Candado boca arriba, déjalo <b>girado 90°</b> en tu pila. Así se ve qué territorio está bloqueado y quién lo bloqueó.</p>
 <p>El bloqueo dura <b>una ronda</b>: termina justo antes de tu siguiente turno. En ese momento, endereza el Candado, que sigue en tu pila.</p>
 </div>{fig}</div>
 {h2('Mientras dura el bloqueo')}
@@ -398,7 +396,7 @@ def bloqueado(r, indice):
     f'Si el territorio está en desafío, el desafío sigue adelante y se resuelve cuando toca ({r("resolver")}). Si se resuelve antes de que acabe la ronda, el bloqueo termina ahí: el territorio nuevo no está bloqueado.',
 ])}
 {h2('Si el Candado es tu quinta carta')}
-<p>Se proclama el desafío ({r('desafio')}), y el Candado bloquea o no según la regla de siempre. Si bloquea, nadie puede jugar en ese territorio durante la ronda; el desafío se resuelve al empezar tu siguiente turno, justo cuando termina el bloqueo.</p>"""
+<p>Jugado boca arriba, se proclama el desafío ({r('desafio')}) y el territorio queda bloqueado: nadie puede jugar en él durante la ronda. El desafío se resuelve al empezar tu siguiente turno, justo cuando termina el bloqueo.</p>"""
 
 
 @pag('ladron', 'Las habilidades')
@@ -779,7 +777,7 @@ def resumen(r, indice):
 {h2('Habilidades')}
 {linea('scout', 'Ojeador', 'Mira 2 del mazo, quédate 1 y no robes.')}
 {linea('messenger', 'Mensajero', 'Mueve la última carta de otra pila tuya.')}
-{linea('lock', 'Candado', f'Puede bloquear el territorio una ronda ({r("candado")}).')}
+{linea('lock', 'Candado', f'Bloquea el territorio una ronda ({r("candado")}).')}
 {linea('thief', 'Ladrón', 'Descarta la última carta de una pila.')}
 {linea('flip', 'Volteador', 'Voltea la última carta de otra pila.')}
 {linea('exile', 'Alguacil', 'Elige la última carta de un rival: tiene que moverla.')}
