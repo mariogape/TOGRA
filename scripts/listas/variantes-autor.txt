@@ -1,0 +1,33 @@
+# Combinación propuesta por el autor (12-12-2026) y variaciones para ver qué aporta cada pieza.
+# Base de la propuesta: territorios con canje en el que todos suman la fuerza de su pila y el ganador
+# se lleva el territorio (sin puntos extra), carta tapada, Volteador, Alguacil, un territorio por
+# jugador con máximo 3 y desafío a 5 cartas.
+oficial
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5   # Propuesta del autor
+victoria-canje+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5   # Propuesta, con +3 puntos al ganador de cada desafío
+victoria-canje+points.winnerBonus:0+carta-tapada-protegida+carta-volteador+carta-alguacil+territorios-max-3+desafio-5   # Propuesta, con la carta tapada protegida
+victoria-canje+points.winnerBonus:0+victory.exchange:25+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5   # Propuesta, con canje a 25 puntos
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3   # Propuesta sin el desafío a 5 cartas (a 4)
+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5   # Propuesta sin el canje (se gana con 2 territorios)
+victoria-canje+points.winnerBonus:0+carta-tapada+territorios-max-3+desafio-5   # Propuesta sin Volteador ni Alguacil
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5+respuesta-doble   # Propuesta + dos turnos de respuesta
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+respuesta-doble   # Propuesta a 4 cartas + dos turnos de respuesta
+
+# Ampliación del autor: además, Mensajero de cualquier valor y solo dos bonos.
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos   # Propuesta completa del autor (con Mensajero de cualquier valor y dos bonos)
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+mensajero-cualquier-valor+dos-bonos   # Propuesta completa, con desafío a 4 cartas
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos+respuesta-doble   # Propuesta completa + dos turnos de respuesta
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+mensajero-cualquier-valor+dos-bonos+respuesta-doble   # Propuesta completa, a 4 cartas + dos turnos de respuesta
+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos   # Propuesta completa sin el canje (se gana con 2 territorios)
+victoria-canje+points.winnerBonus:0+carta-tapada+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos   # Propuesta completa sin Volteador ni Alguacil
+
+# Versión que yo le propondría al autor: su propuesta sin el canje y con dos turnos de respuesta.
+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos+respuesta-doble   # Propuesta completa sin canje + dos turnos de respuesta
+carta-tapada+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos+respuesta-doble   # Ídem, sin Volteador ni Alguacil
+carta-tapada+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos+respuesta-doble+candado-igualdad   # Ídem, sin Volteador ni Alguacil y con Candado en igualdad
+carta-tapada+territorios-max-3+mensajero-cualquier-valor+dos-bonos+respuesta-doble+candado-igualdad   # Ídem, a 4 cartas
+
+# ¿Aporta el canje a la combinación recomendada?
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor+dos-bonos+victoria-canje+points.winnerBonus:0   # Recomendada + canje a 15 (todos suman su pila)
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor+dos-bonos+victoria-canje+points.winnerBonus:0+victory.exchange:25   # Recomendada + canje a 25
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+victoria-canje+points.winnerBonus:0   # Recomendada sin dos turnos de respuesta + canje a 15

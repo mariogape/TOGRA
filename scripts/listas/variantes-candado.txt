@@ -1,0 +1,18 @@
+# El Candado: ¿también en igualdad?, ¿un solo turno, una ronda (oficial) o hasta que alguien lo quite?
+# Sobre el reglamento, sobre la combinación recomendada y sobre la propuesta completa del autor.
+oficial
+candado-igualdad
+candado-1-turno
+candado-permanente
+candado-igualdad+candado-1-turno
+candado-igualdad+candado-permanente
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor+dos-bonos   # Recomendada
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor+dos-bonos+candado-igualdad   # Recomendada + Candado en igualdad
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor+dos-bonos+candado-1-turno   # Recomendada + Candado de 1 turno
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor+dos-bonos+candado-permanente   # Recomendada + Candado hasta que lo quiten
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-1-turno   # Recomendada + Candado en igualdad, de 1 turno
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-permanente   # Recomendada + Candado en igualdad, hasta que lo quiten
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos   # Propuesta completa del autor
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos+candado-igualdad   # Propuesta completa + Candado en igualdad
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-1-turno   # Propuesta completa + Candado en igualdad, de 1 turno
+victoria-canje+points.winnerBonus:0+carta-tapada+carta-volteador+carta-alguacil+territorios-max-3+desafio-5+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-permanente   # Propuesta completa + Candado en igualdad, hasta que lo quiten

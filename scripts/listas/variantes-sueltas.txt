@@ -1,0 +1,57 @@
+# Variantes sueltas sobre el reglamento oficial (con las correcciones del autor).
+# El texto tras «#» en cada línea es el nombre que aparece en la matriz.
+oficial
+# Mesa y mano
+tres-territorios
+territorios-max-3
+territorios-jugadores
+mano-5
+handSize:3                              # Mano de 3
+handSize:6                              # Mano de 6
+desafio-3
+desafio-5
+ganar-3
+compensar-inicio
+# Desafíos
+respuesta-doble
+consuelo-roba
+challenge.loserDraws:2                  # Consuelo: quien pierde roba 2
+# Puntuación
+dos-bonos
+bonos-color-altos
+dos-bonos+scoring.bonus.allLocal:4      # Dos bonos: equilibrio +5 y todo local +4
+bono-desde-2-cartas
+scoring.bonus.balance:4                 # Bono de equilibrio a +4
+scoring.bonus.balance:6                 # Bono de equilibrio a +6
+scoring.minCardsToScore:2               # Hacen falta 2 cartas para puntuar
+# Habilidades
+cualquier-carta
+mensajero-cualquier-valor
+abilities.messenger.maxValue:2          # Mensajero: mueve cartas de valor 1 o 2
+mensajero-propio
+candado-igualdad
+candado-libre
+candado-jugable-en-superioridad
+ojeador-fondo
+abilities.scout.look:3                  # Ojeador: mira 3 cartas
+# Formas de ganar
+victoria-puntos
+victory.mode:points+victory.points:30   # Victoria a 30 puntos
+victoria-canje
+segundo-puntua
+# Retirada
+retirada-mano
+retirada-mano+withdraw.minCards:3       # Retirada: recoger las cartas (con 3 o más)
+retirada-mano+withdraw.inChallenge:false   # Retirada: recoger las cartas (no en desafío)
+retirada-canje
+retirada-todo-o-nada
+retirada-canje-fuerza
+# Cartas nuevas
+carta-volteador
+carta-volteador+abilities.flip.faceDownPoints:0   # Volteador: la carta volteada vale 0
+carta-alguacil
+carta-heraldo
+# Faroles
+carta-tapada
+carta-tapada-protegida
+carta-tapada+hidden.maxPerPile:2        # Carta tapada: hasta 2 por territorio

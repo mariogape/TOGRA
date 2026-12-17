@@ -1,0 +1,55 @@
+# Tanda final 2: cartas nuevas y composición del mazo sobre los mejores núcleos de la tanda 1.
+# Base de todos: un territorio por jugador (máximo 3), Mensajero de cualquier valor, dos bonos y Candado en igualdad.
+oficial
+
+# ── Cartas nuevas ──
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman   # Desafío a 4 · 2 turnos · canje a 15
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-volteador+volteador-vale-0   # Desafío a 4 · 2 turnos · canje a 15 + Volteador (vale 0)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-alguacil   # Desafío a 4 · 2 turnos · canje a 15 + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-volteador+volteador-vale-0+carta-alguacil   # Desafío a 4 · 2 turnos · canje a 15 + Volteador (vale 0) + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada   # Desafío a 4 · 2 turnos · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+carta-volteador+volteador-vale-0   # Desafío a 4 · 2 turnos · carta tapada + Volteador (vale 0)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+carta-alguacil   # Desafío a 4 · 2 turnos · carta tapada + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil   # Desafío a 4 · 2 turnos · carta tapada + Volteador (vale 0) + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada-protegida   # Desafío a 4 · 2 turnos · carta tapada, protegida
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada   # Desafío a 5 · 2 cartas · canje a 20 · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+carta-volteador+volteador-vale-0   # Desafío a 5 · 2 cartas · canje a 20 · carta tapada + Volteador (vale 0)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+carta-alguacil   # Desafío a 5 · 2 cartas · canje a 20 · carta tapada + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil   # Desafío a 5 · 2 cartas · canje a 20 · carta tapada + Volteador (vale 0) + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada-protegida   # Desafío a 5 · 2 cartas · canje a 20 · carta tapada, protegida
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada   # Desafío a 4 · 2 cartas · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada+carta-volteador+volteador-vale-0   # Desafío a 4 · 2 cartas · carta tapada + Volteador (vale 0)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada+carta-alguacil   # Desafío a 4 · 2 cartas · carta tapada + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil   # Desafío a 4 · 2 cartas · carta tapada + Volteador (vale 0) + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada-protegida   # Desafío a 4 · 2 cartas · carta tapada, protegida
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+canje-todos-suman+victory.exchange:20   # Desafío a 5 · 2 turnos · canje a 20
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+canje-todos-suman+victory.exchange:20+carta-volteador+volteador-vale-0   # Desafío a 5 · 2 turnos · canje a 20 + Volteador (vale 0)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+canje-todos-suman+victory.exchange:20+carta-alguacil   # Desafío a 5 · 2 turnos · canje a 20 + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+canje-todos-suman+victory.exchange:20+carta-volteador+volteador-vale-0+carta-alguacil   # Desafío a 5 · 2 turnos · canje a 20 + Volteador (vale 0) + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-tapada   # Desafío a 4 · 2 turnos · canje a 15 · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-tapada+carta-volteador+volteador-vale-0   # Desafío a 4 · 2 turnos · canje a 15 · carta tapada + Volteador (vale 0)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-tapada+carta-alguacil   # Desafío a 4 · 2 turnos · canje a 15 · carta tapada + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil   # Desafío a 4 · 2 turnos · canje a 15 · carta tapada + Volteador (vale 0) + Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-tapada-protegida   # Desafío a 4 · 2 turnos · canje a 15 · carta tapada, protegida
+
+# ── Composición del mazo ──
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+mazo-12-interaccion   # Desafío a 4 · 2 turnos · canje a 15 + 12 Ladrones y 12 Mensajeros
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+mazo-menos-fuertes   # Desafío a 4 · 2 turnos · canje a 15 + menos cartas fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+mazo-sin-treses   # Desafío a 4 · 2 turnos · canje a 15 + sin cartas de 3 puras
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+mazo-12-interaccion+mazo-menos-fuertes   # Desafío a 4 · 2 turnos · canje a 15 + 12 Ladrones y Mensajeros + menos fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+deck.copies.alcazar-sentinel:2+deck.copies.alhambra-gatekeeper:2   # Desafío a 4 · 2 turnos · canje a 15 + 4 Candados (en vez de 8)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+mazo-12-interaccion   # Desafío a 4 · 2 turnos · carta tapada + 12 Ladrones y 12 Mensajeros
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+mazo-menos-fuertes   # Desafío a 4 · 2 turnos · carta tapada + menos cartas fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+mazo-sin-treses   # Desafío a 4 · 2 turnos · carta tapada + sin cartas de 3 puras
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+mazo-12-interaccion+mazo-menos-fuertes   # Desafío a 4 · 2 turnos · carta tapada + 12 Ladrones y Mensajeros + menos fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+deck.copies.alcazar-sentinel:2+deck.copies.alhambra-gatekeeper:2   # Desafío a 4 · 2 turnos · carta tapada + 4 Candados (en vez de 8)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+mazo-12-interaccion   # Desafío a 5 · 2 cartas · canje a 20 · carta tapada + 12 Ladrones y 12 Mensajeros
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+mazo-menos-fuertes   # Desafío a 5 · 2 cartas · canje a 20 · carta tapada + menos cartas fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+mazo-sin-treses   # Desafío a 5 · 2 cartas · canje a 20 · carta tapada + sin cartas de 3 puras
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+mazo-12-interaccion+mazo-menos-fuertes   # Desafío a 5 · 2 cartas · canje a 20 · carta tapada + 12 Ladrones y Mensajeros + menos fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+deck.copies.alcazar-sentinel:2+deck.copies.alhambra-gatekeeper:2   # Desafío a 5 · 2 cartas · canje a 20 · carta tapada + 4 Candados (en vez de 8)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada+mazo-12-interaccion   # Desafío a 4 · 2 cartas · carta tapada + 12 Ladrones y 12 Mensajeros
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada+mazo-menos-fuertes   # Desafío a 4 · 2 cartas · carta tapada + menos cartas fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada+mazo-sin-treses   # Desafío a 4 · 2 cartas · carta tapada + sin cartas de 3 puras
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada+mazo-12-interaccion+mazo-menos-fuertes   # Desafío a 4 · 2 cartas · carta tapada + 12 Ladrones y Mensajeros + menos fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada+deck.copies.alcazar-sentinel:2+deck.copies.alhambra-gatekeeper:2   # Desafío a 4 · 2 cartas · carta tapada + 4 Candados (en vez de 8)

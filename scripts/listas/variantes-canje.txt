@@ -1,0 +1,6 @@
+# Canje a 15 o a 20: las alternativas B y C con cada valor, mismas partidas.
+oficial
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+dos-jugadores-una-carta+canje-todos-suman+canje-a-20+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # B · canje a 20 (la elegida)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+dos-jugadores-una-carta+canje-todos-suman+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # B · canje a 15
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+dos-jugadores-desafio-5+canje-todos-suman+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # C · canje a 15 (la elegida)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+dos-jugadores-desafio-5+canje-todos-suman+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes+canje-a-20   # C · canje a 20

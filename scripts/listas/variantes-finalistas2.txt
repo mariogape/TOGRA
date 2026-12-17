@@ -1,0 +1,11 @@
+# Finalistas de las tandas finales: 800 partidas con 2, 3, 4 y 5 jugadores, y otras semillas.
+# Todos llevan un territorio por jugador (máximo 3), Mensajero de cualquier valor, dos bonos y Candado en igualdad.
+oficial
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # Faroles: desafío a 4 · 2 turnos · carta tapada · Volteador · 12 L y M · menos fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+carta-volteador+volteador-vale-0+mazo-12-interaccion   # Faroles, con todas las cartas fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # Autor afinada: desafío a 5 · 2 cartas · canje a 20 · carta tapada · Volteador · Alguacil · 12 L y M · menos fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # Autor afinada, sin Alguacil
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil+mazo-12-interaccion   # Autor afinada, con todas las cartas fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-volteador+volteador-vale-0+mazo-12-interaccion   # Equilibrada: desafío a 4 · 2 turnos · canje a 15 · Volteador · 12 L y M
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # Equilibrada, con menos cartas fuertes
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+carta-tapada+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # Desafío a 5 · 2 cartas · carta tapada · Volteador · 12 L y M · menos fuertes (sin canje)

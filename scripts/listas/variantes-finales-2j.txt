@@ -1,0 +1,12 @@
+# Con 2 jugadores, en las tres alternativas quien proclama el desafío gana menos de lo justo.
+# ¿Se arregla con un solo turno de respuesta (o una sola carta) cuando solo hay 2 jugadores?
+oficial
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # A · dos turnos de respuesta
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+carta-tapada+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # A · un turno de respuesta
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+canje-a-20+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # B · un turno con dos cartas
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+canje-todos-suman+canje-a-20+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # B · un turno con una carta
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # C · dos turnos de respuesta
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+canje-todos-suman+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # C · un turno de respuesta
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+carta-tapada+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # A · dos turnos y desafío a 5
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+canje-todos-suman+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # C · dos turnos y desafío a 5
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+canje-todos-suman+canje-a-20+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # C · dos turnos, desafío a 5 y canje a 20

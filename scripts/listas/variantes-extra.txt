@@ -1,0 +1,14 @@
+# Pruebas extra a raíz de los resultados: más cartas de interacción, menos cartas fuertes y
+# retoques sobre la mejor pareja (un territorio por jugador, máximo 3 + dos turnos de respuesta).
+oficial
+deck.copies.toledo-cutpurse:6+deck.copies.albayzin-shadow:6+deck.copies.toledo-emissary:6+deck.copies.sacromonte-guide:6   # Ladrones y Mensajeros: 12 de cada
+deck.copies.toledo-cutpurse:5+deck.copies.albayzin-shadow:5+deck.copies.toledo-emissary:5+deck.copies.sacromonte-guide:5   # Ladrones y Mensajeros: 10 de cada
+deck.copies.toledo-steelmaster:0+deck.copies.warden-of-the-alhambra:0+deck.copies.damascene-forge:2+deck.copies.silk-guild:2   # Menos cartas fuertes: sin 3 puras y la mitad de las de 2
+territorios-max-3+respuesta-doble+deck.copies.toledo-cutpurse:6+deck.copies.albayzin-shadow:6+deck.copies.toledo-emissary:6+deck.copies.sacromonte-guide:6   # Máximo 3 territorios + Dos turnos de respuesta + 12 Ladrones y 12 Mensajeros
+territorios-max-3+respuesta-doble+deck.copies.toledo-steelmaster:0+deck.copies.warden-of-the-alhambra:0+deck.copies.damascene-forge:2+deck.copies.silk-guild:2   # Máximo 3 territorios + Dos turnos de respuesta + Menos cartas fuertes
+territorios-max-3+respuesta-doble+candado-igualdad
+territorios-max-3+respuesta-doble+scoring.bonus.balance:6   # Máximo 3 territorios + Dos turnos de respuesta + Bono de equilibrio a +6
+territorios-max-3+respuesta-doble+carta-volteador+abilities.flip.faceDownPoints:0   # Máximo 3 territorios + Dos turnos de respuesta + Volteador (la volteada vale 0)
+territorios-max-3+respuesta-doble+carta-tapada   # Máximo 3 territorios + Dos turnos de respuesta + Carta tapada (sin proteger)
+territorios-max-3+respuesta-doble+mano-5
+territorios-max-3+respuesta-doble+carta-heraldo

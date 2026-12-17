@@ -1,0 +1,65 @@
+# Combinaciones de las variantes sueltas con más potencial (ver docs/matriz-final.md).
+# Núcleo: dos turnos de respuesta, un territorio por jugador (máximo 3), carta tapada y protegida,
+# desafío a 3 cartas, Mensajero de cualquier valor y solo dos bonos.
+oficial
+
+# ── Parejas del núcleo ──
+territorios-max-3+respuesta-doble
+territorios-max-3+carta-tapada-protegida
+territorios-max-3+desafio-3
+territorios-max-3+mensajero-cualquier-valor
+territorios-max-3+dos-bonos
+respuesta-doble+carta-tapada-protegida
+respuesta-doble+desafio-3
+respuesta-doble+mensajero-cualquier-valor
+respuesta-doble+dos-bonos
+carta-tapada-protegida+desafio-3
+carta-tapada-protegida+mensajero-cualquier-valor
+carta-tapada-protegida+dos-bonos
+desafio-3+mensajero-cualquier-valor
+desafio-3+dos-bonos
+mensajero-cualquier-valor+dos-bonos
+
+# ── Con «siempre 3 territorios» (la propuesta del primer informe) ──
+tres-territorios+respuesta-doble
+tres-territorios+mensajero-cualquier-valor
+tres-territorios+dos-bonos
+tres-territorios+carta-tapada
+
+# ── Premiar al segundo y victoria por puntos ──
+territorios-max-3+segundo-puntua
+respuesta-doble+segundo-puntua
+carta-tapada-protegida+segundo-puntua
+territorios-max-3+victory.mode:points+victory.points:30   # Territorios: uno por jugador, máximo 3 + Victoria a 30 puntos
+
+# ── Mano de 5 (ejemplo del autor) ──
+mano-5+carta-heraldo
+mano-5+desafio-5
+mano-5+territorios-max-3
+mano-5+respuesta-doble
+mano-5+carta-tapada-protegida
+
+# ── Más territorios para ganar ──
+ganar-3+desafio-3
+ganar-3+territorios-max-3
+ganar-3+desafio-3+territorios-max-3
+
+# ── Si el autor reconsidera la regla de «solo la última carta» ──
+cualquier-carta+territorios-max-3
+cualquier-carta+respuesta-doble
+
+# ── Tríos ──
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor
+territorios-max-3+respuesta-doble+dos-bonos
+territorios-max-3+respuesta-doble+carta-tapada-protegida
+territorios-max-3+respuesta-doble+desafio-3
+territorios-max-3+mensajero-cualquier-valor+dos-bonos
+territorios-max-3+carta-tapada-protegida+mensajero-cualquier-valor
+territorios-max-3+carta-tapada-protegida+dos-bonos
+respuesta-doble+carta-tapada-protegida+mensajero-cualquier-valor
+
+# ── Cuatro o más ──
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor+dos-bonos
+territorios-max-3+respuesta-doble+carta-tapada-protegida+mensajero-cualquier-valor
+territorios-max-3+respuesta-doble+carta-tapada-protegida+dos-bonos
+territorios-max-3+respuesta-doble+carta-tapada-protegida+mensajero-cualquier-valor+dos-bonos

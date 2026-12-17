@@ -1,0 +1,13 @@
+# El juego que el autor describió el 16-12-2026 y variaciones para valorar cada pieza.
+# Juego del autor: máximo 3 territorios, Mensajero de cualquier valor, dos bonos, desafío a 5, un turno de
+# respuesta, canje a 20 (3 territorios), carta tapada que vale 1 flexible, Volteador (la volteada vale 1
+# flexible), Alguacil, Candado en igualdad y de un solo turno. Mazo: 12 Ladrones y Mensajeros, menos fuertes.
+oficial
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-1-turno+desafio-5+canje-todos-suman+canje-a-20+carta-tapada-vale-1+carta-volteador+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # Juego del autor
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-1-turno+desafio-5+canje-todos-suman+canje-a-20+carta-tapada-vale-1+carta-volteador+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes+challenge.lockAsFourth:immediate   # … con el Candado final proclamando el desafío al momento (territorio bloqueado)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-1-turno+desafio-5+canje-todos-suman+canje-a-20+carta-tapada-vale-1+carta-volteador+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes+challenge.lockAsFourth:none   # … con el Candado final sin proclamar desafío
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+canje-todos-suman+canje-a-20+carta-tapada-vale-1+carta-volteador+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # … con el Candado de una ronda
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-1-turno+desafio-5+canje-todos-suman+canje-a-20+carta-tapada+carta-volteador+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # … con la carta tapada puntuando lo que vale
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-1-turno+desafio-5+canje-todos-suman+canje-a-20+carta-volteador+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # … sin cartas tapadas
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-1-turno+desafio-5+canje-todos-suman+canje-a-20+carta-tapada-vale-1+carta-volteador+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes+respuesta-dos-cartas+dos-jugadores-una-carta   # … con respuesta de dos cartas
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+candado-1-turno+desafio-5+canje-todos-suman+canje-a-20+carta-tapada-vale-1+carta-volteador+carta-alguacil   # … con el mazo original más las 8 cartas nuevas

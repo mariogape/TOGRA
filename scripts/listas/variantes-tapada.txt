@@ -1,0 +1,8 @@
+# Carta boca abajo: la tapada actual (puntúa lo que vale), la del autor (vale siempre 1) o ninguna.
+oficial
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+dos-jugadores-desafio-5+carta-tapada+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # A · carta tapada que puntúa lo que vale (la elegida)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+dos-jugadores-desafio-5+carta-tapada-vale-1+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # A · carta tapada que vale 1 punto
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+dos-jugadores-desafio-5+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # A · sin carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+dos-jugadores-una-carta+canje-todos-suman+canje-a-20+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # B · carta tapada que puntúa lo que vale (la elegida)
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+dos-jugadores-una-carta+canje-todos-suman+canje-a-20+carta-tapada-vale-1+carta-volteador+volteador-vale-0+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # B · carta tapada que vale 1 punto
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+dos-jugadores-una-carta+canje-todos-suman+canje-a-20+carta-volteador+volteador-vale-0+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # B · sin carta tapada

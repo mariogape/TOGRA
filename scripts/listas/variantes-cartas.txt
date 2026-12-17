@@ -1,0 +1,25 @@
+# Número de copias de cada carta. El mazo original tiene 62 cartas: 4 copias de cada carta con
+# habilidad y de cada carta de 1 y 2 puntos, 3 de las de 3 puntos mixtas y 2 de las de 3 puntos puras.
+# El texto tras «#» en cada línea es el nombre que aparece en la matriz.
+oficial
+deck.copies.toledo-cutpurse:2+deck.copies.albayzin-shadow:2        # Ladrones: 4 en total (en vez de 8)
+deck.copies.toledo-cutpurse:6+deck.copies.albayzin-shadow:6        # Ladrones: 12 en total
+deck.copies.toledo-emissary:2+deck.copies.sacromonte-guide:2       # Mensajeros: 4 en total (en vez de 8)
+deck.copies.toledo-emissary:6+deck.copies.sacromonte-guide:6       # Mensajeros: 12 en total
+deck.copies.alcazar-sentinel:2+deck.copies.alhambra-gatekeeper:2   # Candados: 4 en total (en vez de 8)
+deck.copies.alcazar-sentinel:6+deck.copies.alhambra-gatekeeper:6   # Candados: 12 en total
+deck.copies.alcazar-sentinel:0+deck.copies.alhambra-gatekeeper:0   # Sin Candados
+deck.copies.tagus-lookout:2+deck.copies.mirador-lookout:2          # Ojeadores: 4 en total (en vez de 8)
+deck.copies.tagus-lookout:6+deck.copies.mirador-lookout:6          # Ojeadores: 12 en total
+deck.copies.road-alliance:2                                        # Road Alliance (2 flexibles): 2 copias (en vez de 4)
+deck.copies.road-alliance:6                                        # Road Alliance (2 flexibles): 6 copias
+deck.copies.royal-interpreter:2                                    # Royal Interpreter (1 flexible): 2 copias (en vez de 4)
+deck.copies.royal-interpreter:8                                    # Royal Interpreter (1 flexible): 8 copias
+deck.copies.cartographer:2                                         # Cartographer (1+1): 2 copias (en vez de 4)
+deck.copies.cartographer:6                                         # Cartographer (1+1): 6 copias
+deck.copies.damascene-forge:6+deck.copies.silk-guild:6             # Cartas de 2 de un color: 12 en total (en vez de 8)
+deck.copies.damascene-forge:2+deck.copies.silk-guild:2             # Cartas de 2 de un color: 4 en total
+deck.copies.toledo-steelmaster:4+deck.copies.warden-of-the-alhambra:4   # Cartas de 3 puras: 8 en total (en vez de 4)
+deck.copies.toledo-steelmaster:0+deck.copies.warden-of-the-alhambra:0   # Sin cartas de 3 puras
+deck.copies.courts-of-the-tagus:1+deck.copies.capitulations:1      # Cartas de 3 mixtas: 2 en total (en vez de 6)
+deck.copies.courts-of-the-tagus:5+deck.copies.capitulations:5      # Cartas de 3 mixtas: 10 en total

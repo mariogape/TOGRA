@@ -1,0 +1,34 @@
+# Tanda final 1: el núcleo de reglas. Todas llevan un territorio por jugador (máximo 3), Mensajero de
+# cualquier valor, solo dos bonos y Candado también en igualdad. Se cruzan: desafío a 4 o 5 cartas,
+# la forma de responder, el canje y la carta tapada.
+oficial
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad   # Desafío a 4 · 1 turno · sin canje · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+carta-tapada   # Desafío a 4 · 1 turno · sin canje · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+canje-todos-suman   # Desafío a 4 · 1 turno · canje a 15 · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+canje-todos-suman+carta-tapada   # Desafío a 4 · 1 turno · canje a 15 · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble   # Desafío a 4 · 2 turnos · sin canje · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada   # Desafío a 4 · 2 turnos · sin canje · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman   # Desafío a 4 · 2 turnos · canje a 15 · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-tapada   # Desafío a 4 · 2 turnos · canje a 15 · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas   # Desafío a 4 · 1 turno con 2 cartas · sin canje · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+carta-tapada   # Desafío a 4 · 1 turno con 2 cartas · sin canje · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+canje-todos-suman   # Desafío a 4 · 1 turno con 2 cartas · canje a 15 · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-dos-cartas+canje-todos-suman+carta-tapada   # Desafío a 4 · 1 turno con 2 cartas · canje a 15 · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5   # Desafío a 5 · 1 turno · sin canje · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+carta-tapada   # Desafío a 5 · 1 turno · sin canje · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+canje-todos-suman   # Desafío a 5 · 1 turno · canje a 15 · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+canje-todos-suman+carta-tapada   # Desafío a 5 · 1 turno · canje a 15 · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+canje-todos-suman+victory.exchange:20   # Desafío a 5 · 1 turno · canje a 20 · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+canje-todos-suman+victory.exchange:20+carta-tapada   # Desafío a 5 · 1 turno · canje a 20 · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble   # Desafío a 5 · 2 turnos · sin canje · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+carta-tapada   # Desafío a 5 · 2 turnos · sin canje · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+canje-todos-suman   # Desafío a 5 · 2 turnos · canje a 15 · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+canje-todos-suman+carta-tapada   # Desafío a 5 · 2 turnos · canje a 15 · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+canje-todos-suman+victory.exchange:20   # Desafío a 5 · 2 turnos · canje a 20 · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-doble+canje-todos-suman+victory.exchange:20+carta-tapada   # Desafío a 5 · 2 turnos · canje a 20 · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas   # Desafío a 5 · 1 turno con 2 cartas · sin canje · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+carta-tapada   # Desafío a 5 · 1 turno con 2 cartas · sin canje · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman   # Desafío a 5 · 1 turno con 2 cartas · canje a 15 · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+carta-tapada   # Desafío a 5 · 1 turno con 2 cartas · canje a 15 · carta tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20   # Desafío a 5 · 1 turno con 2 cartas · canje a 20 · sin tapada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada   # Desafío a 5 · 1 turno con 2 cartas · canje a 20 · carta tapada

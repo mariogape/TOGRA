@@ -1,0 +1,5 @@
+# Las tres alternativas finales y el reglamento, para la comprobación con una IA cuatro veces más fuerte.
+oficial
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+carta-tapada+carta-volteador+volteador-vale-0+mazo-12-interaccion+mazo-menos-fuertes   # Alternativa A · Faroles
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+desafio-5+respuesta-dos-cartas+canje-todos-suman+victory.exchange:20+carta-tapada+carta-volteador+volteador-vale-0+carta-alguacil+mazo-12-interaccion+mazo-menos-fuertes   # Alternativa B · La del autor, afinada
+territorios-max-3+mensajero-cualquier-valor+dos-bonos+candado-igualdad+respuesta-doble+canje-todos-suman+carta-volteador+volteador-vale-0+mazo-12-interaccion   # Alternativa C · Equilibrada con canje

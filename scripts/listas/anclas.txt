@@ -1,0 +1,14 @@
+# Variantes de control para validar la nota de diversión (ver docs/sistema-evaluacion.md).
+# Cada una rompe a propósito un aspecto del juego: la nota debe castigarla en el pilar correspondiente.
+oficial
+cualquier-carta                         # referencia: reglas con las que se hizo el primer informe
+tres-territorios
+challenge.responseRounds:0              # sin turno de respuesta: quien llega a 4 se lo lleva
+solo-4-puntuan                          # Word literal: solo puntúan 4 cartas (sabemos que apaga la lucha)
+deck.copies.toledo-cutpurse:0+deck.copies.albayzin-shadow:0+deck.copies.toledo-emissary:0+deck.copies.sacromonte-guide:0+deck.copies.alcazar-sentinel:0+deck.copies.alhambra-gatekeeper:0   # sin cartas de interacción
+handSize:1                              # sin decisiones: juegas la carta que tienes
+startCompensation:-2                    # los que no empiezan salen con 2 cartas menos
+territoriesToWin:1                      # una sola conquista decide la partida
+territoriesToWin:4                      # partida larguísima
+territoriesOnTable.2:6+territoriesOnTable.3:6+territoriesOnTable.4:6   # territorios de sobra: nadie necesita pelear
+scoring.bonus.balance:0+scoring.bonus.allLocal:0+scoring.bonus.monoOther:0+scoring.bonus.localMajority:0   # sin bonos

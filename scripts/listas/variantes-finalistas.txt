@@ -1,0 +1,8 @@
+# Finalistas: se repiten con 1000 partidas, otras semillas y también con 5 jugadores.
+oficial
+territorios-max-3+respuesta-doble
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor
+territorios-max-3+respuesta-doble+dos-bonos
+territorios-max-3+respuesta-doble+mensajero-cualquier-valor+dos-bonos
+territorios-max-3+respuesta-doble+carta-tapada-protegida
+territorios-max-3+respuesta-doble+carta-tapada-protegida+mensajero-cualquier-valor+dos-bonos
