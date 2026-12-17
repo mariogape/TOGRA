@@ -168,7 +168,7 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
             <button
               type="button"
               className="btn btn-small btn-primary"
-              title="Desafío a 5, un turno de respuesta, canje a 20 (el ganador del territorio no suma puntos), carta tapada que vale 1, Volteador, Alguacil y Candado de un turno."
+              title="Desafío a 5 cartas y un turno de respuesta. Se gana con 3 territorios; canje de 20 puntos en tu turno, cogiendo una carta del mazo de territorios (20 cartas: dos de cada uno). El ganador de un desafío no suma puntos. Cartas tapadas que valen 1 y que nadie vuelve a mirar. Volteador, Alguacil, Mensajero de carta propia, Ojeador sin carta extra y Candado de una ronda entera. Al llegar alguien a la meta, recuento final de la mesa."
               onClick={() => preset(PRODUCTION)}
             >
               Versión de producción

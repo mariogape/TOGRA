@@ -166,7 +166,9 @@ export function RulesModal({ config, numPlayers, onClose }: { config: RuleConfig
             {config.teams ? ' entre los dos miembros de su equipo' : ''}.
             {config.victory.mode === 'hybrid' &&
               (config.victory.exchangeTiming === 'turn'
-                ? ` En tu turno, además de jugar tu carta, puedes canjear ${config.victory.exchange} puntos por un territorio (los puntos sin canjear no cuentan).`
+                ? ` En tu turno, además de jugar tu carta, puedes canjear ${config.victory.exchange} puntos por un territorio (los puntos sin canjear no cuentan).${
+                    config.victory.exchangeTakesTerritory ? ' Al canjear coges la carta de arriba del mazo de territorios; si no quedan, el canje cuenta igual.' : ''
+                  }`
                 : ` Cada ${config.victory.exchange} puntos cuentan como un territorio.`)}{' '}
             {config.victory.settleTable &&
               `En cuanto alguien llega a la meta se hace el recuento final: los desafíos abiertos se resuelven en el acto; en los territorios sin desafío nadie conquista y cada jugador suma el valor de sus cartas, sin bonos${
@@ -181,6 +183,8 @@ export function RulesModal({ config, numPlayers, onClose }: { config: RuleConfig
               `Al acabar la partida, quien tenga ${config.victory.exchange} puntos o más sin canjear los canjea automáticamente; gana quien tenga más territorios y, a igualdad, más puntos. `}
             En mesa hay{' '}
             {config.territoriesOnTable[numPlayers]} territorios.
+            {config.territoryCopies > 1 &&
+              ` El mazo de territorios lleva ${config.territoryCopies} cartas de cada territorio: pueden coincidir en la mesa dos iguales, y cada carta cuenta como un territorio.`}
           </p>
           {config.victory.mode !== 'territories' && (
             <p>
@@ -222,7 +226,12 @@ export function RulesModal({ config, numPlayers, onClose }: { config: RuleConfig
           </p>
           <p>Desempates: mayor fuerza base, después más peso del color del territorio, después quien inició el desafío.</p>
           {config.challenge.onForeignMove && (
-            <p>Si el Mensajero de un rival te deja con {cap} cartas, el desafío es tuyo y se resuelve antes de tu siguiente turno.</p>
+            <p>
+              Si la carta de un rival ({config.abilities.messenger.ownOnly ? 'su Alguacil' : 'su Mensajero o su Alguacil'}) te deja con {cap} cartas, el desafío es tuyo
+              {config.challenge.foreignResolve === 'round'
+                ? ' (cuenta para el desempate), pero la respuesta se cuenta desde quien jugó esa carta: se resuelve justo antes de su siguiente turno, no del tuyo.'
+                : ' y se resuelve antes de tu siguiente turno.'}
+            </p>
           )}
           <p>
             Si tu carta número {cap} es un Candado:{' '}
@@ -230,7 +239,7 @@ export function RulesModal({ config, numPlayers, onClose }: { config: RuleConfig
               ? 'el desafío se proclama cuando termina el bloqueo.'
               : config.challenge.lockAsFourth === 'none'
                 ? 'bloquea y no se proclama desafío.'
-                : 'se proclama el desafío con el territorio bloqueado.'}
+                : 'el desafío se proclama al momento, los rivales tienen su turno con el territorio bloqueado y se resuelve justo antes de tu siguiente turno.'}
           </p>
         </section>
         <section>
@@ -346,8 +355,14 @@ export function GameOverModal({
             </div>
             <div className="final-terrs">
               {state.conquered[p].length === 0 && state.exchanged[p] === 0 && <span className="muted">Sin territorios</span>}
-              {state.conquered[p].map((t) => (
-                <span key={t} className="mini-terr" title={TERRITORIES[t].name}>
+              {/* Con el mazo doble un jugador puede tener dos cartas del mismo territorio: la clave no puede ser el territorio. */}
+              {state.conquered[p].map((t, i) => (
+                <span key={`c${i}`} className="mini-terr" title={TERRITORIES[t].name}>
+                  <TerritoryFace territory={t} />
+                </span>
+              ))}
+              {state.exchangeCards[p].map((t, i) => (
+                <span key={`x${i}`} className="mini-terr" title={`${TERRITORIES[t].name} (canjeado)`}>
                   <TerritoryFace territory={t} />
                 </span>
               ))}

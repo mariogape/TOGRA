@@ -3,7 +3,7 @@
  */
 import { DIFFICULTY } from '../ai/index.ts';
 import { CARD_TYPES } from '../cards/catalog.ts';
-import { OFFICIAL, PRODUCTION, VARIANTS, validateConfig, withRules, type RuleConfig } from '../rules/config.ts';
+import { OFFICIAL, PRODUCTION, VARIANTS, isProduction, validateConfig, withRules, type RuleConfig } from '../rules/config.ts';
 
 export interface Seat {
   name: string;
@@ -53,9 +53,31 @@ export const DEFAULT_SETTINGS: GameSettings = {
   pace: 900,
 };
 
-const KEY = 'togra.settings.v3';
+const KEY = 'togra.settings.v4';
+/** Ajustes guardados antes de que el autor cerrara la versión de producción (17-12-2026). */
+const KEY_V3 = 'togra.settings.v3';
 /** Ajustes guardados antes de que la versión de producción fuera la de por defecto. */
 const OLD_KEY = 'togra.settings.v2';
+
+/** Reglas que entraron en la versión de producción el 17-12-2026. */
+const ADDED_TO_PRODUCTION = ['tapadas-sin-mirar', 'candado-4-inmediato', 'desafio-forzado-ronda', 'territorios-dobles'];
+
+/**
+ * Ajustes guardados antes del 17-12-2026: si tenían cargada la versión de producción de entonces, se le añaden
+ * las reglas con las que el autor la cerró, para que el juego guardado siga siendo la versión de producción.
+ * Cualquier otra combinación de variantes se deja como estaba. Se hace una sola vez, al cambiar de clave.
+ */
+export function upgradeProduction(old: string | null): string | null {
+  if (!old) return null;
+  try {
+    const saved = JSON.parse(old) as { variants?: unknown };
+    const variants = Array.isArray(saved.variants) ? saved.variants.filter((k): k is string => typeof k === 'string') : [];
+    if (!isProduction([...variants, ...ADDED_TO_PRODUCTION])) return old;
+    return JSON.stringify({ ...saved, variants: [...variants, ...ADDED_TO_PRODUCTION.filter((k) => !variants.includes(k))] });
+  } catch {
+    return null;
+  }
+}
 
 /** Ajustes de la versión anterior: se conservan jugadores y ritmo, pero se cargan las reglas y la baraja de producción. */
 function migrate(old: string | null): string | null {
@@ -69,7 +91,7 @@ function migrate(old: string | null): string | null {
 
 export function loadSettings(): GameSettings {
   try {
-    const raw = localStorage.getItem(KEY) ?? migrate(localStorage.getItem(OLD_KEY));
+    const raw = localStorage.getItem(KEY) ?? upgradeProduction(localStorage.getItem(KEY_V3)) ?? migrate(localStorage.getItem(OLD_KEY));
     if (!raw) return structuredClone(DEFAULT_SETTINGS);
     const parsed = { ...structuredClone(DEFAULT_SETTINGS), ...(JSON.parse(raw) as Partial<GameSettings>) };
     if (!Array.isArray(parsed.seats) || parsed.seats.length < 2 || parsed.seats.length > 5) return structuredClone(DEFAULT_SETTINGS);

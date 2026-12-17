@@ -2,8 +2,8 @@
  * Textos de la interfaz: descripción de eventos para el historial y reglas vigentes de cada carta.
  */
 import { ABILITY_LABEL, CARD_TYPES, TERRITORIES, type Ability } from '../cards/catalog.ts';
-import { BONUS_LABEL, BONUS_LETTER } from '../engine/index.ts';
-import type { GameEvent, GameState, PileScore } from '../engine/index.ts';
+import { BONUS_LABEL, BONUS_LETTER, challengeResolver, challengeResponders } from '../engine/index.ts';
+import type { GameEvent, GameState, PileScore, Slot } from '../engine/index.ts';
 import type { RuleConfig } from '../rules/config.ts';
 
 export function cardName(s: GameState, card: number): string {
@@ -12,6 +12,42 @@ export function cardName(s: GameState, card: number): string {
 
 export function territoryName(t: number): string {
   return TERRITORIES[t].name;
+}
+
+/**
+ * ¿Sabe quien mira cuál es esta carta de la mesa? `canSee(p)` indica si ve las cartas ocultas del jugador p.
+ * Una carta tapada solo la conoce su dueño, y ni él puede volver a mirarla si la regla lo impide
+ * (`hidden.ownerCanLook`): entonces nadie la ve hasta que se descubre, sale de la mesa o acaba la partida.
+ */
+export function cardKnown(s: GameState, card: number, owner: number, canSee: (player: number) => boolean): boolean {
+  if (!s.hidden[card] || s.phase === 'over') return true;
+  return s.setup.config.hidden.ownerCanLook && canSee(owner);
+}
+
+/**
+ * Estado de un territorio en desafío: quién lo inició, quién puede responder todavía y antes del turno de
+ * quién se resuelve. Todo sale de `resolveAt`: el desafío no siempre se resuelve en el turno de su iniciador.
+ */
+export function challengeStatus(s: GameState, slot: Slot, names: readonly string[]): string {
+  const head = `En desafío, iniciado por ${names[slot.challenge]}.`;
+  if (s.phase === 'over') return head;
+  const responders = challengeResponders(s, slot);
+  const replies = responders.length
+    ? `Aún responden: ${responders.map((p) => names[p]).join(', ')}.`
+    : slot.lockOwner >= 0
+      ? 'Nadie puede responder: sigue bloqueado.'
+      : 'Ya no responde nadie.';
+  return `${head} ${replies} Se resuelve antes del turno de ${names[challengeResolver(s, slot)]}.`;
+}
+
+/** Carta del jugador en turno que ha dejado a otro con el tope de cartas: su Mensajero o su Alguacil. */
+function forcingAbility(s: GameState, ev: GameEvent): Ability {
+  const events = s.events ?? [];
+  for (let i = events.lastIndexOf(ev) - 1; i >= 0 && events[i].turn === ev.turn; i--) {
+    if (events[i].e === 'exile') return 'exile';
+    if (events[i].e === 'move') return 'messenger';
+  }
+  return 'messenger';
 }
 
 /** Texto de la habilidad según las reglas activas (el texto impreso en la carta puede diferir). */
@@ -35,7 +71,12 @@ export function abilityRule(ability: Ability, cfg: RuleConfig): string {
               ? ' Solo bloquea si no tienes más cartas aquí que ningún rival presente.'
               : ' Solo bloquea si estás en inferioridad: menos cartas aquí que cada rival presente.';
       const ahead = a.lock.onlyWhenBehind && !a.lock.playableWhenAhead ? ' No se puede jugar donde tienes más cartas que nadie.' : '';
-      return `Bloquea este territorio ${until}: nadie puede jugar cartas en él, no le afectan habilidades y no puede proclamarse un desafío.${behind}${ahead}`;
+      // Solo se explica aquí la regla del desafío inmediato; las otras dos están en la ventana de reglas.
+      const asLast =
+        cfg.challenge.lockAsFourth === 'immediate'
+          ? ` Si con él llegas a ${cfg.cardsPerTerritory} cartas aquí, tu desafío se proclama igualmente: los demás tienen su turno con el territorio bloqueado y después se resuelve.`
+          : '';
+      return `Bloquea este territorio ${until}: nadie puede jugar cartas en él, no le afectan habilidades y no puede proclamarse un desafío.${behind}${ahead}${asLast}`;
     }
     case 'messenger': {
       const whose = a.messenger.ownOnly ? 'tuya' : 'de cualquier jugador';
@@ -68,7 +109,12 @@ export function abilityRule(ability: Ability, cfg: RuleConfig): string {
     case 'exile': {
       const which = a.exile.uncoveredOnly ? 'la última carta de la pila' : 'una carta';
       const value = a.exile.maxValue >= 3 ? '' : a.exile.maxValue === 1 ? ', de valor 1' : `, de valor ${a.exile.maxValue} o menos`;
-      return `Elige ${which} de un rival${value}. Ese rival debe moverla a otro territorio legal; si no puede, se descarta.`;
+      const forced = !cfg.challenge.onForeignMove
+        ? ''
+        : cfg.challenge.foreignResolve === 'round'
+          ? ` Si con ella llega a ${cfg.cardsPerTerritory} cartas en el destino, se proclama su desafío, pero la respuesta se cuenta desde ti: se resuelve antes de tu turno.`
+          : ` Si con ella llega a ${cfg.cardsPerTerritory} cartas en el destino, se proclama su desafío, que se resuelve antes de su turno.`;
+      return `Elige ${which} de un rival${value}. Ese rival debe moverla a otro territorio legal; si no puede, se descarta.${forced}`;
     }
     case 'herald':
       return `Si con esta carta llegas a ${cfg.cardsPerTerritory} cartas aquí, el desafío se resuelve al final del turno del ${a.herald.turns === 1 ? 'jugador siguiente' : `${a.herald.turns}.º jugador siguiente`}, sin esperar la vuelta completa.`;
@@ -120,8 +166,8 @@ export function describeEvent(
       return { tone: 'minor', player: ev.first, text: `Empieza ${names[ev.first]}.` };
     case 'play':
       if (ev.hidden) {
-        // Mientras siga tapada solo la conoce su dueño; después ya se puede decir cuál era.
-        const known = !s.hidden[ev.card] || s.phase === 'over' || canSee(ev.player);
+        // Mientras siga tapada solo la conoce su dueño (o nadie, si no puede mirarla); después ya se puede decir cuál era.
+        const known = cardKnown(s, ev.card, ev.player, canSee);
         return {
           tone: 'play',
           player: ev.player,
@@ -141,7 +187,7 @@ export function describeEvent(
     case 'unlock':
       return { tone: 'minor', player: -1, text: `${territoryName(ev.territory)} deja de estar bloqueado.` };
     case 'move': {
-      const secret = s.hidden[ev.card] === 1 && s.phase !== 'over' && !canSee(ev.owner);
+      const secret = !cardKnown(s, ev.card, ev.owner, canSee);
       const whose = ev.owner === ev.player ? 'su' : `la carta${secret ? ' tapada' : ''} de ${names[ev.owner]}`;
       const what = secret ? (ev.owner === ev.player ? ' carta tapada' : '') : ev.owner === ev.player ? ` ${card(ev.card)}` : ` (${card(ev.card)})`;
       return {
@@ -173,15 +219,18 @@ export function describeEvent(
         player: ev.player,
         text: `Volteador: ${names[ev.player]} pone ${ev.faceDown ? 'boca abajo' : 'boca arriba'} ${card(ev.card)} de ${ev.owner === ev.player ? 'su pila' : names[ev.owner]} en ${territoryName(ev.territory)}.`,
       };
-    case 'exile':
+    case 'exile': {
+      // Una carta tapada sigue tapada al cambiar de territorio: no se dice cuál es. Si se descarta, ya es pública.
+      const what = cardKnown(s, ev.card, ev.owner, canSee) ? card(ev.card) : 'una carta tapada';
       return {
         tone: 'ability',
         player: ev.player,
         text:
           ev.to >= 0
-            ? `Alguacil: ${names[ev.player]} destierra ${card(ev.card)} de ${names[ev.owner]}, que la lleva de ${territoryName(ev.fromTerritory)} a ${territoryName(ev.toTerritory)}.`
-            : `Alguacil: ${names[ev.player]} destierra ${card(ev.card)} de ${names[ev.owner]} en ${territoryName(ev.fromTerritory)}; no tiene adónde ir y se descarta.`,
+            ? `Alguacil: ${names[ev.player]} destierra ${what} de ${names[ev.owner]}, que la lleva de ${territoryName(ev.fromTerritory)} a ${territoryName(ev.toTerritory)}.`
+            : `Alguacil: ${names[ev.player]} destierra ${what} de ${names[ev.owner]} en ${territoryName(ev.fromTerritory)}; no tiene adónde ir y se descarta.`,
       };
+    }
     case 'withdraw':
       return {
         tone: 'ability',
@@ -195,11 +244,15 @@ export function describeEvent(
     case 'skipAbility':
       return { tone: 'minor', player: ev.player, text: `${names[ev.player]} decide no usar ${ABILITY_LABEL[ev.ability]}.` };
     case 'challenge': {
+      // Quien tenía el turno al proclamarse es `actor`: de ahí y de `resolveAt` sale en el turno de quién se resuelve.
+      const resolver = (ev.actor + Math.max(0, ev.resolveAt - ev.turn)) % s.setup.numPlayers;
       const how =
         ev.by === 'move'
           ? ev.actor === ev.initiator
             ? ' Su Mensajero le deja con el máximo de cartas allí.'
-            : ` El Mensajero de ${names[ev.actor]} deja a ${names[ev.initiator]} con el máximo de cartas.`
+            : ` El ${ABILITY_LABEL[forcingAbility(s, ev)]} de ${names[ev.actor]} deja a ${names[ev.initiator]} con el máximo de cartas.${
+                resolver === ev.initiator ? '' : ` La respuesta se cuenta desde ${names[resolver]}: se resuelve antes de su turno.`
+              }`
           : ev.by === 'lockExpiry'
             ? ' Se proclama al terminar el bloqueo.'
             : ev.by === 'herald'
@@ -245,7 +298,9 @@ export function describeEvent(
       return {
         tone: 'conquer',
         player: ev.player,
-        text: `${ev.auto ? 'Fin de la partida: ' : ''}${names[ev.player]} canjea ${ev.spent} puntos por un territorio (le ${ev.left === 1 ? 'queda 1 punto' : `quedan ${ev.left} puntos`}).`,
+        text: `${ev.auto ? 'Fin de la partida: ' : ''}${names[ev.player]} canjea ${ev.spent} puntos por un territorio${
+          ev.territory === undefined ? '' : `: coge ${territoryName(ev.territory)} del mazo de territorios`
+        } (le ${ev.left === 1 ? 'queda 1 punto' : `quedan ${ev.left} puntos`}).`,
       };
     case 'tally': {
       const parts = ev.gains.map((g, p) => (g > 0 ? `${names[p]} suma ${g} ${g === 1 ? 'punto' : 'puntos'}` : '')).filter(Boolean);

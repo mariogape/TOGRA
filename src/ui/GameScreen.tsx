@@ -10,13 +10,15 @@ import { pileTargets, targetAction, type PileTargets } from './targets.ts';
 import { CardDetail, DiscardModal, GameOverModal, ResolutionModal, RulesModal, ScoutModal, TerritoryDetail } from './Modals.tsx';
 import { AbilityIcon, CardBack, CardFace, Pips, Shield, TerritoryFace, playerStyle } from './parts.tsx';
 import type { GameSettings } from './settings.ts';
-import { describeEvent, exportLog, territoryName } from './text.ts';
+import { cardKnown, challengeStatus, describeEvent, exportLog, territoryName } from './text.ts';
 import { useGame, type GameController } from './useGame.ts';
 
 type Focus = { kind: 'card'; type: number } | { kind: 'territory'; territory: number } | null;
 
 interface Preview {
   score: PileScore;
+  /** La pila tiene cartas tapadas que ni su dueño puede mirar: su fuerza real es mayor. */
+  unseen: boolean;
   /** Aviso sobre el desafío que provocaría la jugada. */
   note: string | null;
 }
@@ -73,13 +75,18 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
     const cap = cfg.cardsPerTerritory;
     for (const i of playSlots) {
       const slot = st.slots[i]!;
+      // Las tapadas que su dueño no puede mirar no entran en la cuenta (si valen un número fijo, ese valor es público).
+      const mine = slot.piles[st.current];
+      const flat = cfg.hidden.worth === 'flat';
+      const known = pileTypes(st, slot, st.current).filter((_, k) => flat || cardKnown(st, mine[k], st.current, game.canSee));
       // Tapada con valor fijo: en la pila cuenta como una carta de ese valor, no como la carta que es.
-      const types = [...pileTypes(st, slot, st.current), tapada && cfg.hidden.worth === 'flat' ? FACE_DOWN_FLAT : type];
+      const types = [...known, tapada && flat ? FACE_DOWN_FLAT : type];
+      const total = mine.length + 1;
       const score = scoreTypes(cfg, types, TERRITORIES[slot.territory].city, st.current);
       let note: string | null = null;
       if (tapada) {
-        note = types.length >= cap && slot.challenge < 0 ? 'Tapada. Proclama el desafío' : 'Tapada: no activa su habilidad';
-      } else if (types.length >= cap && slot.challenge < 0) {
+        note = total >= cap && slot.challenge < 0 ? 'Tapada. Proclama el desafío' : 'Tapada: no activa su habilidad';
+      } else if (total >= cap && slot.challenge < 0) {
         const isLock = CARD_TYPES[type].ability === 'lock';
         const mode = cfg.challenge.lockAsFourth;
         if (isLock && cfg.abilities.mandatory && mode === 'none') note = 'Bloquea, sin desafío';
@@ -87,10 +94,10 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
         else if (CARD_TYPES[type].ability === 'herald' && st.setup.numPlayers > 2) note = 'Desafío rápido: solo responde el siguiente';
         else note = cfg.challenge.automatic ? 'Proclama el desafío' : 'Puedes proclamar el desafío';
       }
-      map.set(i, { score, note });
+      map.set(i, { score, note, unseen: known.length < mine.length });
     }
     return map;
-  }, [selected, playSlots, st, ct, cfg, tapada]);
+  }, [selected, playSlots, st, ct, cfg, tapada, game.canSee]);
 
   const playableTypes = useMemo(() => {
     const types = new Set<number>();
@@ -310,7 +317,8 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
   );
 }
 
-function PlayersBar({ game }: { game: GameController }) {
+/** Marcador de los jugadores. (Exportado, como la columna de territorio y el aviso, para poder probarlo.) */
+export function PlayersBar({ game }: { game: GameController }) {
   const { state: st, names, settings } = game;
   const mode = st.setup.config.victory.mode;
   // Con victoria por puntos no hay un número fijo de territorios que conseguir.
@@ -339,9 +347,15 @@ function PlayersBar({ game }: { game: GameController }) {
               {Array.from({ length: Math.max(toWin, st.conquered[p].length + st.exchanged[p]) }, (_, i) => {
                 const t = st.conquered[p][i];
                 if (t === undefined && i < st.conquered[p].length + st.exchanged[p]) {
-                  return (
+                  // Canjeado: si cogió una carta del mazo de territorios se enseña esa carta; si no, la ficha del canje.
+                  const taken = st.exchangeCards[p][i - st.conquered[p].length];
+                  return taken === undefined ? (
                     <span key={i} className="terr-slot is-won is-exchanged" title={`Territorio canjeado por ${victory.exchange} puntos`}>
                       {victory.exchange}
+                    </span>
+                  ) : (
+                    <span key={i} className="terr-slot is-won" title={`${TERRITORIES[taken].name} (canjeado por ${victory.exchange} puntos)`}>
+                      <TerritoryFace territory={taken} />
                     </span>
                   );
                 }
@@ -368,7 +382,7 @@ function PlayersBar({ game }: { game: GameController }) {
   );
 }
 
-function TerritoryColumn({
+export function TerritoryColumn({
   game,
   slot,
   slotIdx,
@@ -394,13 +408,13 @@ function TerritoryColumn({
   onFocus: (f: Focus) => void;
 }) {
   const { state: st, names } = game;
-  const n = st.setup.numPlayers;
   const cfg = st.setup.config;
   const terr = TERRITORIES[slot.territory];
   const inChallenge = slot.challenge >= 0;
   const locked = slot.lockOwner >= 0;
-  // Una carta tapada solo la ve su dueño hasta que se resuelve el desafío: no cuenta en lo que se muestra.
-  const seesCard = (owner: number, c: number): boolean => !st.hidden[c] || st.phase === 'over' || game.canSee(owner);
+  // Una carta tapada solo la ve su dueño (y ni él, si la regla no le deja mirarla) hasta que se descubre:
+  // no cuenta en lo que se muestra.
+  const seesCard = (owner: number, c: number): boolean => cardKnown(st, c, owner, game.canSee);
   // Si las tapadas valen un número fijo, su valor es público aunque no se sepa qué carta son.
   const flatHidden = cfg.hidden.worth === 'flat';
   const shown: Slot = { ...slot, piles: slot.piles.map((pile, p) => pile.filter((c) => flatHidden || seesCard(p, c))) };
@@ -408,15 +422,6 @@ function TerritoryColumn({
   const res = standing(st, shown, inChallenge ? slot.challenge : st.current);
   const scoreOf = new Map<number, PileScore>(res.scores.map((sc) => [sc.player, sc]));
   const contenders = res.scores.length;
-
-  // Jugadores que aún tienen turno antes de que se resuelva el desafío.
-  const pendingReplies: number[] = [];
-  if (inChallenge && st.phase !== 'over') {
-    for (let t = st.turn; t < slot.resolveAt; t++) {
-      const p = (st.current + (t - st.turn)) % n;
-      if (p !== slot.challenge && !pendingReplies.includes(p)) pendingReplies.push(p);
-    }
-  }
 
   return (
     <div className={`terr city-${terr.city} ${inChallenge ? 'in-challenge' : ''} ${locked ? 'is-locked' : ''} ${legal ? 'is-legal' : ''}`}>
@@ -440,6 +445,7 @@ function TerritoryColumn({
             {preview && (
               <span className="play-preview">
                 Tu pila: {preview.score.total}
+                {preview.unseen && '+?'}
                 {preview.score.bonusKind && ` (${preview.score.base}+${preview.score.bonus} ${BONUS_LETTER[preview.score.bonusKind]})`}
                 {preview.note && <em>{preview.note}</em>}
               </span>
@@ -450,12 +456,7 @@ function TerritoryColumn({
 
       <div className="terr-status">
         <strong className="terr-name">{terr.name}</strong>
-        {inChallenge && (
-          <p className="status status-challenge">
-            En desafío, iniciado por {names[slot.challenge]}.{' '}
-            {pendingReplies.length > 0 ? `Aún responden: ${pendingReplies.map((p) => names[p]).join(', ')}.` : 'Se resuelve ahora.'}
-          </p>
-        )}
+        {inChallenge && <p className="status status-challenge">{challengeStatus(st, slot, names)}</p>}
         {locked && (
           <p className="status status-lock">
             {slot.lockUntil >= 0
@@ -591,7 +592,7 @@ function TerritoryColumn({
   );
 }
 
-function Prompt({
+export function Prompt({
   game,
   selected,
   onCancel,
@@ -656,10 +657,11 @@ function Prompt({
     } else if (pend.kind === 'exile') {
       text = `${who}Alguacil. Elige la carta de un rival que debe abandonar su territorio.`;
     } else if (pend.kind === 'relocate' && pend.by === 'messenger') {
-      const what = st.hidden[pend.card] && pend.player !== game.decider ? 'la carta tapada' : CARD_TYPES[ct[pend.card]].name;
+      const what = cardKnown(st, pend.card, pend.player, game.canSee) ? CARD_TYPES[ct[pend.card]].name : 'la carta tapada';
       text = `${who}Mensajero. Elige a qué territorio llevas ${what} desde ${territoryName(st.slots[pend.from]!.territory)}.`;
     } else if (pend.kind === 'relocate') {
-      text = `${who}${names[st.current]} destierra tu ${CARD_TYPES[ct[pend.card]].name} de ${territoryName(st.slots[pend.from]!.territory)}. Elige a qué territorio la llevas.`;
+      const what = cardKnown(st, pend.card, pend.player, game.canSee) ? CARD_TYPES[ct[pend.card]].name : 'carta tapada';
+      text = `${who}${names[st.current]} destierra tu ${what} de ${territoryName(st.slots[pend.from]!.territory)}. Elige a qué territorio la llevas.`;
     } else if (pend.kind === 'scout') {
       text = `${who}Ojeador. Elige con qué carta te quedas.`;
     } else if (pend.kind === 'useAbility') {
