@@ -69,7 +69,7 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
       >
         <header>
           <h1 className="wordmark wordmark-big">TOGRA</h1>
-          <p className="setup-tag">Toledo y Granada. Conquista dos territorios antes que nadie.</p>
+          <p className="setup-tag">Toledo y Granada. Disputa los territorios y reúne más que nadie.</p>
         </header>
 
         <fieldset>
