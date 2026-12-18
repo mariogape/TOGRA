@@ -82,7 +82,7 @@ No se imprime. Es lo que hace falta para rehacer las cartas o los PDF.
 | `diseno.json` | Nombres, textos (en español) y encargos de ilustración de cada carta |
 | `ilustraciones/` | Ilustraciones sin texto (Nano Banana 3 desde Gemini), una por tipo de carta |
 | `cartas/` | Cartas maquetadas a 300 ppp con 3 mm de sangrado: anversos, `reverso.png` y `reverso-territorio.png` |
-| `plantillas/` | Scripts: `render.py` (maqueta), `lacre.py` (plantilla), `reversos.py` (prolonga la celosía de los reversos), `tirada.py` (PDF de impresión), `copias.json`, `puntos.json`, `traer.py` y `portapapeles.ps1` (traer ilustraciones) |
+| `plantillas/` | Scripts: `render.py` (maqueta), `lacre.py` (plantilla), `reversos.py` (prolonga la celosía de los reversos), `tirada.py` (PDF de impresión), `app.py` (lleva las cartas a la aplicación), `copias.json`, `puntos.json`, `traer.py` y `portapapeles.ps1` (traer ilustraciones) |
 | `fuentes/` | IM Fell English SC, EB Garamond y Cinzel, con licencia SIL Open Font License 1.1 (`fuentes/OFL.txt`) |
 | `reglamento/` | El reglamento: texto (`contenido.py`), maqueta (`maqueta.py`), generador (`reglamento.py`) y los PDF (`pdf/`) |
 | `requirements.txt` | Dependencias de Python de los scripts |
@@ -98,6 +98,7 @@ la ruta del ejecutable en la variable de entorno `TOGRA_CHROME`.
 pip install -r imprenta/requirements.txt
 python imprenta/plantillas/render.py      # maqueta todas las cartas y el muestrario (o pasa claves concretas)
 python imprenta/plantillas/tirada.py      # rehace para-imprimir-A4/ y para-imprimir-A3/ (o pasa A4, A3, SRA3)
+python imprenta/plantillas/app.py         # copia las cartas, sin sangrado, a public/cards/ para la aplicación
 ```
 
 `tirada.py SRA3` genera también `para-imprimir-SRA3/` (320 × 450 mm, 16 cartas por pliego), por si algún día se imprime en una imprenta de pliego grande.

@@ -114,12 +114,8 @@ node scripts/speed.ts ismcts:2000              # iteraciones por segundo de una 
 node scripts/ficha.ts "oficial"                # reglas y lista de cartas de una configuración
 ```
 
-`scripts/extract_cards.py` extrajo las imágenes de `public/cards/` del PDF original de las cartas, que no
-está en el repositorio. Necesita Python con `pymupdf` y Pillow:
-
-```bash
-python -I scripts/extract_cards.py "ruta/al/PDF de cartas.pdf" public/cards
-```
+Las imágenes de `public/cards/` son las cartas de la baraja impresa, sin el sangrado: las saca
+`python imprenta/plantillas/app.py` de `imprenta/cartas/` (ver [`imprenta/README.md`](../imprenta/README.md)).
 
 ## Inteligencia artificial
 

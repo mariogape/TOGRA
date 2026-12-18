@@ -57,7 +57,7 @@ describe('historial', () => {
     play(s, 'damascene-forge', 0);
     const draw = s.events!.find((e) => e.e === 'draw')!;
     expect(describeEvent(s, draw, NAMES, () => false)!.text).toBe('Ana roba 1 carta.');
-    expect(describeEvent(s, draw, NAMES, (p) => p === 0)!.text).toBe('Ana roba Toledo Steelmaster.');
+    expect(describeEvent(s, draw, NAMES, (p) => p === 0)!.text).toBe('Ana roba Espadero de Toledo.');
   });
 
   it('del Ojeador rival solo se ve la carta descartada', () => {
@@ -70,9 +70,9 @@ describe('historial', () => {
     const scout = s.events!.find((e) => e.e === 'scout')!;
     const hidden = describeEvent(s, scout, NAMES, () => false)!.text;
     expect(hidden).toContain('una carta');
-    expect(hidden).toContain('Royal Interpreter');
-    expect(hidden).not.toContain('Toledo Steelmaster');
-    expect(describeEvent(s, scout, NAMES, () => true)!.text).toContain('Toledo Steelmaster');
+    expect(hidden).toContain('Trujamán del Rey');
+    expect(hidden).not.toContain('Espadero de Toledo');
+    expect(describeEvent(s, scout, NAMES, () => true)!.text).toContain('Espadero de Toledo');
   });
 
   it('con el Ojeador al fondo del mazo tampoco se revela la carta devuelta', () => {
@@ -84,8 +84,8 @@ describe('historial', () => {
     keep(s, 'toledo-steelmaster');
     const scout = s.events!.find((e) => e.e === 'scout')!;
     const hidden = describeEvent(s, scout, NAMES, () => false)!.text;
-    expect(hidden).not.toContain('Royal Interpreter');
-    expect(hidden).not.toContain('Toledo Steelmaster');
+    expect(hidden).not.toContain('Trujamán del Rey');
+    expect(hidden).not.toContain('Espadero de Toledo');
   });
 });
 
@@ -244,12 +244,12 @@ describe('cartas tapadas: nadie las mira (versión de producción, 17-12-2026)',
   const RIVAL = 1;
   const SPECTATOR = -1;
 
-  /** Ana (J0) juega un Cartographer tapado en el hueco 0; después le toca a Beto. */
+  /** Ana (J0) juega un Cartógrafo tapado en el hueco 0; después le toca a Beto. */
   function table(config: RuleConfig, rivalCards: string[] = ['royal-interpreter']): { s: GameState; card: number } {
     const s = blankGame(2, config, ['toledo', 'toledo']);
     const [card] = give(s, 0, 'cartographer');
     give(s, 1, ...rivalCards);
-    stackDeck(s, 'capitulations'); // lo que roba Ana: que no sea otro Cartographer
+    stackDeck(s, 'capitulations'); // lo que roba Ana: que no sea otro Cartógrafo
     applyAction(s, { type: 'play', card, slot: 0, hidden: true });
     return { s, card };
   }
@@ -270,14 +270,14 @@ describe('cartas tapadas: nadie las mira (versión de producción, 17-12-2026)',
       const html = column(s, viewer);
       expect(html).toContain('Tapada');
       expect(html).toContain('Carta boca abajo');
-      expect(html).not.toContain('Cartographer');
+      expect(html).not.toContain('Cartógrafo');
     }
     // Antes de la decisión, su dueña (y el espectador) la veían; el rival, nunca.
     const before = table(peeking);
     expect(cardKnown(before.s, before.card, OWNER, controller(before.s, OWNER).canSee)).toBe(true);
-    expect(column(before.s, OWNER)).toContain('Cartographer');
-    expect(column(before.s, SPECTATOR)).toContain('Cartographer');
-    expect(column(before.s, RIVAL)).not.toContain('Cartographer');
+    expect(column(before.s, OWNER)).toContain('Cartógrafo');
+    expect(column(before.s, SPECTATOR)).toContain('Cartógrafo');
+    expect(column(before.s, RIVAL)).not.toContain('Cartógrafo');
   });
 
   it('el historial tampoco dice cuál es: ni a su dueña ni al guardarlo', () => {
@@ -285,10 +285,10 @@ describe('cartas tapadas: nadie las mira (versión de producción, 17-12-2026)',
     const played = eventsOf(s, 'play')[0];
     const where = territoryName(s.slots[0]!.territory);
     expect(describeEvent(s, played, NAMES, (p) => p === OWNER)!.text).toBe(`Ana juega una carta tapada en ${where}.`);
-    expect(exportLog(s, NAMES)).not.toContain('Cartographer');
+    expect(exportLog(s, NAMES)).not.toContain('Cartógrafo');
     const before = table(peeking).s;
-    expect(describeEvent(before, eventsOf(before, 'play')[0], NAMES, (p) => p === OWNER)!.text).toBe(`Ana juega una carta tapada (Cartographer) en ${where}.`);
-    expect(describeEvent(before, eventsOf(before, 'play')[0], NAMES, () => false)!.text).not.toContain('Cartographer');
+    expect(describeEvent(before, eventsOf(before, 'play')[0], NAMES, (p) => p === OWNER)!.text).toBe(`Ana juega una carta tapada (Cartógrafo) en ${where}.`);
+    expect(describeEvent(before, eventsOf(before, 'play')[0], NAMES, () => false)!.text).not.toContain('Cartógrafo');
   });
 
   it('si un Alguacil la destierra sigue tapada: ni el aviso a su dueña ni el historial la nombran', () => {
@@ -299,15 +299,15 @@ describe('cartas tapadas: nadie las mira (versión de producción, 17-12-2026)',
     expect(toMove(s)).toBe(OWNER);
     const prompt = renderToStaticMarkup(createElement(Prompt, { game: controller(s, OWNER), selected: null, onCancel: () => {}, tapada: false, onTapada: null }));
     expect(prompt).toContain('Beto destierra tu carta tapada');
-    expect(prompt).not.toContain('Cartographer');
+    expect(prompt).not.toContain('Cartógrafo');
     applyAction(s, { type: 'relocate', to: 1 });
     expect(s.hidden[card]).toBe(1);
     for (const canSee of [() => true, () => false]) {
       const line = describeEvent(s, eventsOf(s, 'exile')[0], NAMES, canSee)!.text;
       expect(line).toContain('Beto destierra una carta tapada de Ana');
-      expect(line).not.toContain('Cartographer');
+      expect(line).not.toContain('Cartógrafo');
     }
-    expect(column(s, OWNER, 1)).not.toContain('Cartographer');
+    expect(column(s, OWNER, 1)).not.toContain('Cartógrafo');
   });
 
   it('cuando sale de la mesa ya es pública y el historial dice cuál era', () => {
@@ -316,7 +316,7 @@ describe('cartas tapadas: nadie las mira (versión de producción, 17-12-2026)',
     applyAction(s, legalActions(s).find((a) => a.type === 'steal' && a.card === card)!);
     expect(s.discard).toContain(card);
     expect(cardKnown(s, card, OWNER, () => false)).toBe(true);
-    expect(describeEvent(s, eventsOf(s, 'play')[0], NAMES, () => false)!.text).toContain('(Cartographer)');
+    expect(describeEvent(s, eventsOf(s, 'play')[0], NAMES, () => false)!.text).toContain('(Cartógrafo)');
   });
 });
 

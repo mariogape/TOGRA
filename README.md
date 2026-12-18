@@ -97,7 +97,7 @@ src/
   ui/         aplicación web (React)
 tests/        tests automáticos
 scripts/      baterías de experimentos y utilidades; listas de variantes en scripts/listas/
-public/cards/ imágenes de las cartas originales que muestra la aplicación
+public/cards/ imágenes de las cartas que muestra la aplicación (las de la baraja impresa)
 docs/         documentos de diseño y mediciones (índice en docs/README.md)
 imprenta/     baraja física: ilustraciones, cartas maquetadas, fuentes y scripts
 ```
@@ -145,8 +145,8 @@ Anteriores a la versión de producción e históricos:
 
 ## Créditos y licencias
 
-- Las ilustraciones de las cartas originales (`public/cards/`) y las de la baraja física
-  (`imprenta/ilustraciones/`) se generaron con Gemini.
+- Las ilustraciones de las cartas (`imprenta/ilustraciones/`, que también usa la aplicación desde
+  `public/cards/`) se generaron con Gemini.
 - La IA implementa ISMCTS a partir del artículo de Cowling, Powley y Whitehouse (2012) y sigue la
   estructura de la implementación de referencia de OpenSpiel (Apache-2.0).
 - Las tipografías de `imprenta/fuentes/` (IM Fell English SC, EB Garamond y Cinzel) y las de la aplicación

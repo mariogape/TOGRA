@@ -81,7 +81,7 @@ describe('estadísticas', () => {
     for (const section of ['Victorias por orden de turno', 'Victorias por bot', 'Desafíos', 'Bonos', 'Habilidades', 'Cartas']) {
       expect(md).toContain(section);
     }
-    expect(md).toContain('Road Alliance');
+    expect(md).toContain('Mercaderes de la Frontera');
     const other = aggregate('mano-5', records.slice(0, 60));
     const cmp = renderComparison([report, other]);
     expect(cmp).toContain('Victorias del 1.er jugador');

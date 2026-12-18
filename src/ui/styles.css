@@ -115,7 +115,7 @@ small {
 /* Carta de prueba sin ilustración: mismo esquema que las originales. */
 .proto {
   container-type: inline-size;
-  aspect-ratio: 1 / 1.44;
+  aspect-ratio: 63 / 88;
   display: grid;
   grid-template-rows: 62% 9% 13% 16%;
   overflow: hidden;
@@ -491,6 +491,7 @@ legend {
 }
 
 .open-choices .segmented {
+  flex: none;
   margin-bottom: 0;
 }
 
@@ -549,9 +550,9 @@ legend {
 /* ───────── Mesa ───────── */
 
 .game {
-  /* Ancho de la carta de territorio: que quepan todas las columnas (--cols lo fija la mesa). */
-  --tw: clamp(88px, calc(((100vw - 380px) / var(--cols, 4) - 16px) / 1.45), 168px);
-  --th: calc(var(--tw) * 1.45);
+  /* Ancho de la carta de territorio (70 × 120 mm): que quepan todas las columnas (--cols lo fija la mesa). */
+  --tw: clamp(80px, calc(((100vw - 380px) / var(--cols, 4) - 16px) / 1.714), 150px);
+  --th: calc(var(--tw) * 1.714);
   position: relative;
   height: 100%;
   display: grid;
@@ -1093,7 +1094,7 @@ button.strip.is-target:hover {
 .hand-card {
   flex: none;
   width: var(--hw);
-  aspect-ratio: 1 / 1.44;
+  aspect-ratio: 63 / 88;
   padding: 0;
   border: 0;
   background: none;
@@ -1152,7 +1153,7 @@ button.stock-pile {
 }
 
 .stock-empty {
-  aspect-ratio: 1 / 1.45;
+  aspect-ratio: 63 / 88;
   border: 1px dashed var(--oro-2);
   border-radius: 5px;
 }
