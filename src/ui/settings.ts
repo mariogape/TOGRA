@@ -53,7 +53,9 @@ export const DEFAULT_SETTINGS: GameSettings = {
   pace: 900,
 };
 
-const KEY = 'togra.settings.v5';
+const KEY = 'togra.settings.v6';
+/** Ajustes guardados antes de que el final de la partida quedara fijo en la versión de producción (18-12-2026). */
+const KEY_V5 = 'togra.settings.v5';
 /** Ajustes guardados antes de que el autor corrigiera el Candado de la versión de producción (17-12-2026). */
 const KEY_V4 = 'togra.settings.v4';
 /** Ajustes guardados antes de que el autor cerrara la versión de producción (17-12-2026). */
@@ -61,8 +63,20 @@ const KEY_V3 = 'togra.settings.v3';
 /** Ajustes guardados antes de que la versión de producción fuera la de por defecto. */
 const OLD_KEY = 'togra.settings.v2';
 
-/** Reglas que entraron en la versión de producción el 17-12-2026; la última, el Candado corregido, después de las otras. */
-const ADDED_TO_PRODUCTION = ['tapadas-sin-mirar', 'candado-4-inmediato', 'desafio-forzado-ronda', 'territorios-dobles', 'candado-no-delante'];
+/**
+ * Reglas que entraron en la versión de producción el 17-12-2026 (la última, el Candado corregido) y las del final
+ * de la partida, que antes se podían quitar y desde el 18-12-2026 son fijas.
+ */
+const ADDED_TO_PRODUCTION = [
+  'tapadas-sin-mirar',
+  'candado-4-inmediato',
+  'desafio-forzado-ronda',
+  'territorios-dobles',
+  'candado-no-delante',
+  'final-recuento',
+  'final-desafios-abiertos',
+  'canje-final-automatico',
+];
 
 /**
  * Ajustes guardados con una clave anterior: si tenían cargada la versión de producción de entonces, se le añaden
@@ -95,6 +109,7 @@ export function loadSettings(): GameSettings {
   try {
     const raw =
       localStorage.getItem(KEY) ??
+      upgradeProduction(localStorage.getItem(KEY_V5)) ??
       upgradeProduction(localStorage.getItem(KEY_V4)) ??
       upgradeProduction(localStorage.getItem(KEY_V3)) ??
       migrate(localStorage.getItem(OLD_KEY));

@@ -57,7 +57,7 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
   return (
     <div className="setup">
       <div className="setup-art">
-        <img src={cardImage('box-front')} alt="Caja de Toledo & Granada" />
+        <img src={cardImage('box-front')} alt="Reverso de las cartas de TOGRA" />
       </div>
 
       <form
@@ -199,7 +199,7 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
           {production && (
             <div className="open-choices">
               <p className="hint">Versión de producción activa. Opciones para probar:</p>
-              {PRODUCTION_OPEN.filter((o) => !o.unless || !s.variants.includes(o.unless)).map((o) => {
+              {PRODUCTION_OPEN.map((o) => {
                 const on = s.variants.includes(o.variant);
                 return (
                   <label key={o.variant}>

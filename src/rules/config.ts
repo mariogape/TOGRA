@@ -877,25 +877,20 @@ const PRODUCTION_CORE: readonly string[] = [
   'mazo-12-interaccion',
   'mazo-menos-fuertes',
   'mazo-produccion',
+  // El final de la partida (autor, 16-12-2026; fijo desde el 18-12-2026): al llegar alguien a la meta, recuento
+  // de la mesa. Las otras dos reglas del final quedan por debajo del recuento, que manda.
+  'final-recuento',
+  'final-desafios-abiertos',
+  'canje-final-automatico',
 ];
 
 /**
  * Decisiones que la versión de producción deja abiertas: cada una se activa con una variante.
  * Las marcadas `byDefault` vienen activadas al cargar la versión de producción.
  */
-export const PRODUCTION_OPEN: readonly { label: string; variant: string; off: string; on: string; byDefault?: boolean; unless?: string }[] = [
+export const PRODUCTION_OPEN: readonly { label: string; variant: string; off: string; on: string; byDefault?: boolean }[] = [
   { label: 'Cartas en la mano', variant: 'mano-5', off: '4', on: '5' },
   { label: 'Territorios para ganar', variant: 'ganar-4', off: '3', on: '4' },
-  {
-    label: 'Al llegar alguien a la meta, recuento final: se resuelven ya los desafíos, se suman las cartas de la mesa y se canjean los puntos',
-    variant: 'final-recuento',
-    off: 'No',
-    on: 'Sí',
-    byDefault: true,
-  },
-  // Las dos reglas anteriores del final solo rigen (y solo se muestran) sin el recuento.
-  { label: 'Al llegar alguien a la meta, esperar a los desafíos abiertos', variant: 'final-desafios-abiertos', off: 'No', on: 'Sí', byDefault: true, unless: 'final-recuento' },
-  { label: 'Al acabar, canjear solos los puntos que queden', variant: 'canje-final-automatico', off: 'No', on: 'Sí', byDefault: true, unless: 'final-recuento' },
 ];
 
 /** Lo que carga el botón «Versión de producción»: las reglas fijas y las opciones que vienen activadas. */

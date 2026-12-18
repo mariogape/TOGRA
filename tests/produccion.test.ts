@@ -594,16 +594,19 @@ describe('canje automático al acabar la partida', () => {
     expect(outcome(s)).toMatchObject({ winners: [1], draw: false });
   });
 
-  it('la versión de producción trae activadas las reglas del final, y todas se pueden quitar', () => {
+  it('la versión de producción trae fijas las reglas del final; solo la mano y la meta se pueden cambiar', () => {
     expect(production.victory).toMatchObject({ settleTable: true, finishOpenChallenges: true, finalExchange: true });
     const options = PRODUCTION_OPEN.map((o) => o.variant);
-    expect(options).toEqual(['mano-5', 'ganar-4', 'final-recuento', 'final-desafios-abiertos', 'canje-final-automatico']);
-    // Las dos reglas anteriores solo se ofrecen sin el recuento, que tiene prioridad.
-    expect(PRODUCTION_OPEN.filter((o) => o.unless === 'final-recuento').map((o) => o.variant)).toEqual(['final-desafios-abiertos', 'canje-final-automatico']);
-    const bare = configFromVariants(PRODUCTION.filter((k) => !options.includes(k)));
+    expect(options).toEqual(['mano-5', 'ganar-4']);
+    expect(PRODUCTION_OPEN.some((o) => o.byDefault)).toBe(false);
+    for (const key of ['final-recuento', 'final-desafios-abiertos', 'canje-final-automatico']) {
+      expect(PRODUCTION).toContain(key);
+      expect(isProduction(PRODUCTION.filter((k) => k !== key))).toBe(false);
+    }
+    const bare = configFromVariants(PRODUCTION.filter((k) => !['final-recuento', 'final-desafios-abiertos', 'canje-final-automatico'].includes(k)));
     expect(bare.victory).toMatchObject({ settleTable: false, finishOpenChallenges: false, finalExchange: false });
     expect(isProduction(PRODUCTION)).toBe(true);
-    expect(isProduction(PRODUCTION.filter((k) => !options.includes(k)))).toBe(true);
+    expect(isProduction([...PRODUCTION, ...options])).toBe(true);
     expect(isProduction(PRODUCTION.filter((k) => k !== 'desafio-5'))).toBe(false);
   });
 });
