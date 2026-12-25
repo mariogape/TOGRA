@@ -5,140 +5,36 @@ Reglas: PRODUCTION en src/rules/config.ts, con las decisiones del autor del 17-1
 física: imprenta/diseno.json (nombres) e imprenta/plantillas/copias.json (copias).
 
 Cada página se registra con @pag(id, sección, título para el índice). `r(id)` da la referencia «pág. N».
+La edición en inglés está en contenido_en.py, con las mismas páginas: si cambias una, cambia la otra.
 """
-import json
+from figuras import (AUTOR, BARAJA, COPIAS, LICENCIA, PUNTOS, TERRITORIOS, TOTAL, abanico, banda, escena, glosario_html, hab, indice_html,
+                     jugador, leyenda, linea_turnos, marca, marcador, mesa_figura, n, paso_titulo, puntos_de, registro, traslado)
+from maqueta import (A, G, GRIS, N, NARANJA, ROJO, caja, carta, formula, h1, h2, icono, lista, num, pasos, pila, sello_texto,
+                     territorio, tira)
 
-from maqueta import (A, G, GRIS, N, NARANJA, PAPEL, RAIZ, ROJO, TERR, TIRA_TERR, UTIL, alto_tira, caja, carta, formula, h1, h2, icono,
-                     ilustracion, lista, num, pasos, pila, sello_texto, territorio, tira, tira_territorio)
-
-AUTOR = 'mariopeces'
-LICENCIA = 'CC BY-NC-ND 4.0'
 EDICION = 'diciembre de 2026'
-
-PAGINAS = []  # (id, sección, título en el índice o None, función)
-
-
-def pag(ident: str, seccion: str, indice: str = None):
-    def registrar(f):
-        PAGINAS.append((ident, seccion, indice, f))
-        return f
-    return registrar
-
-
-DISENO = json.loads((RAIZ / 'diseno.json').read_text(encoding='utf-8'))
-COPIAS = json.loads((RAIZ / 'plantillas' / 'copias.json').read_text(encoding='utf-8'))
-PUNTOS = json.loads((RAIZ / 'plantillas' / 'puntos.json').read_text(encoding='utf-8'))
-NOMBRE = {c['key']: c['name'] for c in DISENO['mano'] + DISENO['territorios']}
-BARAJA = {k: v for k, v in COPIAS.items() if not k.startswith('t-') and v}
-TOTAL = sum(BARAJA.values())
-COPIAS_TERRITORIO = 2  # decisión del autor (17-12-2026): dos cartas de cada territorio
-TERRITORIOS = COPIAS_TERRITORIO * len(DISENO['territorios'])
-
-
-def n(clave: str) -> str:
-    return NOMBRE[clave]
-
-
-def puntos_de(clave: str) -> str:
-    q = PUNTOS[clave]
-    return N * q['orange'] + A * q['blue'] + G * q['flex']
-
-
-# ───────────────────────────── figuras ─────────────────────────────
-def marca(numero: int, x: float, y: float) -> str:
-    """Sello numerado sobre una figura, en porcentajes de su caja."""
-    return f'<div style="position:absolute;left:{x}%;top:{y}%;transform:translate(-50%,-50%);line-height:0">{num(numero, 5.4, llamada=True)}</div>'
-
-
-def leyenda(items: list) -> str:
-    return '<ol class="pasos" style="margin:0">' + ''.join(f'<li>{num(i + 1, llamada=True)}<span>{t}</span></li>' for i, t in enumerate(items)) + '</ol>'
-
-
-def banda(clave: str, recorte: tuple, alto: float) -> str:
-    """Ilustración a todo el ancho de la caja."""
-    return f'<div class="carta" style="height:{alto}mm;border-radius:1.2mm;background:url(\'{ilustracion(clave, recorte)}\') center/cover"></div>'
-
-
-def traslado(cols: list, desde: int, hasta: int, w: float = 20.0) -> str:
-    """Varias pilas, cada una bajo su territorio, y una flecha de la carta que sale a la que llega.
-    cols: [{quien, terr, claves, hueco, marcas}]. La carta sale del hueco de la columna `desde` y es la última de `hasta`."""
-    margen = .6  # a la derecha se deja sitio para los sellos numerados
-    sep = (UTIL - margen - 6.2 - len(cols) * w) / (len(cols) - 1)
-    ht = w * TERR[1] / TERR[0] * TIRA_TERR
-    hs = alto_tira(w)
-    y0 = 4.6 + ht + 1.2
-
-    def centro(j: int) -> float:
-        return y0 + j * (hs + .25) + hs / 2
-
-    filas = max(len(c['claves']) + (1 if c.get('hueco') else 0) for c in cols)
-    alto = y0 + filas * (hs + .25)
-    out = ''
-    for i, c in enumerate(cols):
-        out += (f'<div style="position:absolute;left:{margen + i * (w + sep):.2f}mm;top:0;width:{w}mm"><div class="col-quien">{c["quien"]}</div>'
-                f'{tira_territorio(c["terr"], w)}<div style="height:1.2mm"></div>'
-                f'{pila(c["claves"], w, compacta=True, hueco=c.get("hueco", False), marcas=c.get("marcas"))}</div>')
-    d = 1 if hasta > desde else -1
-    x1 = margen + desde * (w + sep) + (w + .7 if d > 0 else -.7)
-    x2 = margen + hasta * (w + sep) + (-.9 if d > 0 else w + .9)
-    y1, y2 = centro(len(cols[desde]['claves'])), centro(len(cols[hasta]['claves']) - 1)
-    k = abs(x2 - x1) * .5
-    curva = f'M{x1:.2f} {y1:.2f} C{x1 + d * k:.2f} {y1:.2f} {x2 - d * k:.2f} {y2:.2f} {x2 - d * 1.8:.2f} {y2:.2f}'
-    punta = f'{x2:.2f},{y2:.2f} {x2 - d * 2.6:.2f},{y2 - 1.5:.2f} {x2 - d * 2.6:.2f},{y2 + 1.5:.2f}'
-    flecha = (f'<svg viewBox="0 0 {UTIL} {alto:.2f}" style="position:absolute;left:0;top:0;width:{UTIL}mm;height:{alto:.2f}mm;z-index:30;overflow:visible">'
-              f'<path d="{curva}" fill="none" stroke="{PAPEL}" stroke-width="1.7" stroke-linecap="round"/>'
-              f'<polygon points="{punta}" fill="{PAPEL}" stroke="{PAPEL}" stroke-width=".9" stroke-linejoin="round"/>'
-              f'<path d="{curva}" fill="none" stroke="{ROJO}" stroke-width=".75" stroke-linecap="round"/><polygon points="{punta}" fill="{ROJO}"/></svg>')
-    return f'<div style="position:relative;height:{alto:.2f}mm;margin:2.4mm 0 2.2mm">{out}{flecha}</div>'
-
-
-def escena(terr: str, girado: bool, pie: str, jugadores: list, w: float = 18.5, ancho_terr: float = 22.0) -> str:
-    """Un territorio y, a su derecha, la pila de cada jugador con su cuenta. jugadores: [(nombre, claves, cuenta, girada)]."""
-    img = territorio(terr, ancho_terr * TERR[0] / TERR[1], girado=True) if girado else territorio(terr, 11.5)
-    out = (f'<div style="width:{ancho_terr}mm;flex:none;text-align:center;padding-top:4.6mm"><div style="display:flex;justify-content:center">{img}</div>'
-           f'<div class="pie" style="margin-top:1.2mm">{pie}</div></div>')
-    for nombre, claves, cuenta, *resto in jugadores:
-        out += (f'<div style="width:{w}mm;flex:none"><div class="col-quien">{nombre}</div>'
-                f'{pila(claves, w, compacta=True, girada=bool(resto and resto[0]))}<div class="cuenta-pie">{cuenta}</div></div>')
-    return f'<div style="display:flex;gap:2.5mm;align-items:flex-start;margin:1.6mm 0 2mm">{out}</div>'
-
-
-def hab(ab: str, nombre: str, claves: tuple, resumen: str, detalles: str) -> str:
-    """Una habilidad: sello, nombre, las dos cartas que la tienen (una de cada ciudad), qué hace y sus reglas."""
-    c1, c2 = claves
-    return (f'<div class="bloque-hab"><div style="display:flex;gap:3mm;align-items:flex-start;margin-bottom:1.6mm"><div style="flex:1">'
-            f'<div class="hab">{icono(ab, 9.2)}<div><div class="hab-nombre">{nombre}</div><div class="hab-cartas">{n(c1)}<br>{n(c2)}</div></div></div>'
-            f'<p class="hab-resumen" style="margin:0">{resumen}</p></div>'
-            f'<div style="display:flex;flex:none;gap:1.4mm">{carta(c1, 16.4)}{carta(c2, 16.4)}</div></div>{detalles}</div>')
-
-
-def paso_titulo(numero: int, titulo: str) -> str:
-    return f'<div class="hab" style="margin-bottom:1mm">{num(numero, 6.4)}<div class="hab-nombre" style="font-size:12pt">{titulo}</div></div>'
+PAGINAS, pag = registro()
 
 
 # ───────────────────────────── presentación ─────────────────────────────
 @pag('intro', 'TOGRA')
 def intro(r, indice):
-    filas = ''.join(f'<tr><td>{t}</td><td class="n">{k}</td></tr>' for t, k in indice)
     return f"""
 {h1('Toledo y Granada')}
 {banda('road-alliance', (0, .37, 1, .62), 20)}
 <p style="margin-top:2.6mm">Hacia 1365, Pedro I reina en Castilla y Muhammad V en el reino nazarí de Granada. Son aliados, pero sus dos grandes ciudades se miden plaza a plaza: una catedral en obras, un puente fortificado, un barrio, una vega.</p>
 <p>En TOGRA jugáis cartas de influencia sobre esos territorios y os los disputáis en desafíos. Este reglamento explica cómo.</p>
 {h2('Índice')}
-<table class="indice">{filas}</table>"""
+{indice_html(indice)}"""
 
 
 @pag('componentes', 'Componentes', 'Componentes')
 def componentes(r, indice):
-    abanico = ''.join(
-        f'<div style="margin-left:{-9 if i else 0}mm;transform:rotate({g}deg) translateY({y}mm);position:relative;z-index:{i}">{carta(k, 21)}</div>'
-        for i, (k, g, y) in enumerate([('tagus-lookout', -9, 1.6), ('cartographer', -3, .2), ('warden-of-the-alhambra', 3, .2), ('reverso', 9, 1.6)]))
     terr = (f'<div style="position:relative;z-index:1;transform:rotate(-4deg)">{territorio("t-toledo-cathedral", 19)}</div>'
             f'<div style="margin-left:-7mm;position:relative;z-index:2;transform:rotate(5deg) translateY(1mm)">{territorio("t-alhambra", 19)}</div>')
     return f"""
 {h1('Componentes')}
-<div class="fig" style="margin:4mm 0 5mm;justify-content:flex-start;padding-left:9mm">{abanico}</div>
+{abanico()}
 <p><b>{TOTAL} cartas de influencia.</b> Son las que tendréis en la mano y jugaréis sobre los territorios. En este reglamento, «carta» a secas es siempre una carta de influencia.</p>
 <div style="display:flex;gap:4mm;align-items:center;margin-top:3mm">
 <div style="display:flex;flex:none;padding:1.5mm 1mm 2mm 2mm">{terr}</div>
@@ -205,26 +101,10 @@ def preparacion(r, indice):
 
 @pag('mesa', 'Preparación')
 def mesa(r, indice):
-    def mano(nombre: str) -> str:
-        cartas = ''.join(f'<div style="margin-left:{-6.5 if i else 0}mm;position:relative;z-index:{i}">{carta("reverso", 9.5)}</div>' for i in range(4))
-        return f'<div style="text-align:center"><div style="display:flex;justify-content:center">{cartas}</div><div class="pie" style="margin-top:.8mm">{nombre}</div></div>'
-
-    def monton(clave: str, rotulo: str, terr: bool = False) -> str:
-        img = territorio(clave, 12.5) if terr else carta(clave, 12.5)
-        return f'<div style="text-align:center;width:17mm"><div style="display:flex;justify-content:center">{img}</div><div class="pie" style="margin-top:.8mm">{rotulo}</div></div>'
-
-    vacio = '<div class="hueco" style="width:12.5mm;height:17.46mm;margin:0 auto"></div>'
-    centro = ''.join(f'<div>{territorio(k, 15)}</div>' for k in ['t-la-juderia', 't-alhambra', 't-vega-del-tajo'])
     return f"""
 {h1('La mesa')}
 <p>Así queda la mesa preparada para 3 jugadores:</p>
-<div style="display:flex;justify-content:space-around;margin-top:2mm">{mano('Mano de Bruno')}{mano('Mano de Carla')}</div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4mm">
-{monton('reverso-territorio', 'Mazo de territorios', True)}
-<div style="display:flex;gap:2.2mm">{centro}</div>
-<div style="width:17mm">{monton('reverso', 'Mazo')}<div style="text-align:center;margin-top:1.6mm">{vacio}<div class="pie" style="margin-top:.8mm">Descartes</div></div></div>
-</div>
-<div style="display:flex;justify-content:center;margin-top:4mm">{mano('Mano de Ana')}</div>
+{mesa_figura(('Mano de Bruno', 'Mano de Carla', 'Mano de Ana'), 'Mazo de territorios', 'Mazo', 'Descartes')}
 <p style="margin-top:3.4mm">Dejad sitio alrededor de cada territorio: ahí pondréis las cartas que juguéis en él.</p>"""
 
 
@@ -396,7 +276,7 @@ def bloqueado(r, indice):
     f'Si el territorio está en desafío, el desafío sigue adelante y se resuelve cuando toca ({r("resolver")}). Si se resuelve antes de que acabe la ronda, el bloqueo termina ahí: el territorio nuevo no está bloqueado.',
 ])}
 {h2('Si el Candado es tu quinta carta')}
-<p>Jugado boca arriba, se proclama el desafío ({r('desafio')}) y el territorio queda bloqueado: nadie puede jugar en él durante la ronda. El desafío se resuelve al empezar tu siguiente turno, justo cuando termina el bloqueo.</p>"""
+<p>Se proclama el desafío, como siempre ({r('desafio')}). Si has jugado el Candado boca arriba, el territorio queda además bloqueado: nadie puede jugar en él durante la ronda. El desafío se resuelve al empezar tu siguiente turno, justo cuando termina el bloqueo.</p>"""
 
 
 @pag('ladron', 'Las habilidades')
@@ -475,20 +355,15 @@ def desafio(r, indice):
 
 @pag('resolver', 'El desafío')
 def resolver(r, indice):
-    def paso(quien: str, que: str, tono: str) -> str:
-        return (f'<div style="flex:1;background:{tono};padding:1.4mm 1mm 1.6mm;text-align:center;box-shadow:.4mm .6mm 0 rgba(40,20,5,.3)">'
-                f'<div style="font-family:Fell;font-size:9.4pt;line-height:4mm">{quien}</div><div style="font-size:8pt;line-height:3.2mm">{que}</div></div>')
-    flecha = f'<div style="flex:none;align-self:center;font-family:Fell;font-size:10pt;color:{ROJO}">›</div>'
-    linea = (f'<div style="display:flex;gap:.8mm;margin:2.6mm 0 3mm">{paso("Ana", "juega su 5.ª carta: desafío", NARANJA)}{flecha}'
-             f'{paso("Bruno", "juega su turno", GRIS)}{flecha}{paso("Carla", "juega su turno", GRIS)}{flecha}{paso("Ana", "lo primero, se resuelve", NARANJA)}</div>')
-    linea2 = (f'<div style="display:flex;gap:.8mm;margin:2.6mm 0 3mm">{paso("Ana", "su Alguacil deja a Bruno con 5 cartas", NARANJA)}{flecha}'
-              f'{paso("Bruno", "juega su turno", GRIS)}{flecha}{paso("Carla", "juega su turno", GRIS)}{flecha}{paso("Ana", "lo primero, se resuelve", NARANJA)}</div>')
+    ronda = [('Bruno', 'juega su turno', GRIS), ('Carla', 'juega su turno', GRIS), ('Ana', 'lo primero, se resuelve', NARANJA)]
+    linea = linea_turnos([('Ana', 'juega su 5.ª carta: desafío', NARANJA), *ronda])
+    linea2 = linea_turnos([('Ana', 'su Alguacil deja a Bruno con 5 cartas', NARANJA), *ronda])
     return f"""
 {h1('Resolver el desafío')}
 <p>El desafío se resuelve <b>una ronda después</b>: al empezar el siguiente turno del jugador en cuyo turno se proclamó (paso 1 del turno).</p>
 {linea}
 <p>Casi siempre, ese jugador es quien lo proclamó. La excepción es el Alguacil ({r('alguacil')}): si el Alguacil de Ana deja a Bruno con 5 cartas en un territorio, quien proclama es Bruno, pero el desafío se resuelve al empezar el siguiente turno de Ana.</p>
-{linea2}""" + f"""
+{linea2}
 {lista([
     'Se resuelve con las cartas que haya en el territorio en ese momento, aunque quien lo proclamó ya no tenga 5.',
     'Si en ese momento nadie tiene cartas en el territorio, el desafío se anula: endereza el territorio, que sigue en la mesa.',
@@ -519,19 +394,14 @@ def quien_gana(r, indice):
 
 @pag('ejemplo', 'El desafío')
 def ejemplo(r, indice):
-    def jugador(nombre: str, nota: str, claves: list, filas: list, total: int, extra: str = '') -> str:
-        cuenta = ''.join(f'<div><span>{a}</span><span>{b}</span></div>' for a, b in filas)
-        return (f'<div class="jugador" style="width:23mm"><div class="quien">{nombre}<small>{nota}</small></div>{pila(claves, 23)}'
-                f'<div class="cuenta">{cuenta}<div class="total"><span>Fuerza</span><span>{total}</span></div></div>{extra}</div>')
-
     ana = jugador('Ana', 'proclamó el desafío', ['warden-of-the-alhambra', 'silk-guild', 'mirador-lookout', 'alhambra-gatekeeper', 'reverso'],
-                  [(f'7 {A} + 1 {G}', '8'), ('Todo local', '+3')], 11)
+                  [(f'7 {A} + 1 {G}', '8'), ('Todo local', '+3')], 'Fuerza', 11)
     bruno = jugador('Bruno', '4 cartas', ['capitulations', 'cartographer', 'toledo-emissary', 'road-alliance'],
-                    [(f'3{N}+ 3{A}+ 2{G}', '8'), ('Equilibrio', '+5')], 13)
+                    [(f'3{N}+ 3{A}+ 2{G}', '8'), ('Equilibrio', '+5')], 'Fuerza', 13)
     lugar = (f'<div style="margin-top:4.5mm">{territorio("t-alhambra", 12.6, girado=True)}'
              f'<div class="pie" style="margin-top:1.2mm">La Alhambra, en desafío</div></div>')
     carla = jugador('Carla', '2 cartas', ['toledo-steelmaster', 'toledo-trickster'],
-                    [(f'4 {N}', '4'), ('Sin bono', '+0')], 4, lugar)
+                    [(f'4 {N}', '4'), ('Sin bono', '+0')], 'Fuerza', 4, lugar)
     return f"""
 {h1('Ejemplo')}
 <p>Se resuelve el desafío de <b>La Alhambra</b>, un territorio de Granada: su color es el azul {A}.</p>
@@ -547,12 +417,12 @@ def tras(r, indice):
 {pasos([
     'Quien ha ganado se queda la carta de territorio: lo ha <b>conquistado</b>. No anota puntos.',
     'Cada uno de los demás jugadores con cartas en ese territorio anota la fuerza de su pila, con su bono, como <b>puntos de canje</b>.',
-    'Todas las cartas jugadas en ese territorio van a los descartes.',
+    'Todas las cartas de ese territorio van a los descartes.',
     'Poned en su sitio, boca arriba, el territorio de arriba del mazo de territorios.',
 ])}
 {caja('En el ejemplo anterior:', 'Bruno se queda La Alhambra y no anota nada. Ana anota 11 puntos de canje y Carla, 4. Las 11 cartas van a los descartes y sale un territorio nuevo.', 'granada')}
 {h2('Puntos de canje')}
-<p>Los puntos de canje se apuntan en el papel y se acumulan durante toda la partida. Solo sirven para canjearlos por territorios ({r('canje')}).</p>
+<p>Los puntos de canje se apuntan en el papel y se acumulan durante toda la partida. Sirven para canjearlos por territorios ({r('canje')}) y para desempatar al final ({r('final')}).</p>
 <p>No los confundáis con los puntos de las cartas, que solo cuentan mientras la carta está en la mesa.</p>
 <div style="margin-top:3mm">{banda('capitulations', (0, .36, 1, .64), 24)}</div>"""
 
@@ -591,7 +461,7 @@ def final(r, indice):
 <p>En cuanto un jugador reúne 3 territorios, entre conquistados y canjeados, la partida se detiene. Si los reunió ganando un desafío, ese desafío se termina de resolver como siempre ({r('tras')}). Después se hace el <b>recuento final</b>:</p>
 {pasos([
     f'<b>Territorios en desafío.</b> Se resuelven todos ahora, como cualquier desafío ({r("quien-gana")}): quien gana se queda el territorio y los demás anotan la fuerza de su pila ({r("tras")}).',
-    '<b>Resto de territorios de la mesa.</b> Nadie los conquista. Cada jugador anota los puntos de las cartas que tiene en ellos, <b>sin bono</b>.',
+    '<b>Resto de territorios de la mesa.</b> Nadie los conquista. Cada jugador anota como puntos de canje los puntos de las cartas que tiene en ellos, <b>sin bono</b>.',
     '<b>Canje.</b> Cada jugador coge un territorio del mazo de territorios por cada 20 puntos de canje que tenga, y los resta. Aquí el canje no es voluntario.',
 ])}
 <p>Las cartas de la mano no cuentan.</p>
@@ -605,18 +475,16 @@ def final(r, indice):
 
 @pag('recuento-1', 'El final')
 def recuento_1(r, indice):
-    def fila(nombre: str, terrs: list, puntos: int) -> str:
-        cartas = ''.join(f'<div style="margin-left:{-3.2 if i else 0}mm;position:relative;z-index:{i}">{territorio(k, 9.6)}</div>' for i, k in enumerate(terrs))
-        return (f'<tr><td style="vertical-align:middle;font-family:Fell;font-size:10pt;color:{ROJO};width:15mm">{nombre}</td>'
-                f'<td style="vertical-align:middle"><div style="display:flex;padding:.8mm 0">{cartas}</div></td>'
-                f'<td class="n" style="vertical-align:middle">{len(terrs)} {"territorio" if len(terrs) == 1 else "territorios"}<br>{puntos} puntos de canje</td></tr>')
-    marcador = (f'<table style="margin:2mm 0 2.6mm">{fila("Ana", ["t-la-juderia", "t-albaycin"], 16)}'
-                f'{fila("Bruno", ["t-alhambra", "t-toledo-cathedral", "t-puente-san-martin"], 3)}{fila("Carla", ["t-toledo-alcazar"], 9)}</table>')
+    tabla = marcador([
+        ('Ana', ['t-la-juderia', 't-albaycin'], '2 territorios<br>16 puntos de canje'),
+        ('Bruno', ['t-alhambra', 't-toledo-cathedral', 't-puente-san-martin'], '3 territorios<br>3 puntos de canje'),
+        ('Carla', ['t-toledo-alcazar'], '1 territorio<br>9 puntos de canje'),
+    ])
     return f"""
 {h1('Ejemplo de recuento')}
 <p>Ana, Bruno y Carla llevan un rato jugando. Al empezar su turno, Bruno gana el desafío del Puente de San Martín: es su <b>tercer territorio</b> y la partida se detiene.</p>
 <p>Anotados los puntos de ese desafío, así están los tres:</p>
-{marcador}
+{tabla}
 <p>En la mesa quedan cartas en dos territorios:</p>
 {lista([
     'La <b>Mezquita Mayor</b>, que está en desafío: lo proclamó Ana en su último turno.',
@@ -732,11 +600,6 @@ TERMINOS = [
     ('Última carta', 'La carta de una pila que llegó más tarde: la única que se ve entera.', 'jugar'),
     ('Voltear', 'Dar la vuelta a una carta de la mesa: de boca arriba a boca abajo, o al revés.', 'ladron'),
 ]
-
-
-def glosario_html(r, terminos: list) -> str:
-    return '<dl>' + ''.join(f'<dd><b style="font-family:Fell;font-weight:400;color:{ROJO};letter-spacing:.03em">{t}.</b> {d}'
-                            f'{" (" + r(ref) + ")" if ref else ""}</dd>' for t, d, ref in terminos) + '</dl>'
 
 
 CORTE_GLOSARIO = 13

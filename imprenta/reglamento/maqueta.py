@@ -3,6 +3,8 @@ Piezas de maqueta del reglamento de TOGRA: página A6, cabeceras, sellos, cartas
 
 Usa la línea gráfica de las cartas (plantilla «Lacre» de imprenta/plantillas): el mismo papel, los mismos
 sellos de lacre, las mismas etiquetas y las mismas fuentes.
+
+Las cartas de las figuras y los rótulos de la portada salen en el idioma en curso: R.usar_idioma('es' | 'en').
 """
 import html
 import random
@@ -32,14 +34,20 @@ CARTA = (63.0, 88.0)
 TERR = (70.0, 120.0)
 TIRA = 0.255  # parte de la carta que asoma en una pila: los sellos y la etiqueta del nombre
 TIRA_TERR = 0.30  # parte de un territorio que basta para reconocerlo: las escuadras y el nombre
+# Rótulos de la portada.
+PORTADA = {
+    'es': {'titulo': 'TOGRA · Reglamento', 'sub': 'Toledo y Granada', 'que': 'Reglamento',
+           'datos': 'De 2 a 5 jugadores · 20–35 minutos · A partir de 10 años'},
+    'en': {'titulo': 'TOGRA · Rulebook', 'sub': 'Toledo and Granada', 'que': 'Rulebook', 'datos': '2–5 players · 20–35 minutes · Ages 10 and up'},
+}
 
 
 # ───────────────────────────── recursos ─────────────────────────────
 def miniatura(clave: str, ancho_px: int = 520) -> str:
     """Carta maquetada sin el sangrado, reducida, para las figuras. Devuelve su URI."""
     CACHE.mkdir(exist_ok=True)
-    out = CACHE / f'{clave}.jpg'
-    src = RAIZ / 'cartas' / f'{clave}.png'
+    src = R.png_de(clave)
+    out = CACHE / f'{"" if src.parent.name == "cartas" else src.parent.name + "-"}{clave}.jpg'
     if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
         im = Image.open(src).convert('RGB')
         m = round(R.SANGRADO * R.MM)
@@ -350,17 +358,18 @@ def pagina(numero: int, seccion: str, cuerpo: str) -> str:
 
 def portada() -> str:
     W, H = ANCHO + 2 * S, S + 23
+    t = PORTADA[R.IDIOMA]
     arte = ilustracion('back-art-full', (0, 0, 1, 1), ancho_px=1500)   # 111 mm a 340 ppp: de sobra para imprenta
     hoja = L.rasgado(3.4, 9, W, H)
     pie = (f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="none"><path d="{L.rasgado(1.8, 5, W, H)}" fill="{PAPEL_OSC}"/>'
            f'<path d="{hoja}" transform="translate(.4,.6)" fill="#000" opacity=".22"/><path d="{hoja}" fill="{PAPEL}"/></svg>')
     return (f'<section class="pagina portada" data-num="1"><div class="arte" style="background-image:url(\'{arte}\')"></div>'
             f'<div class="titulo">{etiqueta_svg(ANCHO - 32, 25, PAPEL)}<div class="nombre">TOGRA</div>'
-            f'<div class="sub">Toledo y Granada</div></div>'
-            f'<div class="pie-portada">{pie}<div class="texto"><div class="que">Reglamento</div>'
-            f'<div class="datos">De 2 a 5 jugadores · 20–35 minutos · A partir de 10 años</div></div></div></section>')
+            f'<div class="sub">{t["sub"]}</div></div>'
+            f'<div class="pie-portada">{pie}<div class="texto"><div class="que">{t["que"]}</div>'
+            f'<div class="datos">{t["datos"]}</div></div></div></section>')
 
 
 def documento(paginas: list, extra_css: str = '') -> str:
-    return (f'<!doctype html><html lang="es"><head><meta charset="utf-8"><title>TOGRA · Reglamento</title>'
+    return (f'<!doctype html><html lang="{R.IDIOMA}"><head><meta charset="utf-8"><title>{PORTADA[R.IDIOMA]["titulo"]}</title>'
             f'<style>{css()}{extra_css}</style></head><body>{"".join(paginas)}</body></html>')
