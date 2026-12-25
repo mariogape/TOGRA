@@ -1,17 +1,21 @@
 /**
  * Mesa de juego.
  */
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { DIFFICULTY } from '../ai/index.ts';
-import { ABILITY_LABEL, CARD_TYPES, CITY_LABEL, TERRITORIES } from '../cards/catalog.ts';
-import { BONUS_LABEL, BONUS_LETTER, FACE_DOWN_FLAT, pileTypes, scoreTypes, standing, teamExchanged, teamPoints, teamTerritories, withdrawGain } from '../engine/index.ts';
-import type { Action, GameState, PileScore, Slot } from '../engine/index.ts';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { CARD_TYPES, CITY_LABEL, TERRITORIES } from '../cards/catalog.ts';
+import { AbilitySeal } from './abilityIcons.tsx';
+import { BONUS_LETTER, FACE_DOWN_FLAT, pileTypes, scoreTypes, standing, teamExchanged, teamPoints, teamTerritories, withdrawGain } from '../engine/index.ts';
+import type { Action, PileScore, Slot } from '../engine/index.ts';
 import { pileTargets, targetAction, type PileTargets } from './targets.ts';
 import { CardDetail, DiscardModal, GameOverModal, ResolutionModal, RulesModal, ScoutModal, TerritoryDetail } from './Modals.tsx';
-import { AbilityIcon, CardBack, CardFace, Pips, Shield, TerritoryFace, playerStyle } from './parts.tsx';
+import { count, tr, useLang } from './i18n.ts';
+import { abilityName, bonusName, difficultyText, typeName } from './labels.ts';
+import { AbilityIcon, CardBack, CardFace, LangToggle, Pips, Shield, TerritoryFace, playerStyle } from './parts.tsx';
 import type { GameSettings } from './settings.ts';
-import { cardKnown, challengeStatus, describeEvent, exportLog, territoryName } from './text.ts';
+import { cardKnown, challengeStatus, exportLog, pointsText, rulesSummary, territoryName, variantList } from './text.ts';
+import { TimelinePanel } from './TimelinePanel.tsx';
 import { useGame, type GameController } from './useGame.ts';
+import { ZoomLayer, useZoom, zoomCard, zoomTerritory } from './Zoom.tsx';
 
 type Focus = { kind: 'card'; type: number } | { kind: 'territory'; territory: number } | null;
 
@@ -25,7 +29,21 @@ interface Preview {
 
 const TEAM_NAME = ['Toledo', 'Granada'];
 
-const TARGET_VERB: Record<string, string> = { steal: 'Descartar', move: 'Mover', flip: 'Dar la vuelta a', exile: 'Desterrar' };
+/** «Descartar Cartógrafo de Ana»: lo que hace pulsar una carta de la mesa. */
+function targetLabel(action: Action['type'], card: string, owner: string): string {
+  switch (action) {
+    case 'steal':
+      return tr(`Descartar ${card} de ${owner}`, `Discard ${owner}’s ${card}`);
+    case 'move':
+      return tr(`Mover ${card} de ${owner}`, `Move ${owner}’s ${card}`);
+    case 'flip':
+      return tr(`Dar la vuelta a ${card} de ${owner}`, `Flip ${owner}’s ${card}`);
+    case 'exile':
+      return tr(`Desterrar ${card} de ${owner}`, `Banish ${owner}’s ${card}`);
+    default:
+      return tr(`Elegir ${card} de ${owner}`, `Choose ${owner}’s ${card}`);
+  }
+}
 
 export function GameScreen({ settings, onExit }: { settings: GameSettings; onExit: () => void }) {
   const game = useGame(settings);
@@ -42,6 +60,9 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
   const [showDiscard, setShowDiscard] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [reviewing, setReviewing] = useState(false);
+  const { zoom, handlers } = useZoom();
+  // Los textos de las vistas previas se rehacen al cambiar de idioma.
+  const lang = useLang();
 
   // La selección solo vale mientras la carta siga en la mano y sea el momento de jugarla.
   const handPlayer = game.viewer >= 0 ? game.viewer : st.current;
@@ -85,19 +106,19 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
       const score = scoreTypes(cfg, types, TERRITORIES[slot.territory].city, st.current);
       let note: string | null = null;
       if (tapada) {
-        note = total >= cap && slot.challenge < 0 ? 'Tapada. Proclama el desafío' : 'Tapada: no activa su habilidad';
+        note = total >= cap && slot.challenge < 0 ? tr('Tapada. Proclama el desafío', 'Hidden. Declares the challenge') : tr('Tapada: no activa su habilidad', 'Hidden: its ability is not used');
       } else if (total >= cap && slot.challenge < 0) {
         const isLock = CARD_TYPES[type].ability === 'lock';
         const mode = cfg.challenge.lockAsFourth;
-        if (isLock && cfg.abilities.mandatory && mode === 'none') note = 'Bloquea, sin desafío';
-        else if (isLock && cfg.abilities.mandatory && mode === 'onExpiry') note = 'Bloquea; desafío al terminar el bloqueo';
-        else if (CARD_TYPES[type].ability === 'herald' && st.setup.numPlayers > 2) note = 'Desafío rápido: solo responde el siguiente';
-        else note = cfg.challenge.automatic ? 'Proclama el desafío' : 'Puedes proclamar el desafío';
+        if (isLock && cfg.abilities.mandatory && mode === 'none') note = tr('Bloquea, sin desafío', 'Locks, no challenge');
+        else if (isLock && cfg.abilities.mandatory && mode === 'onExpiry') note = tr('Bloquea; desafío al terminar el bloqueo', 'Locks; challenge when the lock ends');
+        else if (CARD_TYPES[type].ability === 'herald' && st.setup.numPlayers > 2) note = tr('Desafío rápido: solo responde el siguiente', 'Quick challenge: only the next player responds');
+        else note = cfg.challenge.automatic ? tr('Proclama el desafío', 'Declares the challenge') : tr('Puedes proclamar el desafío', 'You may declare the challenge');
       }
       map.set(i, { score, note, unseen: known.length < mine.length });
     }
     return map;
-  }, [selected, playSlots, st, ct, cfg, tapada, game.canSee]);
+  }, [selected, playSlots, st, ct, cfg, tapada, game.canSee, lang]);
 
   const playableTypes = useMemo(() => {
     const types = new Set<number>();
@@ -147,11 +168,11 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
   };
 
   const downloadLog = (): void => {
-    const blob = new Blob([`TOGRA · semilla ${game.seed} · reglas: ${cfg.name}\n\n${exportLog(st, names)}`], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([`TOGRA · ${tr('semilla', 'seed')} ${game.seed} · ${tr('reglas', 'rules')}: ${cfg.name}\n\n${exportLog(st, names)}`], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `togra-partida-${game.seed}.txt`;
+    a.download = `togra-${tr('partida', 'game')}-${game.seed}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -159,14 +180,16 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
   const pendingScout = st.pending?.kind === 'scout' && options.length > 0;
   const handVisible = game.canSee(handPlayer);
   const hand = st.hands[handPlayer] ?? [];
+  /** Un único humano: la mano que se ve es siempre la suya. */
+  const ownHand = game.viewer >= 0 && settings.seats.filter((x) => x.kind === 'human').length === 1;
   const order = Array.from({ length: n }, (_, i) => (i + Math.max(0, game.viewer)) % n);
 
   return (
-    <div className="game" style={{ '--cols': st.slots.length } as CSSProperties}>
+    <div className="game" style={{ '--cols': st.slots.length } as CSSProperties} {...handlers}>
       <main className="board">
         <PlayersBar game={game} />
 
-        <section className="table" aria-label="Territorios en juego">
+        <section className="table" aria-label={tr('Territorios en juego', 'Territories in play')}>
           {st.slots.map((slot, i) =>
             slot ? (
               <TerritoryColumn
@@ -176,7 +199,7 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
                 slotIdx={i}
                 order={order}
                 legal={playSlots.has(i) || relocateSlots.has(i)}
-                legalLabel={relocateSlots.has(i) ? 'Llevar aquí' : 'Jugar aquí'}
+                legalLabel={relocateSlots.has(i) ? tr('Llevar aquí', 'Move here') : tr('Jugar aquí', 'Play here')}
                 preview={previews.get(i)}
                 targets={targets}
                 recent={recent}
@@ -186,51 +209,66 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
             ) : (
               <div key={i} className="terr terr-empty">
                 <div className="terr-box">
-                  <span>No quedan territorios</span>
+                  <span>{tr('No quedan territorios', 'No territories left')}</span>
                 </div>
               </div>
             ),
           )}
         </section>
 
-        <Prompt game={game} selected={selected} onCancel={() => setSelected(null)} tapada={tapada} onTapada={canHide ? () => setTapada(!tapada) : null} />
+        <Prompt game={game} selected={selected} onCancel={() => setSelected(null)} tapada={tapada} onTapada={canHide ? () => setTapada(!tapada) : null}>
+          <span className="hand-owner" style={playerStyle(handPlayer)}>
+            <Shield player={handPlayer} /> {ownHand ? tr('Tu mano', 'Your hand') : tr(`Mano de ${names[handPlayer]}`, `${names[handPlayer]}’s hand`)}
+          </span>
+        </Prompt>
 
-        <section className="hand-area" aria-label="Mano">
-          <div className="hand-meta">
-            <span className="hand-owner" style={playerStyle(handPlayer)}>
-              <Shield player={handPlayer} /> {game.viewer >= 0 && settings.seats.filter((x) => x.kind === 'human').length === 1 ? 'Tu mano' : `Mano de ${names[handPlayer]}`}
-            </span>
-          </div>
+        <section className="hand-area" aria-label={tr('Mano', 'Hand')}>
           <div className="hand">
             {hand.map((c) => {
               const type = ct[c];
-              if (!handVisible) return <div key={c} className="hand-card is-hidden"><CardBack /></div>;
+              if (!handVisible) {
+                return (
+                  <div key={c} className="hand-slot">
+                    <span className="hand-visual">
+                      <CardBack />
+                    </span>
+                  </div>
+                );
+              }
               const playable = canPlayNow && st.current === handPlayer && playableTypes.has(type);
+              const see = (): void => setFocus({ kind: 'card', type });
+              // La casilla recibe el cursor y la carta crece por encima de ella sin tapar la casilla de al lado.
               return (
-                <button
-                  key={c}
-                  className={`hand-card ${selected === c ? 'is-selected' : ''} ${playable ? 'is-playable' : ''}`}
-                  disabled={!playable}
-                  onClick={() => setSelected(selected === c ? null : c)}
-                  onMouseEnter={() => setFocus({ kind: 'card', type })}
-                  onFocus={() => setFocus({ kind: 'card', type })}
-                  aria-pressed={selected === c}
-                  aria-label={`${CARD_TYPES[type].name}${playable ? '' : ' (no se puede jugar ahora)'}`}
-                >
-                  <CardFace type={type} />
-                </button>
+                <div key={c} className={`hand-slot can-zoom ${selected === c ? 'is-selected' : ''} ${playable ? 'is-playable' : ''}`} onMouseEnter={see}>
+                  <button
+                    className="hand-card"
+                    disabled={!playable}
+                    onClick={() => setSelected(selected === c ? null : c)}
+                    onFocus={see}
+                    aria-pressed={selected === c}
+                    aria-label={`${typeName(type)}${playable ? '' : tr(' (no se puede jugar ahora)', ' (cannot be played now)')}`}
+                  />
+                  <span className="hand-visual">
+                    <CardFace type={type} />
+                  </span>
+                </div>
               );
             })}
-            {hand.length === 0 && <p className="muted hand-empty">Sin cartas en la mano.</p>}
+            {hand.length === 0 && <p className="muted hand-empty">{tr('Sin cartas en la mano.', 'No cards in hand.')}</p>}
           </div>
           <div className="stock">
-            <div className="stock-pile" title="Mazo de influencia">
+            <div className="stock-pile" title={tr('Mazo de influencia', 'Influence deck')}>
               {st.deck.length > 0 ? <CardBack /> : <div className="stock-empty" />}
-              <span>Mazo · {st.deck.length}</span>
+              <span>{tr('Mazo', 'Deck')} · {st.deck.length}</span>
             </div>
-            <button className="stock-pile" onClick={() => setShowDiscard(true)} title="Ver los descartes">
+            <button
+              className="stock-pile"
+              onClick={() => setShowDiscard(true)}
+              title={tr('Ver los descartes', 'See the discard pile')}
+              data-zoom={st.discard.length ? zoomCard(ct[st.discard[st.discard.length - 1]]) : undefined}
+            >
               {st.discard.length > 0 ? <CardFace type={ct[st.discard[st.discard.length - 1]]} /> : <div className="stock-empty" />}
-              <span>Descartes · {st.discard.length}</span>
+              <span>{tr('Descartes', 'Discards')} · {st.discard.length}</span>
             </button>
           </div>
         </section>
@@ -241,31 +279,29 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
           <h1 className="wordmark">TOGRA</h1>
           <div className="side-buttons">
             <button className="btn btn-small" onClick={() => setShowRules(true)}>
-              Reglas
+              {tr('Reglas', 'Rules')}
             </button>
             {spectating && !over && (
               <button className="btn btn-small" onClick={() => game.setPaused(!game.paused)}>
-                {game.paused ? 'Reanudar' : 'Pausar'}
+                {game.paused ? tr('Reanudar', 'Resume') : tr('Pausar', 'Pause')}
               </button>
             )}
-            <button className="btn btn-small" onClick={downloadLog}>
-              Guardar historial
-            </button>
             <button className="btn btn-small" onClick={onExit}>
-              Salir
+              {tr('Salir', 'Exit')}
             </button>
+            <LangToggle />
           </div>
         </div>
 
         <div className="inspector">
           {focus?.kind === 'card' && <CardDetail type={focus.type} config={cfg} />}
           {focus?.kind === 'territory' && <TerritoryDetail territory={focus.territory} />}
-          {!focus && <p className="muted">Pasa el cursor por una carta o un territorio para verlo en detalle.</p>}
+          {!focus && <p className="muted">{tr('Pasa el cursor por una carta o un territorio para verlo en detalle.', 'Hover over a card or a territory to see its details.')}</p>}
         </div>
 
-        <Log game={game} />
-        <p className="seed muted">
-          Semilla {game.seed} · {cfg.name}
+        <TimelinePanel game={game} onDownload={downloadLog} />
+        <p className="seed muted" title={variantList(cfg) || undefined}>
+          {tr('Semilla', 'Seed')} {game.seed} · {rulesSummary(cfg)}
         </p>
       </aside>
 
@@ -279,10 +315,12 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
         <div className="modal-veil veil-solid">
           <div className="modal handoff" role="dialog" aria-modal="true">
             <Shield player={game.decider} size={40} />
-            <h2>{game.decider === st.current ? `Turno de ${names[game.decider]}` : `${names[game.decider]} debe mover una carta`}</h2>
-            <p>Pasa el dispositivo. Las manos están ocultas hasta que continúes.</p>
+            <h2>{game.decider === st.current
+                ? tr(`Turno de ${names[game.decider]}`, `${names[game.decider]}’s turn`)
+                : tr(`${names[game.decider]} debe mover una carta`, `${names[game.decider]} must move a card`)}</h2>
+            <p>{tr('Pasa el dispositivo. Las manos están ocultas hasta que continúes.', 'Pass the device. Hands stay hidden until you continue.')}</p>
             <button className="btn btn-primary" autoFocus onClick={game.confirmHandoff}>
-              Soy {names[game.decider]}, mostrar mi mano
+              {tr(`Soy ${names[game.decider]}, mostrar mi mano`, `I am ${names[game.decider]}, show my hand`)}
             </button>
           </div>
         </div>
@@ -302,17 +340,18 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
       )}
       {over && reviewing && (
         <button className="btn btn-primary review-back" onClick={() => setReviewing(false)}>
-          Volver al resultado
+          {tr('Volver al resultado', 'Back to the result')}
         </button>
       )}
       {game.error && (
         <div className="error-bar" role="alert">
-          La IA ha fallado: {game.error}
+          {tr('La IA ha fallado', 'The AI has failed')}: {game.error}
           <button className="btn btn-small" onClick={game.restart}>
-            Empezar otra partida
+            {tr('Empezar otra partida', 'Start another game')}
           </button>
         </div>
       )}
+      <ZoomLayer zoom={zoom} />
     </div>
   );
 }
@@ -339,22 +378,40 @@ export function PlayersBar({ game }: { game: GameController }) {
                 {name}
                 {team >= 0 && <span className={`team-chip team-${team}`}>{TEAM_NAME[team]}</span>}
               </strong>
-              <span className="muted">
-                {seat.kind === 'ai' ? `IA ${DIFFICULTY[seat.level]?.label ?? ''}` : 'Humano'} · {st.hands[p].length} {st.hands[p].length === 1 ? 'carta' : 'cartas'}
+              <span className="player-sub">
+                {active ? (
+                  <span className="turn-flag">{game.thinking ? tr('Pensando…', 'Thinking…') : p === game.viewer ? tr('Tu turno', 'Your turn') : tr('Su turno', 'Their turn')}</span>
+                ) : seat.kind === 'ai' ? (
+                  <>
+                    {tr('IA', 'AI')}
+                    <span className="level"> {difficultyText(seat.level).label}</span>
+                  </>
+                ) : (
+                  tr('Humano', 'Human')
+                )}{' '}
+                · {count(st.hands[p].length, ['carta', 'cartas'], ['card', 'cards'])}
               </span>
             </div>
-            <div className="player-terrs" title={`${teamTerritories(st, p) + teamExchanged(st, p)} de ${toWin} territorios`}>
+            <div className="player-terrs" title={tr(
+                `${teamTerritories(st, p) + teamExchanged(st, p)} de ${toWin} territorios`,
+                `${teamTerritories(st, p) + teamExchanged(st, p)} of ${toWin} territories`,
+              )}>
               {Array.from({ length: Math.max(toWin, st.conquered[p].length + st.exchanged[p]) }, (_, i) => {
                 const t = st.conquered[p][i];
                 if (t === undefined && i < st.conquered[p].length + st.exchanged[p]) {
                   // Canjeado: si cogió una carta del mazo de territorios se enseña esa carta; si no, la ficha del canje.
                   const taken = st.exchangeCards[p][i - st.conquered[p].length];
                   return taken === undefined ? (
-                    <span key={i} className="terr-slot is-won is-exchanged" title={`Territorio canjeado por ${victory.exchange} puntos`}>
+                    <span key={i} className="terr-slot is-won is-exchanged" title={tr(`Territorio canjeado por ${victory.exchange} puntos`, `Territory exchanged for ${victory.exchange} points`)}>
                       {victory.exchange}
                     </span>
                   ) : (
-                    <span key={i} className="terr-slot is-won" title={`${TERRITORIES[taken].name} (canjeado por ${victory.exchange} puntos)`}>
+                    <span
+                      key={i}
+                      className="terr-slot is-won"
+                      data-zoom={zoomTerritory(taken)}
+                      title={tr(`${territoryName(taken)} (canjeado por ${victory.exchange} puntos)`, `${territoryName(taken)} (exchanged for ${victory.exchange} points)`)}
+                    >
                       <TerritoryFace territory={taken} />
                     </span>
                   );
@@ -362,19 +419,22 @@ export function PlayersBar({ game }: { game: GameController }) {
                 return t === undefined ? (
                   <span key={i} className="terr-slot" />
                 ) : (
-                  <span key={i} className="terr-slot is-won" title={TERRITORIES[t].name}>
+                  <span key={i} className="terr-slot is-won" data-zoom={zoomTerritory(t)} title={territoryName(t)}>
                     <TerritoryFace territory={t} />
                   </span>
                 );
               })}
             </div>
             {mode !== 'territories' && (
-              <span className="player-points" title={inTurn ? `Puntos sin canjear: en su turno puede cambiar ${victory.exchange} por un territorio` : 'Puntos de victoria'}>
+              <span className="player-points" title={
+                  inTurn
+                    ? tr(`Puntos sin canjear: en su turno puede cambiar ${victory.exchange} por un territorio`, `Unexchanged points: on their turn they may trade ${victory.exchange} for a territory`)
+                    : tr('Puntos de victoria', 'Victory points')
+                }>
                 {inTurn ? st.points[p] : teamPoints(st, p)}
-                <small>{mode === 'points' ? `de ${victory.points}` : inTurn ? `de ${victory.exchange}` : 'puntos'}</small>
+                <small>{mode === 'points' ? `${tr('de', 'of')} ${victory.points}` : inTurn ? `${tr('de', 'of')} ${victory.exchange}` : tr('puntos', 'points')}</small>
               </span>
             )}
-            {active && <span className="turn-flag">{game.thinking ? 'Pensando…' : 'Su turno'}</span>}
           </div>
         );
       })}
@@ -410,6 +470,7 @@ export function TerritoryColumn({
   const { state: st, names } = game;
   const cfg = st.setup.config;
   const terr = TERRITORIES[slot.territory];
+  const name = territoryName(slot.territory);
   const inChallenge = slot.challenge >= 0;
   const locked = slot.lockOwner >= 0;
   // Una carta tapada solo la ve su dueño (y ni él, si la regla no le deja mirarla) hasta que se descubre:
@@ -424,19 +485,23 @@ export function TerritoryColumn({
   const contenders = res.scores.length;
 
   return (
-    <div className={`terr city-${terr.city} ${inChallenge ? 'in-challenge' : ''} ${locked ? 'is-locked' : ''} ${legal ? 'is-legal' : ''}`}>
+    <div
+      onMouseEnter={() => onFocus({ kind: 'territory', territory: slot.territory })}
+      className={`terr city-${terr.city} ${inChallenge ? 'in-challenge' : ''} ${locked ? 'is-locked' : ''} ${legal ? 'is-legal' : ''}`}
+    >
+      {/* Al elegir dónde jugar no se amplía: taparía el territorio de al lado. */}
+      <div className="terr-zoom" data-zoom={legal ? undefined : zoomTerritory(slot.territory)}>
       <button
         className="terr-box"
         onClick={onPlay}
         disabled={!legal}
-        onMouseEnter={() => onFocus({ kind: 'territory', territory: slot.territory })}
         onFocus={() => onFocus({ kind: 'territory', territory: slot.territory })}
-        aria-label={`${terr.name}, territorio de ${CITY_LABEL[terr.city]}${legal ? `. ${legalLabel}` : ''}`}
+        aria-label={`${tr(`${name}, territorio de ${CITY_LABEL[terr.city]}`, `${name}, ${CITY_LABEL[terr.city]} territory`)}${legal ? `. ${legalLabel}` : ''}`}
       >
         <TerritoryFace territory={slot.territory} className="terr-card" />
         {locked && (
           <span className="lock-badge" aria-hidden="true">
-            🔒
+            <AbilitySeal ability="lock" />
           </span>
         )}
         {legal && (
@@ -444,25 +509,29 @@ export function TerritoryColumn({
             {legalLabel}
             {preview && (
               <span className="play-preview">
-                Tu pila: {preview.score.total}
+                {tr('Tu pila', 'Your pile')}: {preview.score.total}
                 {preview.unseen && '+?'}
-                {preview.score.bonusKind && ` (${preview.score.base}+${preview.score.bonus} ${BONUS_LETTER[preview.score.bonusKind]})`}
+                {preview.score.bonusKind && tr(` (${preview.score.base}+${preview.score.bonus} de bono)`, ` (${preview.score.base}+${preview.score.bonus} bonus)`)}
                 {preview.note && <em>{preview.note}</em>}
               </span>
             )}
           </span>
         )}
       </button>
+      </div>
 
       <div className="terr-status">
-        <strong className="terr-name">{terr.name}</strong>
+        <strong className="terr-name">{name}</strong>
         {inChallenge && <p className="status status-challenge">{challengeStatus(st, slot, names)}</p>}
         {locked && (
           <p className="status status-lock">
             {slot.lockUntil >= 0
-              ? `Bloqueado hasta el final del turno de ${names[slot.lockUntil]}.`
-              : `Bloqueado por ${names[slot.lockOwner]} hasta que un Ladrón o un Mensajero se lleve su Candado.`}
-            {slot.deferred >= 0 && ` Después se proclama el desafío de ${names[slot.deferred]}.`}
+              ? tr(`Bloqueado hasta el final del turno de ${names[slot.lockUntil]}.`, `Locked until the end of ${names[slot.lockUntil]}’s turn.`)
+              : tr(
+                  `Bloqueado por ${names[slot.lockOwner]} hasta que un Ladrón o un Mensajero se lleve su Candado.`,
+                  `Locked by ${names[slot.lockOwner]} until a Thief or a Messenger takes their Lock away.`,
+                )}
+            {slot.deferred >= 0 && tr(` Después se proclama el desafío de ${names[slot.deferred]}.`, ` Then ${names[slot.deferred]}’s challenge is declared.`)}
           </p>
         )}
       </div>
@@ -481,7 +550,11 @@ export function TerritoryColumn({
                   {sc ? (
                     <span
                       className="pile-score"
-                      title={sc.bonusKind ? `${sc.base} de base + ${sc.bonus} por ${BONUS_LABEL[sc.bonusKind]}` : `${sc.base} de base, sin bono`}
+                      title={
+                        sc.bonusKind
+                          ? tr(`${sc.base} de base + ${sc.bonus} por ${bonusName(sc.bonusKind)}`, `${sc.base} base + ${sc.bonus} for ${bonusName(sc.bonusKind)}`)
+                          : tr(`${sc.base} de base, sin bono`, `${sc.base} base, no bonus`)
+                      }
                     >
                       {sc.bonusKind && (
                         <span className="pile-bonus">
@@ -491,16 +564,16 @@ export function TerritoryColumn({
                       )}
                       <span className="pile-total">
                         {sc.total}
-                        {unseen[p] > 0 && <span title="Tiene cartas tapadas: su fuerza real es mayor">+?</span>}
+                        {unseen[p] > 0 && <span title={tr('Tiene cartas tapadas: su fuerza real es mayor', 'Has hidden cards: its real strength is higher')}>+?</span>}
                       </span>
                     </span>
                   ) : unseen[p] > 0 ? (
-                    <span className="pile-score" title="Solo tiene cartas tapadas">
+                    <span className="pile-score" title={tr('Solo tiene cartas tapadas', 'Only has hidden cards')}>
                       <span className="pile-total">?</span>
                     </span>
                   ) : (
-                    <span className="pile-score muted" title="No llega al mínimo de cartas para puntuar">
-                      no puntúa
+                    <span className="pile-score muted" title={tr('No llega al mínimo de cartas para puntuar', 'Below the minimum number of cards to score')}>
+                      {tr('no puntúa', 'no score')}
                     </span>
                   )}
                 </div>
@@ -512,7 +585,8 @@ export function TerritoryColumn({
                     const secret = covered && !seesCard(p, c);
                     const action = targetAction(st, targets, slotIdx, p, c);
                     const cls = `strip ${recent.has(c) ? 'is-recent' : ''} ${action ? 'is-target' : ''} ${down || secret ? 'is-down' : ''} ${covered ? 'is-covered' : ''}`;
-                    const cardLabel = secret ? 'carta tapada' : CARD_TYPES[type].name;
+                    const cardLabel = secret ? tr('carta tapada', 'hidden card') : typeName(type);
+                    const zoomOf = secret ? undefined : zoomCard(type);
                     const focusCard = (): void => {
                       if (!secret) onFocus({ kind: 'card', type });
                     };
@@ -521,9 +595,9 @@ export function TerritoryColumn({
                         <span className="strip-art">
                           <CardBack />
                         </span>
-                        <span className="strip-name">Tapada</span>
+                        <span className="strip-name">{tr('Tapada', 'Hidden')}</span>
                         {flatHidden ? (
-                          <span className="pips" role="img" aria-label={`${cfg.hidden.flatPoints} flexible`}>
+                          <span className="pips" role="img" aria-label={tr(`${cfg.hidden.flatPoints} flexible`, `${cfg.hidden.flatPoints} wild`)}>
                             {Array.from({ length: cfg.hidden.flatPoints }, (_, k) => (
                               <i key={k} className="pip pip-flex" />
                             ))}
@@ -537,10 +611,10 @@ export function TerritoryColumn({
                         <span className="strip-art">
                           <CardBack />
                         </span>
-                        <span className="strip-name" title={CARD_TYPES[type].name}>
-                          Boca abajo
+                        <span className="strip-name" title={typeName(type)}>
+                          {tr('Boca abajo', 'Face down')}
                         </span>
-                        <span className="pips" role="img" aria-label={`${cfg.abilities.flip.faceDownPoints} flexible`}>
+                        <span className="pips" role="img" aria-label={tr(`${cfg.abilities.flip.faceDownPoints} flexible`, `${cfg.abilities.flip.faceDownPoints} wild`)}>
                           {Array.from({ length: cfg.abilities.flip.faceDownPoints }, (_, k) => (
                             <i key={k} className="pip pip-flex" />
                           ))}
@@ -551,20 +625,20 @@ export function TerritoryColumn({
                         <span className="strip-art">
                           <CardFace type={type} />
                         </span>
-                        <span className="strip-name">{CARD_TYPES[type].name}</span>
-                        {covered ? <span className="strip-tag">{flatHidden ? `tapada · vale ${cfg.hidden.flatPoints}` : 'tapada'}</span> : <AbilityIcon type={type} />}
+                        <span className="strip-name">{typeName(type)}</span>
+                        {covered ? <span className="strip-tag">{flatHidden ? tr(`tapada · vale ${cfg.hidden.flatPoints}`, `hidden · worth ${cfg.hidden.flatPoints}`) : tr('tapada', 'hidden')}</span> : <AbilityIcon type={type} />}
                         {covered && flatHidden ? null : <Pips type={type} />}
                       </>
                     );
                     return (
-                      <li key={c}>
+                      <li key={c} data-zoom={zoomOf}>
                         {action ? (
                           <button
                             className={cls}
                             onClick={() => game.act(action)}
                             onMouseEnter={focusCard}
                             onFocus={focusCard}
-                            aria-label={`${TARGET_VERB[action.type] ?? 'Elegir'} ${cardLabel} de ${names[p]}`}
+                            aria-label={targetLabel(action.type, cardLabel, names[p])}
                           >
                             {body}
                           </button>
@@ -580,8 +654,8 @@ export function TerritoryColumn({
                 {p === game.decider && game.options.some((a) => a.type === 'withdraw' && a.slot === slotIdx) && (
                   <button className="btn btn-small withdraw-btn" onClick={() => game.act({ type: 'withdraw', slot: slotIdx })}>
                     {cfg.withdraw.mode === 'hand'
-                      ? 'Retirarme y recoger las cartas'
-                      : `Retirarme (+${withdrawGain(st, slot, p)} ${withdrawGain(st, slot, p) === 1 ? 'punto' : 'puntos'})`}
+                      ? tr('Retirarme y recoger las cartas', 'Withdraw and take the cards back')
+                      : `${tr('Retirarme', 'Withdraw')} (+${pointsText(withdrawGain(st, slot, p))})`}
                   </button>
                 )}
               </div>
@@ -598,6 +672,7 @@ export function Prompt({
   onCancel,
   tapada,
   onTapada,
+  children,
 }: {
   game: GameController;
   selected: number | null;
@@ -605,175 +680,153 @@ export function Prompt({
   tapada: boolean;
   /** Cambia entre jugar la carta a la vista o tapada; null si no se puede jugar tapada. */
   onTapada: (() => void) | null;
+  /** Lo que va delante del aviso, en la misma franja: de quién es la mano que se ve. */
+  children?: ReactNode;
 }) {
   const { state: st, names, options } = game;
   const ct = st.setup.cardType;
+  const cfg = st.setup.config;
   const pend = st.pending;
   let text: string;
   let buttons: { label: string; action: Action; primary?: boolean }[] = [];
   let tone = 'wait';
+  const inSlot = (i: number): string => territoryName(st.slots[i]!.territory);
 
   if (st.phase === 'over') {
-    text = 'Partida terminada.';
+    text = tr('Partida terminada.', 'Game over.');
   } else if (game.paused) {
-    text = 'Partida en pausa.';
+    text = tr('Partida en pausa.', 'Game paused.');
   } else if (!options.length) {
-    text = game.thinking ? `${names[game.decider]} está pensando…` : `Turno de ${names[st.current]}.`;
+    text = game.thinking
+      ? tr(`${names[game.decider]} está pensando…`, `${names[game.decider]} is thinking…`)
+      : tr(`Turno de ${names[st.current]}.`, `${names[st.current]}’s turn.`);
   } else {
     tone = 'act';
-    const who = game.settings.seats.filter((s) => s.kind === 'human').length > 1 ? `${names[game.decider]}: ` : '';
     if (!pend) {
       const canSwap = options.some((a) => a.type === 'exchange');
       const canPlay = options.some((a) => a.type === 'play');
+      const exchange = cfg.victory.exchange;
       if (canSwap) {
-        buttons = [{ label: `Canjear ${st.setup.config.victory.exchange} puntos por un territorio`, action: { type: 'exchange' }, primary: true }];
+        buttons = [{ label: tr(`Canjear ${exchange} puntos por un territorio`, `Exchange ${exchange} points for a territory`), action: { type: 'exchange' }, primary: true }];
         // Canjear es voluntario: sin carta que jugar, también se puede pasar y robar.
-        if (options.some((a) => a.type === 'pass')) buttons.push({ label: 'Pasar sin canjear', action: { type: 'pass' } });
+        if (options.some((a) => a.type === 'pass')) buttons.push({ label: tr('Pasar sin canjear', 'Pass without exchanging'), action: { type: 'pass' } });
       }
-      text =
-        canSwap && !canPlay
-          ? `${who}no puedes jugar ninguna carta. Puedes canjear tus puntos o pasar sin canjear.`
-          : selected === null
-          ? `${who}elige una carta de tu mano${options.some((a) => a.type === 'withdraw') ? ', o retírate de un territorio' : ''}${canSwap ? '. Antes puedes canjear tus puntos' : ''}.`
-          : `${who}elige el territorio donde jugar ${CARD_TYPES[ct[selected]].name}${tapada ? (st.setup.config.hidden.worth === 'flat' ? ` tapada (sin enseñarla, sin habilidad y valiendo ${st.setup.config.hidden.flatPoints})` : ' tapada (sin enseñarla y sin usar su habilidad)') : ''}.`;
+      if (canSwap && !canPlay) {
+        text = tr(
+          'no puedes jugar ninguna carta. Puedes canjear tus puntos o pasar sin canjear.',
+          'you cannot play any card. You may exchange your points or pass without exchanging.',
+        );
+      } else if (selected === null) {
+        const withdraw = options.some((a) => a.type === 'withdraw') ? tr(', o retírate de un territorio', ', or withdraw from a territory') : '';
+        const swap = canSwap ? tr('. Antes puedes canjear tus puntos', '. You may exchange your points first') : '';
+        text = `${tr('elige una carta de tu mano', 'choose a card from your hand')}${withdraw}${swap}.`;
+      } else {
+        const card = typeName(ct[selected]);
+        const worth = cfg.hidden.worth === 'flat' ? tr(` vale ${cfg.hidden.flatPoints} y`, ` worth ${cfg.hidden.flatPoints},`) : '';
+        text = tapada
+          ? tr(`elige un territorio para ${card}, tapada:${worth} no usa su habilidad.`, `choose a territory for ${card}, face down:${worth} no ability.`)
+          : tr(`elige un territorio para ${card}.`, `choose a territory for ${card}.`);
+      }
     } else if (pend.kind === 'extraPlay') {
-      const where = territoryName(st.slots[pend.slot]!.territory);
+      const where = inSlot(pend.slot);
+      const down = tapada ? tr(' tapada', ' face down') : '';
       text =
         selected === null
-          ? `${who}respondes a un desafío: puedes jugar otra carta en ${where}.`
-          : `${who}pulsa ${where} para jugar ${CARD_TYPES[ct[selected]].name}${tapada ? ' tapada' : ''}.`;
-      buttons = [{ label: 'No jugar otra carta', action: { type: 'skip' } }];
+          ? tr(`respondes a un desafío: puedes jugar otra carta en ${where}.`, `you are responding to a challenge: you may play another card on ${where}.`)
+          : tr(`pulsa ${where} para jugar ${typeName(ct[selected])}${down}.`, `click ${where} to play ${typeName(ct[selected])}${down}.`);
+      buttons = [{ label: tr('No jugar otra carta', 'Do not play another card'), action: { type: 'skip' } }];
     } else if (pend.kind === 'messenger') {
-      const rule = st.setup.config.abilities.messenger;
-      const limits = [rule.uncoveredOnly ? 'la última de cada pila' : '', rule.maxValue < 3 ? `valor ${rule.maxValue === 1 ? '1' : `${rule.maxValue} o menos`}` : '']
+      const rule = cfg.abilities.messenger;
+      const limits = [
+        rule.uncoveredOnly ? tr('la última de una pila', 'the top card of a pile') : '',
+        rule.maxValue < 3 ? tr(`valor ${rule.maxValue === 1 ? '1' : `${rule.maxValue} o menos`}`, `worth ${rule.maxValue === 1 ? '1' : `${rule.maxValue} or less`}`) : '',
+      ]
         .filter(Boolean)
         .join(', ');
+      const only = limits ? ` (${limits})` : '';
       text =
         rule.destination === 'any'
-          ? `${who}Mensajero. Elige la carta${rule.ownOnly ? ' tuya' : ''} que quieres mover${limits ? ` (${limits})` : ''}; después elegirás a qué territorio va.`
-          : `${who}Mensajero. Elige la carta que quieres traer a ${territoryName(st.slots[pend.slot]!.territory)}${limits ? ` (${limits})` : ''}.`;
+          ? tr(
+              `Mensajero. Elige qué carta${rule.ownOnly ? ' tuya' : ''} mueves${only}.`,
+              `Messenger. Choose which ${rule.ownOnly ? 'of your cards' : 'card'} to move${only}.`,
+            )
+          : tr(`Mensajero. Elige qué carta traes a ${inSlot(pend.slot)}${only}.`, `Messenger. Choose which card to bring to ${inSlot(pend.slot)}${only}.`);
     } else if (pend.kind === 'thief') {
-      text = `${who}Ladrón. Elige la carta que quieres descartar${st.setup.config.abilities.thief.uncoveredOnly ? ' (la última de cada pila)' : ''}.`;
+      const top = cfg.abilities.thief.uncoveredOnly;
+      text = tr(`Ladrón. Elige qué carta descartas${top ? ' (la última de una pila)' : ''}.`, `Thief. Choose which card to discard${top ? ' (the top card of a pile)' : ''}.`);
     } else if (pend.kind === 'flip') {
-      text = `${who}Volteador. Elige la carta a la que quieres dar la vuelta.`;
+      text = tr('Volteador. Elige a qué carta das la vuelta.', 'Trickster. Choose which card to flip.');
     } else if (pend.kind === 'exile') {
-      text = `${who}Alguacil. Elige la carta de un rival que debe abandonar su territorio.`;
-    } else if (pend.kind === 'relocate' && pend.by === 'messenger') {
-      const what = cardKnown(st, pend.card, pend.player, game.canSee) ? CARD_TYPES[ct[pend.card]].name : 'la carta tapada';
-      text = `${who}Mensajero. Elige a qué territorio llevas ${what} desde ${territoryName(st.slots[pend.from]!.territory)}.`;
+      text = tr('Alguacil. Elige la carta de un rival que debe abandonar su territorio.', 'Bailiff. Choose the opponent’s card that must leave its territory.');
     } else if (pend.kind === 'relocate') {
-      const what = cardKnown(st, pend.card, pend.player, game.canSee) ? CARD_TYPES[ct[pend.card]].name : 'carta tapada';
-      text = `${who}${names[st.current]} destierra tu ${what} de ${territoryName(st.slots[pend.from]!.territory)}. Elige a qué territorio la llevas.`;
+      const known = cardKnown(st, pend.card, pend.player, game.canSee);
+      const from = inSlot(pend.from);
+      if (pend.by === 'messenger') {
+        text = tr(
+          `Mensajero. Elige a qué territorio va ${known ? typeName(ct[pend.card]) : 'la carta tapada'}, desde ${from}.`,
+          `Messenger. Choose where ${known ? typeName(ct[pend.card]) : 'the hidden card'} goes, from ${from}.`,
+        );
+      } else {
+        text = tr(
+          `${names[st.current]} destierra tu ${known ? typeName(ct[pend.card]) : 'carta tapada'} de ${from}. Elige a qué territorio va.`,
+          `${names[st.current]} banishes your ${known ? typeName(ct[pend.card]) : 'hidden card'} from ${from}. Choose where it goes.`,
+        );
+      }
     } else if (pend.kind === 'scout') {
-      text = `${who}Ojeador. Elige con qué carta te quedas.`;
+      text = tr('Ojeador. Elige con qué carta te quedas.', 'Scout. Choose which card you keep.');
     } else if (pend.kind === 'useAbility') {
-      text = `${who}¿quieres usar ${ABILITY_LABEL[pend.ability]}?`;
+      const ability = abilityName(pend.ability);
+      text = tr(`¿quieres usar ${ability}?`, `do you want to use the ${ability}?`);
       buttons = [
-        { label: `Usar ${ABILITY_LABEL[pend.ability]}`, action: { type: 'use', use: true }, primary: true },
-        { label: 'No usarla', action: { type: 'use', use: false } },
+        { label: tr(`Usar ${ability}`, `Use the ${ability}`), action: { type: 'use', use: true }, primary: true },
+        { label: tr('No usarla', 'Do not use it'), action: { type: 'use', use: false } },
       ];
     } else {
-      text = `${who}tienes el máximo de cartas en ${territoryName(st.slots[pend.slot]!.territory)}. ¿Proclamas el desafío?`;
+      text = tr(`tienes el máximo de cartas en ${inSlot(pend.slot)}. ¿Proclamas el desafío?`, `you are at the card limit in ${inSlot(pend.slot)}. Do you declare the challenge?`);
       buttons = [
-        { label: 'Proclamar el desafío', action: { type: 'declare', declare: true }, primary: true },
-        { label: 'Ahora no', action: { type: 'declare', declare: false } },
+        { label: tr('Proclamar el desafío', 'Declare the challenge'), action: { type: 'declare', declare: true }, primary: true },
+        { label: tr('Ahora no', 'Not now'), action: { type: 'declare', declare: false } },
       ];
     }
-    text = text.charAt(0).toUpperCase() + text.slice(1);
+    // Con mayúscula tras «¿», si la frase es una pregunta.
+    text = text.replace(/^¿?./u, (c) => c.toUpperCase());
   }
 
-  // Resumen de lo último que ha pasado en la mesa (lo que acaba de hacer un rival).
-  let last: string | null = null;
-  const events = st.events ?? [];
-  for (let i = events.length - 1; i >= 0 && !last; i--) {
-    const ev = events[i];
-    if (ev.e === 'play' || ev.e === 'move' || ev.e === 'steal' || ev.e === 'lock' || ev.e === 'conquer' || ev.e === 'pass' || ev.e === 'exchange') {
-      last = describeEvent(st, ev, names, game.canSee)?.text ?? null;
-    }
-  }
-
+  const choosing = selected !== null && (!pend || pend.kind === 'extraPlay');
   return (
     <div className={`prompt prompt-${tone}`} role="status" aria-live="polite">
+      {children}
       <p>
         {text}
-        {last && <span className="prompt-last">{last}</span>}
         {st.closing >= 0 && st.phase !== 'over' && (
-          <span className="prompt-last prompt-closing">
-            Recta final: {names[st.closing]} ya ha alcanzado la meta. La partida termina cuando se resuelvan los desafíos que estaban abiertos.
+          <span className="prompt-closing">
+            {' '}
+            {tr(
+              `Recta final: ${names[st.closing]} ya ha alcanzado la meta; la partida acaba al resolverse los desafíos abiertos.`,
+              `Final stretch: ${names[st.closing]} has reached the goal; the game ends once the open challenges are resolved.`,
+            )}
           </span>
         )}
       </p>
-      <div className="prompt-actions">
-        {buttons.map((b) => (
-          <button key={b.label} className={`btn ${b.primary ? 'btn-primary' : ''}`} onClick={() => game.act(b.action)}>
-            {b.label}
-          </button>
-        ))}
-        {selected !== null && (!pend || pend.kind === 'extraPlay') && onTapada && (
-          <button className={`btn ${tapada ? 'btn-primary' : ''}`} onClick={onTapada} aria-pressed={tapada}>
-            {tapada ? 'Jugarla a la vista' : 'Jugarla tapada'}
-          </button>
-        )}
-        {selected !== null && (!pend || pend.kind === 'extraPlay') && (
-          <button className="btn" onClick={onCancel}>
-            Elegir otra carta
-          </button>
-        )}
-      </div>
+      {(buttons.length > 0 || choosing) && (
+        <div className="prompt-actions">
+          {buttons.map((b) => (
+            <button key={b.label} className={`btn btn-small ${b.primary ? 'btn-primary' : ''}`} onClick={() => game.act(b.action)}>
+              {b.label}
+            </button>
+          ))}
+          {choosing && onTapada && (
+            <button className={`btn btn-small ${tapada ? 'btn-primary' : ''}`} onClick={onTapada} aria-pressed={tapada}>
+              {tapada ? tr('Jugarla a la vista', 'Play it face up') : tr('Jugarla tapada', 'Play it face down')}
+            </button>
+          )}
+          {choosing && (
+            <button className="btn btn-small" onClick={onCancel}>
+              {tr('Elegir otra carta', 'Choose another card')}
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
-}
-
-function Log({ game }: { game: GameController }) {
-  const { state: st, names } = game;
-  const ref = useRef<HTMLDivElement>(null);
-  const groups = useMemo(() => buildLog(st, names, game.canSee), [st, names, game.canSee]);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [groups]);
-
-  return (
-    <div className="log" ref={ref} aria-label="Historial de la partida" tabIndex={0}>
-      <h2>Historial</h2>
-      {groups.map((g) => (
-        <section key={g.turn} className="log-turn">
-          <h3 style={g.player >= 0 ? playerStyle(g.player) : undefined}>
-            Turno {g.turn + 1}
-            {g.player >= 0 && <span className="log-who"> · {names[g.player]}</span>}
-          </h3>
-          <ul>
-            {g.lines.map((l, i) => (
-              <li key={i} className={`log-line tone-${l.tone}`}>
-                {l.text}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </div>
-  );
-}
-
-interface LogGroup {
-  turn: number;
-  player: number;
-  lines: { tone: string; text: string }[];
-}
-
-function buildLog(st: GameState, names: readonly string[], canSee: (p: number) => boolean): LogGroup[] {
-  const groups: LogGroup[] = [];
-  for (const ev of st.events ?? []) {
-    const line = describeEvent(st, ev, names, canSee);
-    if (!line) continue;
-    let g = groups[groups.length - 1];
-    if (!g || g.turn !== ev.turn) {
-      g = { turn: ev.turn, player: -1, lines: [] };
-      groups.push(g);
-    }
-    if (g.player < 0 && (ev.e === 'play' || ev.e === 'pass')) g.player = ev.player;
-    g.lines.push(line);
-  }
-  return groups;
 }

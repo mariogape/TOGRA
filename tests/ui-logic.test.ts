@@ -11,7 +11,7 @@ import type { GameEvent, GameState } from '../src/engine/index.ts';
 import { CARD_TYPES, TERRITORIES } from '../src/cards/catalog.ts';
 import { OFFICIAL, PRODUCTION, VARIANTS, configFromVariants, isProduction, withRules, type RuleConfig } from '../src/rules/config.ts';
 import { PlayersBar, Prompt, TerritoryColumn } from '../src/ui/GameScreen.tsx';
-import { GameOverModal, RulesModal } from '../src/ui/Modals.tsx';
+import { GameOverModal, GameRules, RulesModal } from '../src/ui/Modals.tsx';
 import { DEFAULT_SETTINGS, buildConfig, deckCopies, deckSize, settingsProblems, upgradeProduction, variantCopies, type GameSettings } from '../src/ui/settings.ts';
 import { abilityRule, cardKnown, describeEvent, exportLog, territoryName } from '../src/ui/text.ts';
 import type { GameController } from '../src/ui/useGame.ts';
@@ -40,7 +40,7 @@ describe('historial', () => {
         }
         const log = exportLog(s, NAMES);
         expect(log).toContain('— Turno 1 —');
-        expect(log).toMatch(/gana la partida|Empate entre/);
+        expect(log).toMatch(/ganan? la partida|Empate entre/);
       }
     }
     // Las partidas de prueba cubren prácticamente todos los tipos de evento.
@@ -94,7 +94,7 @@ describe('texto de las habilidades', () => {
     expect(abilityRule('messenger', OFFICIAL)).toContain('de cualquier jugador');
     expect(abilityRule('messenger', OFFICIAL)).toContain('valor 1');
     expect(abilityRule('scout', OFFICIAL)).toContain('descarta');
-    expect(abilityRule('lock', OFFICIAL)).toContain('jugador anterior a ti');
+    expect(abilityRule('lock', OFFICIAL)).toContain('hasta tu siguiente turno');
   });
 
   it('cambia con las variantes', () => {
@@ -359,7 +359,7 @@ describe('territorios dobles y canje con carta en la interfaz', () => {
   });
 
   it('la ventana de reglas explica las decisiones del 17-12-2026', () => {
-    const html = renderToStaticMarkup(createElement(RulesModal, { config: production, numPlayers: 3, onClose: () => {} }));
+    const html = renderToStaticMarkup(createElement(GameRules, { config: production, numPlayers: 3 }));
     expect(html).toContain('Al canjear coges la carta de arriba del mazo de territorios');
     expect(html).toContain('El mazo de territorios lleva 2 cartas de cada territorio');
     expect(html).toContain('su Alguacil');
@@ -369,8 +369,18 @@ describe('territorios dobles y canje con carta en la interfaz', () => {
       expect(html).toContain(label);
     }
     // El reglamento oficial sigue diciendo lo de siempre.
-    const official = renderToStaticMarkup(createElement(RulesModal, { config: OFFICIAL, numPlayers: 3, onClose: () => {} }));
+    const official = renderToStaticMarkup(createElement(GameRules, { config: OFFICIAL, numPlayers: 3 }));
     expect(official).toContain('el desafío es tuyo y se resuelve antes de tu siguiente turno');
     expect(official).not.toContain('mazo de territorios');
+  });
+
+  it('la ventana de reglas abre el reglamento maquetado si la partida lo sigue; si no, las reglas de la partida', () => {
+    const open = (config: RuleConfig): string => renderToStaticMarkup(createElement(RulesModal, { config, numPlayers: 3, onClose: () => {} }));
+    expect(open(production)).toContain('/reglas/es/01.webp');
+    expect(open(production)).toContain('TOGRA-reglamento-pantalla.pdf');
+    expect(open(production)).not.toContain('cambia reglas del reglamento');
+    expect(open(OFFICIAL)).toContain('cambia reglas del reglamento');
+    expect(open(OFFICIAL)).toContain('Tu turno');
+    expect(open(OFFICIAL)).not.toContain('/reglas/es/01.webp');
   });
 });

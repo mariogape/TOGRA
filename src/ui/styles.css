@@ -22,7 +22,9 @@
   --display: 'Josefin Sans', 'Trebuchet MS', sans-serif;
   --texto: 'PT Serif', Georgia, serif;
 
-  --hw: clamp(84px, 14.5vh, 132px);
+  /* Ancho de una carta de la mano, y el que toma al pasar el cursor. */
+  --hw: clamp(104px, 18vh, 176px);
+  --hw-zoom: min(clamp(210px, 35vh, 310px), 62vw);
 
   color-scheme: dark;
 }
@@ -291,6 +293,13 @@ select:disabled {
   gap: 1.3rem;
 }
 
+.setup-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.4rem;
+}
+
 .setup-tag {
   font-size: 1.15rem;
   margin-top: 0.6rem;
@@ -551,12 +560,15 @@ legend {
 
 .game {
   /* Ancho de la carta de territorio (70 × 120 mm): que quepan todas las columnas (--cols lo fija la mesa). */
-  --tw: clamp(80px, calc(((100vw - 380px) / var(--cols, 4) - 16px) / 1.714), 150px);
+  /* Ancho de un territorio: el que cabe por columnas y, en ventanas bajas, el que deja sitio a las pilas. */
+  --tw: clamp(80px, min(calc(((100vw - 350px) / var(--cols, 4) - 16px) / 1.714), 13.8vh), 150px);
   --th: calc(var(--tw) * 1.714);
+  /* Ancho de su columna, donde van las pilas: aunque el territorio sea pequeño, los nombres de las cartas tienen que caber. */
+  --tcol: max(var(--th), min(240px, calc((100vw - 350px) / var(--cols, 4) - 16px)));
   position: relative;
   height: 100%;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-columns: minmax(0, 1fr) 310px;
 }
 
 .board {
@@ -564,7 +576,7 @@ legend {
   grid-template-rows: auto minmax(0, 1fr) auto auto;
   min-height: 0;
   padding: 0.7rem 0.9rem 0.6rem;
-  gap: 0.6rem;
+  gap: 0.45rem;
 }
 
 /* Jugadores */
@@ -576,6 +588,7 @@ legend {
 }
 
 .player {
+  container: player / inline-size;
   position: relative;
   flex: 1 1 150px;
   min-width: 0;
@@ -610,8 +623,9 @@ legend {
   text-overflow: ellipsis;
 }
 
-.player-id .muted {
+.player-sub {
   font-size: 0.78rem;
+  color: var(--pergamino-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -667,16 +681,53 @@ legend {
 }
 
 .turn-flag {
-  position: absolute;
-  top: -0.55rem;
-  left: 2.4rem;
   font-family: var(--display);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  padding: 0.2em 0.6em 0.08em;
+  padding: 0.12em 0.5em 0;
   background: var(--pergamino);
   color: var(--tinta);
   border-radius: 2px;
+}
+
+/* Con cuatro o cinco jugadores en una ventana normal: lo que no cabe se encoge o se quita. */
+@container player (max-width: 285px) {
+  .terr-slot {
+    width: 15px;
+    height: 22px;
+  }
+
+  .level {
+    display: none;
+  }
+
+  .turn-flag {
+    padding-inline: 0.3em;
+  }
+}
+
+/* Cinco jugadores: el color ya lo da el borde de la caja y el sitio del escudo es para el nombre. */
+@container player (max-width: 232px) {
+  .player > .shield {
+    display: none;
+  }
+
+  .player-id {
+    grid-column: 1 / 3;
+  }
+
+  .terr-slot {
+    width: 13px;
+    height: 19px;
+  }
+
+  .player-terrs {
+    gap: 3px;
+  }
+
+  .player-sub {
+    font-size: 0.74rem;
+  }
 }
 
 /* Territorios */
@@ -694,10 +745,15 @@ legend {
 .terr {
   flex: none;
   container-type: inline-size;
-  width: var(--th);
+  width: var(--tcol);
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+}
+
+.terr-zoom {
+  width: fit-content;
+  margin: 0 auto;
 }
 
 .terr-box {
@@ -735,7 +791,7 @@ legend {
 
 .lock-badge {
   position: absolute;
-  font-size: calc(var(--tw) * 0.36);
+  font-size: calc(var(--tw) * 0.32);
   filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.8));
 }
 
@@ -792,6 +848,8 @@ legend {
 }
 
 .terr-name {
+  /* Por encima de la sombra de la carta, que si no oscurece la mitad del nombre. */
+  position: relative;
   display: block;
   font-family: var(--display);
   font-size: 0.86rem;
@@ -925,9 +983,23 @@ legend {
   text-overflow: ellipsis;
 }
 
+/* Sello oscuro de la habilidad, como en las cartas. */
 .ability-icon {
-  font-size: 0.78rem;
-  line-height: 1;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #33261a;
+  box-shadow: 0 0 0 1px rgb(232 210 162 / 0.45);
+  color: #f0dcae;
+  vertical-align: middle;
+}
+
+.ability-icon svg {
+  width: 72%;
+  height: 72%;
 }
 
 .pips {
@@ -1009,33 +1081,41 @@ button.strip.is-target:hover {
   background: rgb(226 85 61 / 0.45);
 }
 
-/* Aviso de acción */
+/* Aviso de acción: una franja fina */
 
 .prompt {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  min-height: 2.9rem;
-  padding: 0.45rem 0.9rem;
+  gap: 0.8rem;
+  min-height: 2.1rem;
+  padding: 0.15rem 0.7rem;
   border-radius: 3px;
   background: var(--panel);
   border: 1px solid var(--linea);
 }
 
+.hand-owner {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-right: 0.8rem;
+  border-right: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  font-family: var(--display);
+  font-size: 0.82rem;
+}
+
 .prompt p {
   flex: 1;
   font-family: var(--display);
-  font-size: 1.08rem;
+  font-size: 0.95rem;
   font-weight: 600;
+  line-height: 1.25;
   padding-top: 0.15em;
 }
 
-.prompt-last {
-  display: block;
-  font-family: var(--texto);
-  font-size: 0.82rem;
+.prompt-closing {
   font-weight: 400;
-  opacity: 0.8;
 }
 
 .prompt-act {
@@ -1058,7 +1138,7 @@ button.strip.is-target:hover {
 
 .prompt-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 /* Mano */
@@ -1066,64 +1146,101 @@ button.strip.is-target:hover {
 .hand-area {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto auto;
   column-gap: 1rem;
   align-items: end;
 }
 
-.hand-meta {
-  grid-column: 1 / -1;
-  font-family: var(--display);
-  font-size: 0.85rem;
-  margin-bottom: 0.3rem;
-}
-
-.hand-owner {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
+/* Si no caben todas, las casillas encogen y cada carta tapa un poco a la anterior. */
 .hand {
   display: flex;
   gap: 0.5rem;
-  overflow-x: auto;
-  padding: 0.65rem 0.25rem 0.3rem;
+  min-width: 0;
+  min-height: calc(var(--hw) * 88 / 63);
+  padding-top: 0.55rem;
 }
 
+.hand-slot {
+  position: relative;
+  flex: 0 1 var(--hw);
+  min-width: 0;
+  height: calc(var(--hw) * 88 / 63);
+}
+
+.hand-slot:last-child {
+  flex-shrink: 0;
+}
+
+/* El botón es la casilla; la carta se dibuja encima y no recibe el cursor, para que al ampliarse no estorbe. */
 .hand-card {
-  flex: none;
-  width: var(--hw);
-  aspect-ratio: 63 / 88;
+  position: absolute;
+  inset: 0;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
-  border-radius: 7% / 5%;
+}
+
+.hand-card:not(:disabled) {
   cursor: pointer;
-  transition: transform 0.15s;
+}
+
+.hand-card:focus-visible {
+  outline: 0;
+}
+
+.hand-visual {
+  position: absolute;
+  left: calc(var(--hw) / 2);
+  bottom: 0;
+  width: var(--hw);
+  transform: translateX(-50%);
+  border-radius: 7% / 5%;
   box-shadow: 0 6px 14px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+  transition: width 0.16s ease-out, bottom 0.16s ease-out;
 }
 
-.hand-card .card-img {
-  height: 100%;
-  object-fit: cover;
-}
-
-.hand-card:disabled {
-  cursor: default;
-}
-
-.hand-card:disabled .card-img {
+.can-zoom:not(.is-playable) .card-img {
   filter: brightness(0.6) saturate(0.7);
 }
 
-.hand-card.is-playable:hover {
-  transform: translateY(-0.4rem);
+.hand-slot.is-selected .hand-visual {
+  bottom: 0.55rem;
+  box-shadow: 0 0 0 3px var(--pergamino), 0 12px 22px rgb(0 0 0 / 0.6);
 }
 
-.hand-card.is-selected {
-  transform: translateY(-0.55rem);
-  box-shadow: 0 0 0 3px var(--pergamino), 0 12px 22px rgb(0 0 0 / 0.6);
+.can-zoom:focus-within .hand-visual {
+  box-shadow: 0 0 0 3px var(--oro), 0 12px 22px rgb(0 0 0 / 0.6);
+}
+
+@media (hover: hover) {
+  .can-zoom:hover {
+    z-index: 12;
+  }
+
+  .can-zoom:hover .hand-visual {
+    width: var(--hw-zoom);
+    box-shadow: 0 0 0 2px var(--pergamino), 0 22px 44px rgb(0 0 0 / 0.75);
+  }
+
+  .can-zoom:hover .card-img {
+    filter: none;
+  }
+
+  /* La primera crece hacia la derecha, para no salirse de la pantalla. */
+  .can-zoom:first-child:hover .hand-visual {
+    left: 0;
+    transform: none;
+  }
+}
+
+/* En ventanas estrechas la mano llega al borde derecho: la última crece hacia la izquierda. */
+@media (hover: hover) and (max-width: 980px) {
+  .can-zoom:last-child:hover .hand-visual {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
 }
 
 .hand-empty {
@@ -1136,7 +1253,7 @@ button.strip.is-target:hover {
 }
 
 .stock-pile {
-  width: calc(var(--hw) * 0.62);
+  width: calc(var(--hw) * 0.56);
   display: grid;
   gap: 0.2rem;
   padding: 0;
@@ -1146,6 +1263,7 @@ button.strip.is-target:hover {
   font-family: var(--display);
   font-size: 0.72rem;
   text-align: center;
+  white-space: nowrap;
 }
 
 button.stock-pile {
@@ -1163,34 +1281,67 @@ button.stock-pile {
 .side {
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;
-  gap: 0.7rem;
+  gap: 0.6rem;
   min-height: 0;
-  padding: 0.8rem 0.9rem 0.6rem;
+  padding: 0.7rem 0.8rem 0.5rem;
   background: rgb(14 10 7 / 0.72);
   border-left: 1px solid var(--linea);
 }
 
 .side-top {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
 .side-buttons {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.35rem;
 }
 
+.side-buttons .lang-toggle {
+  margin-left: auto;
+}
+
+.lang-toggle {
+  margin-bottom: 0;
+}
+
+.lang-toggle button {
+  font-size: 0.8rem;
+  padding: 0.35em 0.65em 0.22em;
+}
+
+/* Alto fijo: el historial, debajo, no se mueve al pasar el cursor por las cartas. */
 .inspector {
-  min-height: 150px;
-  padding-bottom: 0.7rem;
+  /* Alto fijo, para que el historial no salte: caben las habilidades más largas de la versión de producción. */
+  height: 10.6rem;
+  overflow-y: auto;
+  padding-bottom: 0.4rem;
   border-bottom: 1px solid var(--linea);
 }
 
+.inspector > .muted {
+  font-size: 0.86rem;
+}
+
+/* Con cursor, la carta ya se ve ampliada a su lado: aquí solo va el texto. */
 .detail {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr);
   gap: 0.7rem;
+}
+
+@media (hover: hover) {
+  .detail > .card-img {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .detail {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
 }
 
 .detail h3 {
@@ -1200,19 +1351,22 @@ button.stock-pile {
 
 .detail-text {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.3rem;
   align-content: start;
-  font-size: 0.84rem;
-  line-height: 1.4;
+  font-size: 0.8rem;
+  line-height: 1.34;
 }
 
-.detail-points {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
+.detail h3 .pips {
+  gap: 3px;
+  margin: 0 0.15rem 0 0.3rem;
 }
 
-.detail-points .pip {
+.detail h3 .ability-icon {
+  font-size: 0.86rem;
+}
+
+.detail h3 .pip {
   width: 12px;
   height: 12px;
 }
@@ -1232,58 +1386,199 @@ button.stock-pile {
 }
 
 .log {
-  overflow-y: auto;
   min-height: 0;
-  padding-right: 0.4rem;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.35rem;
 }
 
-.log h2 {
+.log-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.log-head h2 {
   font-size: 1rem;
   color: var(--oro);
-  margin-bottom: 0.3rem;
 }
 
-.log-turn {
-  margin-bottom: 0.55rem;
+.timeline {
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 0.3rem;
 }
 
-.log-turn h3 {
-  font-size: 0.76rem;
-  font-weight: 600;
+.move {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.35rem 15px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 34px;
+  padding: 2px 4px 2px 0;
+  border-bottom: 1px solid rgb(201 164 92 / 0.14);
+}
+
+.move:hover {
+  background: rgb(243 230 200 / 0.08);
+}
+
+.move:first-child {
+  background: rgb(243 230 200 / 0.12);
+}
+
+.move-turn {
+  font-family: var(--display);
+  font-size: 0.7rem;
+  text-align: right;
   color: var(--pergamino-2);
-  border-bottom: 1px solid var(--linea);
-  padding-bottom: 0.1rem;
-  margin-bottom: 0.15rem;
+  opacity: 0.8;
 }
 
-.log-who {
-  color: color-mix(in srgb, var(--pc) 55%, var(--pergamino));
+.move-who {
+  display: grid;
 }
 
-.log-line {
-  font-size: 0.83rem;
-  line-height: 1.38;
-  padding: 0.08rem 0;
+.move-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  min-width: 0;
 }
 
-.tone-minor {
-  color: var(--pergamino-2);
-  opacity: 0.72;
-  font-size: 0.78rem;
+/* Recorte apaisado de la ilustración de una carta. */
+.thumb {
+  flex: none;
+  width: 38px;
+  height: 27px;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(243 230 200 / 0.28);
 }
 
-.tone-challenge {
-  color: #ffb9a8;
+.thumb .card-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: 50% 50%;
 }
 
-.tone-conquer,
-.tone-over {
-  font-weight: 700;
+.thumb .proto {
+  aspect-ratio: auto;
+  grid-template-rows: 100%;
+  border: 0;
+}
+
+.thumb-terr {
+  box-shadow: 0 0 0 2px var(--toledo);
+}
+
+.thumb-terr.city-granada {
+  box-shadow: 0 0 0 2px var(--granada);
+}
+
+.thumb.is-foreign {
+  box-shadow: 0 0 0 2px var(--pc);
+}
+
+/* Tapada: el morado del reverso y su punto gris. */
+.thumb.is-hidden {
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(45deg, #3a2f52 0 3px, #2c2342 3px 6px);
+}
+
+/* Descartada: apagada y tachada. */
+.thumb.is-gone {
+  position: relative;
+}
+
+.thumb.is-gone .card-img {
+  filter: grayscale(0.8) brightness(0.65);
+}
+
+.thumb.is-gone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top right, transparent calc(50% - 1px), var(--alerta) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+
+/* Vuelta boca abajo por un Volteador. */
+.thumb.is-down .card-img {
+  filter: grayscale(1) brightness(0.7);
+  transform: rotate(180deg);
+}
+
+.move .ability-icon {
+  font-size: 0.86rem;
+}
+
+.move .ability-icon.is-idle {
+  opacity: 0.35;
+}
+
+.move-arrow {
+  font-family: var(--display);
+  line-height: 1;
   color: var(--oro);
 }
 
+.move-text {
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding-top: 0.1em;
+}
+
+.move-challenge {
+  font-family: var(--display);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.25em 0.5em 0.1em;
+  border-radius: 2px;
+  background: var(--alerta);
+  color: #fff;
+}
+
+.move-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.2em 0.4em 0.1em;
+  border-radius: 2px;
+  opacity: 0.8;
+}
+
+.move-score.is-winner {
+  background: var(--oro);
+  color: var(--tinta);
+  font-weight: 700;
+  opacity: 1;
+}
+
+.move-resolve {
+  background: rgb(226 85 61 / 0.16);
+}
+
+.move-conquer,
+.move-over {
+  color: var(--oro);
+  background: rgb(201 164 92 / 0.14);
+}
+
+/* Una línea; las reglas completas salen al pasar el cursor. */
 .seed {
   font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ───────── Ventanas ───────── */
@@ -1352,6 +1647,54 @@ button.stock-pile {
   text-align: center;
   gap: 0.8rem;
   padding: 2rem 1.5rem;
+}
+
+/* Carta ampliada junto al cursor */
+
+.zoom {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  width: clamp(200px, 32vh, 280px);
+  pointer-events: none;
+  /* Espera un instante: al cruzar la mesa con el cursor no saltan las cartas. */
+  animation: zoom-in 0.12s 0.16s ease-out both;
+}
+
+.zoom-terr {
+  width: clamp(190px, 30vh, 260px);
+}
+
+.zoom .card-img {
+  box-shadow: 0 0 0 2px var(--pergamino), 0 24px 50px rgb(0 0 0 / 0.8);
+}
+
+.zoom figcaption {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  white-space: pre-line;
+  background: var(--tinta-2);
+  border: 1px solid var(--oro);
+  border-radius: 4px;
+  box-shadow: 0 16px 34px rgb(0 0 0 / 0.7);
+}
+
+.zoom .card-img + figcaption {
+  margin-top: 0.5rem;
+}
+
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@media (hover: none) {
+  .zoom {
+    display: none;
+  }
 }
 
 /* Resolución de desafío */
@@ -1546,6 +1889,211 @@ button.stock-pile {
   font-family: var(--display);
 }
 
+.rules-variants summary {
+  cursor: pointer;
+  margin: 0.9rem 0 0.4rem;
+  font-weight: 700;
+  color: var(--oro);
+}
+
+.modal-rules {
+  width: min(1040px, 100%);
+}
+
+.modal-rules:has(.is-large) {
+  width: min(1420px, 100%);
+}
+
+.modal-rules .modal-head {
+  align-items: flex-end;
+  padding: 0.4rem 1.2rem 0;
+}
+
+.modal-rules .icon-btn {
+  align-self: center;
+}
+
+.modal-rules .modal-body {
+  align-content: start;
+  gap: 0.7rem;
+  padding-top: 0.7rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.3rem;
+}
+
+.tabs button {
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 0.6em 0.8em 0.45em;
+  color: var(--pergamino-2);
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+
+.tabs button.is-on {
+  color: var(--pergamino);
+  border-bottom-color: var(--oro);
+}
+
+/* El reglamento maquetado, página a página */
+
+.book {
+  /* Alto de página: lo que deja libre la ventana, sin pasar del ancho disponible para dos páginas. */
+  --ph: min(calc(100vh - 10.6rem), calc((min(1040px, 100vw - 2rem) - 9rem) / 2 * 148 / 105));
+  display: grid;
+  gap: 0.7rem;
+}
+
+/* Ampliado: manda el ancho y se baja con la rueda. */
+.book.is-large {
+  --ph: calc((min(1420px, 100vw - 2rem) - 10rem) / 2 * 148 / 105);
+}
+
+.book-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.book-bar .btn {
+  font-family: var(--display);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.book-index {
+  min-width: 0;
+}
+
+.book-index select {
+  max-width: 16rem;
+}
+
+.book-count {
+  flex: 1;
+  white-space: nowrap;
+  font-family: var(--display);
+  font-size: 0.9rem;
+  color: var(--pergamino-2);
+}
+
+.book-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.book-pages {
+  display: flex;
+  justify-content: center;
+}
+
+.book-page {
+  position: relative;
+  height: var(--ph);
+  aspect-ratio: 105 / 148;
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.55);
+}
+
+.book-page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+
+.is-large .book-page img {
+  cursor: zoom-out;
+}
+
+/* Sombra del lomo. */
+.is-double .book-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.is-double .book-page:first-child::after {
+  background: linear-gradient(to left, rgb(40 20 5 / 0.32), transparent 7%);
+}
+
+.is-double .book-page:last-child::after {
+  background: linear-gradient(to right, rgb(40 20 5 / 0.32), transparent 7%);
+}
+
+.book-link {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.book-link:hover {
+  background: rgb(138 46 18 / 0.18);
+}
+
+.book-turn {
+  width: 2.6rem;
+  height: 5rem;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: var(--pergamino);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.book-turn:hover:not(:disabled) {
+  background: rgb(243 230 200 / 0.12);
+}
+
+.book-turn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* De una en una: la página ocupa todo el ancho y las flechas van debajo. */
+@media (max-width: 859px), (max-aspect-ratio: 1/1) {
+  .book {
+    --ph: min(calc(100vh - 14rem), calc((100vw - 4.6rem) * 148 / 105));
+  }
+
+  .book.is-large {
+    --ph: calc(100vw * 1.5 * 148 / 105);
+  }
+
+  .book-stage {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .book-pages {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-content: safe center;
+    overflow-x: auto;
+  }
+
+  .book-page {
+    flex: none;
+  }
+
+  .book-turn {
+    width: 100%;
+    height: 2.6rem;
+  }
+}
+
 /* Fin de partida */
 
 .final-board {
@@ -1625,6 +2173,7 @@ button.stock-pile {
 @media (max-width: 980px) {
   .game {
     --tw: clamp(92px, 26vw, 132px);
+    --tcol: var(--th);
   }
 
   .game {
@@ -1644,7 +2193,12 @@ button.stock-pile {
   .side {
     border-left: 0;
     border-top: 1px solid var(--linea);
-    grid-template-rows: auto auto 320px auto;
+    grid-template-rows: auto auto minmax(0, 320px) auto;
+  }
+
+  .inspector {
+    height: auto;
+    min-height: 5rem;
   }
 
   .setup {
@@ -1673,6 +2227,51 @@ button.stock-pile {
   }
 }
 
+@media (max-width: 640px) {
+  .player {
+    gap: 0.4rem;
+    padding: 0.35rem 0.5rem;
+  }
+
+  /* El nombre arriba y los territorios debajo. */
+  .player {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .player-terrs {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+
+  .player-points {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+
+  .player-terrs .terr-slot {
+    width: 15px;
+    height: 22px;
+  }
+
+  .tabs button {
+    font-size: 0.92rem;
+    padding-inline: 0.5em;
+  }
+
+  .player-id strong {
+    font-size: 0.9rem;
+  }
+
+  .hand-area {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.8rem;
+  }
+
+  .stock {
+    justify-self: end;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
@@ -1696,6 +2295,12 @@ button.stock-pile {
   outline-offset: -2px;
 }
 
-.prompt-closing {
-  font-weight: 700;
+/* Solo para lectores de pantalla. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

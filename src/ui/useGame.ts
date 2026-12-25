@@ -7,6 +7,8 @@ import { DIFFICULTY } from '../ai/index.ts';
 import { applyAction, cloneState, createGame, isLegal, legalActions, toMove } from '../engine/index.ts';
 import type { Action, GameEvent, GameState } from '../engine/index.ts';
 import type { AiRequest, AiResponse } from './aiWorker.ts';
+import { useLang } from './i18n.ts';
+import { seatName } from './labels.ts';
 import { buildConfig, type GameSettings } from './settings.ts';
 
 export type ResolutionEvent = Extract<GameEvent, { e: 'resolve' | 'failed' }>;
@@ -67,7 +69,8 @@ export function useGame(settings: GameSettings): GameController {
   const workerRef = useRef<Worker | null>(null);
   const requestId = useRef(0);
 
-  const names = useMemo(() => settings.seats.map((s) => s.name.trim() || 'Jugador'), [settings]);
+  const lang = useLang();
+  const names = useMemo(() => settings.seats.map((s) => seatName(s.name)), [settings, lang]);
 
   // Resoluciones de desafío: se muestran una a una, en orden.
   const resolutions = useMemo(

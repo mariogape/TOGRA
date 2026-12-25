@@ -257,7 +257,9 @@ describe('Candado de la versión de producción', () => {
 
   it('la carta lo explica', () => {
     const text = abilityRule('lock', production);
-    expect(text).toContain('Bloquea siempre que no vayas por delante');
+    // Boca arriba bloquea siempre: no hay más condición que el sitio donde se puede jugar.
+    expect(text).toContain('Bloquea este territorio hasta tu siguiente turno');
+    expect(text).not.toContain('Solo bloquea');
     expect(text).toContain('No se puede jugar boca arriba donde vas por delante');
   });
 });

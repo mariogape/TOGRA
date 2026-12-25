@@ -1030,22 +1030,25 @@ export function setPath(cfg: RuleConfig, path: string, raw: string): void {
   obj[leaf] = value;
 }
 
-/** Comprueba que la configuración es jugable. Devuelve la lista de problemas (vacía si es válida). */
-export function validateConfig(cfg: RuleConfig, numPlayers: number): string[] {
+/**
+ * Comprueba que la configuración es jugable. Devuelve la lista de problemas (vacía si es válida), en español salvo
+ * que se pase otra forma de elegir el texto (la interfaz, según su idioma).
+ */
+export function validateConfig(cfg: RuleConfig, numPlayers: number, tr: (es: string, en: string) => string = (es) => es): string[] {
   const errs: string[] = [];
-  if (numPlayers < 2 || numPlayers > 5) errs.push('El número de jugadores debe estar entre 2 y 5.');
-  if (cfg.teams && numPlayers % 2 !== 0) errs.push('El duelo por equipos exige un número par de jugadores.');
-  if (cfg.handSize < 1) errs.push('La mano inicial debe tener al menos 1 carta.');
-  if (cfg.cardsPerTerritory < 1) errs.push('cardsPerTerritory debe ser al menos 1.');
-  if (cfg.maxPlayersPerTerritory < 1) errs.push('maxPlayersPerTerritory debe ser al menos 1.');
-  if (cfg.territoriesToWin < 1) errs.push('territoriesToWin debe ser al menos 1.');
-  if (!Number.isInteger(cfg.territoryCopies) || cfg.territoryCopies < 1) errs.push('territoryCopies debe ser un entero positivo.');
+  if (numPlayers < 2 || numPlayers > 5) errs.push(tr('El número de jugadores debe estar entre 2 y 5.', 'The number of players must be between 2 and 5.'));
+  if (cfg.teams && numPlayers % 2 !== 0) errs.push(tr('El duelo por equipos exige un número par de jugadores.', 'Team play needs an even number of players.'));
+  if (cfg.handSize < 1) errs.push(tr('La mano inicial debe tener al menos 1 carta.', 'The starting hand must have at least 1 card.'));
+  if (cfg.cardsPerTerritory < 1) errs.push(tr('cardsPerTerritory debe ser al menos 1.', 'cardsPerTerritory must be at least 1.'));
+  if (cfg.maxPlayersPerTerritory < 1) errs.push(tr('maxPlayersPerTerritory debe ser al menos 1.', 'maxPlayersPerTerritory must be at least 1.'));
+  if (cfg.territoriesToWin < 1) errs.push(tr('territoriesToWin debe ser al menos 1.', 'territoriesToWin must be at least 1.'));
+  if (!Number.isInteger(cfg.territoryCopies) || cfg.territoryCopies < 1) errs.push(tr('territoryCopies debe ser un entero positivo.', 'territoryCopies must be a positive whole number.'));
   // En mesa no caben más territorios que cartas tiene el mazo de territorios: 10 por cada copia.
   const onTable = cfg.territoriesOnTable[numPlayers];
-  if (!onTable || onTable < 1 || onTable > TERRITORIES.length * Math.max(1, cfg.territoryCopies)) errs.push(`Territorios en mesa no válidos para ${numPlayers} jugadores.`);
-  if (cfg.abilities.scout.look < 1) errs.push('El Ojeador debe mirar al menos 1 carta.');
-  if (cfg.victory.mode !== 'territories' && cfg.victory.points < 1) errs.push('La meta de puntos debe ser positiva.');
-  if (cfg.victory.mode === 'hybrid' && cfg.victory.exchange < 1) errs.push('El canje de puntos debe ser positivo.');
-  if (Object.values(cfg.deck.copies).some((c) => !Number.isInteger(c) || c < 0)) errs.push('El número de copias de cada carta debe ser un entero no negativo.');
+  if (!onTable || onTable < 1 || onTable > TERRITORIES.length * Math.max(1, cfg.territoryCopies)) errs.push(tr(`Territorios en mesa no válidos para ${numPlayers} jugadores.`, `Invalid number of territories on the table for ${numPlayers} players.`));
+  if (cfg.abilities.scout.look < 1) errs.push(tr('El Ojeador debe mirar al menos 1 carta.', 'The Scout must look at 1 card or more.'));
+  if (cfg.victory.mode !== 'territories' && cfg.victory.points < 1) errs.push(tr('La meta de puntos debe ser positiva.', 'The points goal must be positive.'));
+  if (cfg.victory.mode === 'hybrid' && cfg.victory.exchange < 1) errs.push(tr('El canje de puntos debe ser positivo.', 'The points exchange must be positive.'));
+  if (Object.values(cfg.deck.copies).some((c) => !Number.isInteger(c) || c < 0)) errs.push(tr('El número de copias de cada carta debe ser un entero no negativo.', 'The number of copies of each card must be a non-negative whole number.'));
   return errs;
 }

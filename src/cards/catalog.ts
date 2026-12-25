@@ -89,16 +89,6 @@ export const ABILITY_LABEL: Record<Ability, string> = {
   herald: 'Heraldo',
 };
 
-export const ABILITY_ICON: Record<Ability, string> = {
-  scout: '👁️',
-  messenger: '💬',
-  lock: '🔒',
-  thief: '🕵️',
-  flip: '🔄',
-  exile: '🚪',
-  herald: '⚡',
-};
-
 export const CITY_LABEL: Record<City, string> = { toledo: 'Toledo', granada: 'Granada' };
 
 export function cardImage(key: string): string {

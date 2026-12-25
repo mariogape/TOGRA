@@ -1,9 +1,26 @@
 /**
  * Piezas visuales compartidas: carta, puntos, escudo de jugador.
  */
-import type { CSSProperties, ReactNode } from 'react';
-import { ABILITY_ICON, ABILITY_LABEL, CARD_BACK, CARD_TYPES, TERRITORIES, cardImage } from '../cards/catalog.ts';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import { CARD_BACK, CARD_TYPES, TERRITORIES } from '../cards/catalog.ts';
+import { AbilitySeal } from './abilityIcons.tsx';
+import { LANGS, setLang, tr, useLang } from './i18n.ts';
+import { abilityName, cardSrc, territoryName, typeName } from './labels.ts';
 import { PLAYER_COLORS } from './settings.ts';
+
+/** Botones ES / EN: cambian el idioma de toda la aplicación, cartas incluidas. */
+export function LangToggle() {
+  const lang = useLang();
+  return (
+    <span className="segmented lang-toggle" role="radiogroup" aria-label={tr('Idioma', 'Language')}>
+      {LANGS.map((l) => (
+        <button key={l.key} type="button" role="radio" aria-checked={lang === l.key} aria-label={l.label} title={l.label} lang={l.key} className={lang === l.key ? 'is-on' : ''} onClick={() => setLang(l.key)}>
+          {l.short}
+        </button>
+      ))}
+    </span>
+  );
+}
 
 export function CardFace({ type, className = '' }: { type: number; className?: string }) {
   const t = CARD_TYPES[type];
@@ -11,26 +28,25 @@ export function CardFace({ type, className = '' }: { type: number; className?: s
     // Carta propuesta en el feedback: aún no tiene ilustración, se dibuja con el esquema de las originales.
     const city = t.orange >= t.blue ? 'toledo' : 'granada';
     return (
-      <span className={`card-img proto proto-${city} ${className}`} role="img" aria-label={t.name}>
-        <span className="proto-art">{t.ability ? ABILITY_ICON[t.ability] : ''}</span>
-        <span className="proto-name">{t.name}</span>
+      <span className={`card-img proto proto-${city} ${className}`} role="img" aria-label={typeName(type)}>
+        <span className="proto-art">{t.ability && <AbilitySeal ability={t.ability} />}</span>
+        <span className="proto-name">{typeName(type)}</span>
         <span className="proto-points">
           <Pips type={type} />
         </span>
-        <span className="proto-text">{t.ability ? ABILITY_LABEL[t.ability] : ''} · carta de prueba</span>
+        <span className="proto-text">{t.ability ? abilityName(t.ability) : ''} · {tr('carta de prueba', 'test card')}</span>
       </span>
     );
   }
-  return <img className={`card-img ${className}`} src={cardImage(t.key)} alt={t.name} draggable={false} />;
+  return <img className={`card-img ${className}`} src={cardSrc(t.key)} alt={typeName(type)} draggable={false} />;
 }
 
 export function CardBack({ className = '' }: { className?: string }) {
-  return <img className={`card-img ${className}`} src={cardImage(CARD_BACK)} alt="Carta boca abajo" draggable={false} />;
+  return <img className={`card-img ${className}`} src={cardSrc(CARD_BACK)} alt={tr('Carta boca abajo', 'Face-down card')} draggable={false} />;
 }
 
 export function TerritoryFace({ territory, className = '' }: { territory: number; className?: string }) {
-  const t = TERRITORIES[territory];
-  return <img className={`card-img ${className}`} src={cardImage(t.key)} alt={t.name} draggable={false} />;
+  return <img className={`card-img ${className}`} src={cardSrc(TERRITORIES[territory].key)} alt={territoryName(territory)} draggable={false} />;
 }
 
 /** Puntos de una carta como en el original: círculos naranjas, azules y grises. */
@@ -41,9 +57,9 @@ export function Pips({ type }: { type: number }) {
   for (let i = 0; i < t.blue; i++) dots.push(<i key={`b${i}`} className="pip pip-granada" />);
   for (let i = 0; i < t.flex; i++) dots.push(<i key={`f${i}`} className="pip pip-flex" />);
   const label = [
-    t.orange ? `${t.orange} de Toledo` : '',
-    t.blue ? `${t.blue} de Granada` : '',
-    t.flex ? `${t.flex} flexible${t.flex > 1 ? 's' : ''}` : '',
+    t.orange ? tr(`${t.orange} de Toledo`, `${t.orange} Toledo`) : '',
+    t.blue ? tr(`${t.blue} de Granada`, `${t.blue} Granada`) : '',
+    t.flex ? tr(`${t.flex} flexible${t.flex > 1 ? 's' : ''}`, `${t.flex} wild`) : '',
   ]
     .filter(Boolean)
     .join(', ');
@@ -56,12 +72,7 @@ export function Pips({ type }: { type: number }) {
 
 export function AbilityIcon({ type }: { type: number }) {
   const a = CARD_TYPES[type].ability;
-  if (!a) return null;
-  return (
-    <span className="ability-icon" role="img" aria-label={ABILITY_LABEL[a]} title={ABILITY_LABEL[a]}>
-      {ABILITY_ICON[a]}
-    </span>
-  );
+  return a ? <AbilitySeal ability={a} /> : null;
 }
 
 /** Escudo del color del jugador. */
@@ -81,17 +92,31 @@ export function playerStyle(player: number): CSSProperties {
 
 export function Modal({
   title,
+  head,
   children,
   onClose,
   wide = false,
+  className = '',
   actions,
 }: {
   title: string;
+  /** Lo que se ve en la cabecera en lugar del título. */
+  head?: ReactNode;
   children: ReactNode;
   onClose?: () => void;
   wide?: boolean;
+  className?: string;
   actions?: ReactNode;
 }) {
+  // Las ventanas que se pueden cerrar, se cierran también con Escape.
+  useEffect(() => {
+    if (!onClose) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   return (
     <div
       className="modal-veil"
@@ -99,11 +124,11 @@ export function Modal({
         if (onClose && e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={`modal ${wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`modal ${wide ? 'modal-wide' : ''} ${className}`} role="dialog" aria-modal="true" aria-label={title}>
         <header className="modal-head">
-          <h2>{title}</h2>
+          {head ?? <h2>{title}</h2>}
           {onClose && (
-            <button className="icon-btn" onClick={onClose} aria-label="Cerrar">
+            <button className="icon-btn" onClick={onClose} aria-label={tr('Cerrar', 'Close')}>
               ✕
             </button>
           )}

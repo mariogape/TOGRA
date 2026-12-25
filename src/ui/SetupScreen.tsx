@@ -1,30 +1,36 @@
 /**
  * Pantalla de preparación: jugadores, modo y variantes de reglas.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DIFFICULTY } from '../ai/index.ts';
-import { ABILITY_LABEL, CARD_TYPES, cardImage, type CardType } from '../cards/catalog.ts';
+import { CARD_TYPES, type CardType } from '../cards/catalog.ts';
 import { AUTHOR_GAME, FINALS, PRODUCTION, PRODUCTION_OPEN, PROPOSAL, PROPOSAL_BLUFF, VARIANTS, VARIANT_GROUPS, isProduction } from '../rules/config.ts';
-import { Shield, playerStyle } from './parts.tsx';
-import { MAX_COPIES, defaultSeat, deckCopies, settingsProblems, variantCopies, type GameSettings, type Seat } from './settings.ts';
+import { count, tr, useLang } from './i18n.ts';
+import { abilityName, cardSrc, difficultyText, rulesLabel, seatName, typeName, variantText } from './labels.ts';
+import { RulesModal } from './Modals.tsx';
+import { LangToggle, Shield, playerStyle } from './parts.tsx';
+import { MAX_COPIES, buildConfig, defaultSeat, deckCopies, settingsProblems, variantCopies, type GameSettings, type Seat } from './settings.ts';
 
-const PACES = [
-  { value: 300, label: 'Rápido' },
-  { value: 900, label: 'Normal' },
-  { value: 1800, label: 'Pausado' },
-];
+const PACES = [300, 900, 1800];
+const paceLabel = (ms: number): string => (ms <= 300 ? tr('Rápido', 'Fast') : ms >= 1800 ? tr('Pausado', 'Slow') : 'Normal');
 
 /** «2 naranja + 1 azul · Ladrón»: lo que vale una carta y su habilidad. */
 function cardSummary(t: CardType): string {
   const parts: string[] = [];
-  if (t.orange) parts.push(`${t.orange} naranja`);
-  if (t.blue) parts.push(`${t.blue} azul`);
-  if (t.flex) parts.push(`${t.flex} flexible`);
-  return parts.join(' + ') + (t.ability ? ` · ${ABILITY_LABEL[t.ability]}` : '');
+  if (t.orange) parts.push(tr(`${t.orange} naranja`, `${t.orange} orange`));
+  if (t.blue) parts.push(tr(`${t.blue} azul`, `${t.blue} blue`));
+  if (t.flex) parts.push(tr(`${t.flex} flexible`, `${t.flex} wild`));
+  return parts.join(' + ') + (t.ability ? ` · ${abilityName(t.ability)}` : '');
 }
 
 export function SetupScreen({ initial, onStart }: { initial: GameSettings; onStart: (s: GameSettings) => void }) {
   const [s, setS] = useState<GameSettings>(initial);
+  const [showRules, setShowRules] = useState(false);
+  // El nombre de fábrica del primer jugador («Jugador») sigue al idioma. Uno en blanco se deja: hay que escribirlo.
+  const lang = useLang();
+  useEffect(() => {
+    setS((prev) => ({ ...prev, seats: prev.seats.map((seat) => (seat.name.trim() ? { ...seat, name: seatName(seat.name) } : seat)) }));
+  }, [lang]);
   const n = s.seats.length;
   const problems = settingsProblems(s);
   const canTeams = n === 4;
@@ -57,7 +63,7 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
   return (
     <div className="setup">
       <div className="setup-art">
-        <img src={cardImage('box-front')} alt="Reverso de las cartas de TOGRA" />
+        <img src={cardSrc('box-front')} alt={tr('Reverso de las cartas de TOGRA', 'Back of the TOGRA cards')} />
       </div>
 
       <form
@@ -68,13 +74,19 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
         }}
       >
         <header>
+          <div className="setup-bar">
+            <LangToggle />
+            <button type="button" className="btn btn-small" onClick={() => setShowRules(true)}>
+              {tr('Reglas', 'Rules')}
+            </button>
+          </div>
           <h1 className="wordmark wordmark-big">TOGRA</h1>
-          <p className="setup-tag">Toledo y Granada. Disputa los territorios y reúne más que nadie.</p>
+          <p className="setup-tag">{tr('Toledo y Granada. Disputa los territorios y reúne más que nadie.', 'Toledo and Granada. Fight over the territories and gather more than anyone else.')}</p>
         </header>
 
         <fieldset>
-          <legend>Jugadores</legend>
-          <div className="segmented" role="radiogroup" aria-label="Número de jugadores">
+          <legend>{tr('Jugadores', 'Players')}</legend>
+          <div className="segmented" role="radiogroup" aria-label={tr('Número de jugadores', 'Number of players')}>
             {[2, 3, 4, 5].map((c) => (
               <button key={c} type="button" role="radio" aria-checked={n === c} className={n === c ? 'is-on' : ''} onClick={() => setCount(c)}>
                 {c}
@@ -89,23 +101,23 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
                 <input
                   value={seat.name}
                   onChange={(e) => setSeat(i, { name: e.target.value })}
-                  aria-label={`Nombre del jugador ${i + 1}`}
+                  aria-label={tr(`Nombre del jugador ${i + 1}`, `Name of player ${i + 1}`)}
                   maxLength={16}
                 />
-                <select value={seat.kind} onChange={(e) => setSeat(i, { kind: e.target.value as Seat['kind'] })} aria-label={`Tipo del jugador ${i + 1}`}>
-                  <option value="human">Humano</option>
-                  <option value="ai">IA</option>
+                <select value={seat.kind} onChange={(e) => setSeat(i, { kind: e.target.value as Seat['kind'] })} aria-label={tr(`Tipo del jugador ${i + 1}`, `Type of player ${i + 1}`)}>
+                  <option value="human">{tr('Humano', 'Human')}</option>
+                  <option value="ai">{tr('IA', 'AI')}</option>
                 </select>
                 <select
                   value={seat.level}
                   disabled={seat.kind !== 'ai'}
                   onChange={(e) => setSeat(i, { level: e.target.value })}
-                  aria-label={`Nivel de la IA del jugador ${i + 1}`}
-                  title={DIFFICULTY[seat.level]?.description}
+                  aria-label={tr(`Nivel de la IA del jugador ${i + 1}`, `AI level of player ${i + 1}`)}
+                  title={difficultyText(seat.level).description}
                 >
-                  {Object.entries(DIFFICULTY).map(([key, d]) => (
+                  {Object.keys(DIFFICULTY).map((key) => (
                     <option key={key} value={key}>
-                      {d.label}
+                      {difficultyText(key).label}
                     </option>
                   ))}
                 </select>
@@ -114,97 +126,103 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
             ))}
           </ul>
           {s.seats.filter((x) => x.kind === 'human').length > 1 && (
-            <p className="hint">Varios humanos comparten pantalla: las manos se ocultan al cambiar de turno.</p>
+            <p className="hint">{tr('Varios humanos comparten pantalla: las manos se ocultan al cambiar de turno.', 'Several humans share the screen: hands are hidden between turns.')}</p>
           )}
-          {s.seats.every((x) => x.kind === 'ai') && <p className="hint">Sin humanos, verás la partida como espectador con todas las manos a la vista.</p>}
+          {s.seats.every((x) => x.kind === 'ai') && <p className="hint">{tr('Sin humanos, verás la partida como espectador con todas las manos a la vista.', 'With no humans, you will watch the game as a spectator with every hand visible.')}</p>}
         </fieldset>
 
         <fieldset>
-          <legend>Partida</legend>
+          <legend>{tr('Partida', 'Game')}</legend>
           <div className="row">
             <label className="check">
               <input type="checkbox" checked={s.teams && canTeams} disabled={!canTeams} onChange={(e) => setS({ ...s, teams: e.target.checked })} />
               <span>
-                Duelo por equipos
-                <small>{canTeams ? 'Toledo contra Granada, asientos alternos.' : 'Disponible con 4 jugadores.'}</small>
+                {tr('Duelo por equipos', 'Team duel')}
+                <small>{canTeams ? tr('Toledo contra Granada, asientos alternos.', 'Toledo against Granada, alternating seats.') : tr('Disponible con 4 jugadores.', 'Available with 4 players.')}</small>
               </span>
             </label>
           </div>
           <div className="row row-split">
             <label>
-              Empieza
+              {tr('Empieza', 'First player')}
               <select value={String(s.first)} onChange={(e) => setS({ ...s, first: e.target.value === 'random' ? 'random' : Number(e.target.value) })}>
-                <option value="random">Al azar</option>
+                <option value="random">{tr('Al azar', 'Random')}</option>
                 {s.seats.map((seat, i) => (
                   <option key={i} value={i}>
-                    {seat.name || `Jugador ${i + 1}`}
+                    {seat.name || tr(`Jugador ${i + 1}`, `Player ${i + 1}`)}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Ritmo de la IA
+              {tr('Ritmo de la IA', 'AI pace')}
               <select value={s.pace} onChange={(e) => setS({ ...s, pace: Number(e.target.value) })}>
                 {PACES.map((p) => (
-                  <option key={p.value} value={p.value}>
-                    {p.label}
+                  <option key={p} value={p}>
+                    {paceLabel(p)}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Semilla
-              <input value={s.seed} onChange={(e) => setS({ ...s, seed: e.target.value })} placeholder="Aleatoria" inputMode="numeric" />
+              {tr('Semilla', 'Seed')}
+              <input value={s.seed} onChange={(e) => setS({ ...s, seed: e.target.value })} placeholder={tr('Aleatoria', 'Random')} inputMode="numeric" />
             </label>
           </div>
         </fieldset>
 
         <details className="variants" open={s.variants.length > 0}>
           <summary>
-            Variantes de reglas
-            <span className="muted">{s.variants.length ? `${s.variants.length} ${s.variants.length === 1 ? 'activa' : 'activas'}` : 'reglamento oficial'}</span>
+            {tr('Variantes de reglas', 'Rule variants')}
+            <span className="muted">{s.variants.length ? count(s.variants.length, ['activa', 'activas'], ['active', 'active']) : tr('reglamento oficial', 'original rules')}</span>
           </summary>
           <div className="variant-presets">
             <button
               type="button"
               className="btn btn-small btn-primary"
-              title="Desafío a 5 cartas y un turno de respuesta. Se gana con 3 territorios; canje de 20 puntos en tu turno, cogiendo una carta del mazo de territorios (20 cartas: dos de cada uno). El ganador de un desafío no suma puntos. Cartas tapadas que valen 1 y que nadie vuelve a mirar. Volteador, Alguacil, Mensajero de carta propia, Ojeador sin carta extra y Candado de una ronda entera, que bloquea siempre que no vayas por delante. Al llegar alguien a la meta, recuento final de la mesa."
+              title={tr(
+                'Desafío a 5 cartas y un turno de respuesta. Se gana con 3 territorios; canje de 20 puntos en tu turno, cogiendo una carta del mazo de territorios (20 cartas: dos de cada uno). El ganador de un desafío no suma puntos. Cartas tapadas que valen 1 y que nadie vuelve a mirar. Volteador, Alguacil, Mensajero de carta propia, Ojeador sin carta extra y Candado de una ronda entera, que bloquea siempre que no vayas por delante. Al llegar alguien a la meta, recuento final de la mesa.',
+                'Challenge at 5 cards and one response turn. Won with 3 territories; exchange 20 points on your turn, taking a card from the territory deck (20 cards: two of each). The winner of a challenge scores no points. Hidden cards are worth 1 and nobody looks at them again. Trickster, Bailiff, Messenger for your own cards, Scout with no extra card, and a Lock that lasts a full round and locks whenever you are not ahead. When someone reaches the goal, final scoring of the table.',
+              )}
               onClick={() => preset(PRODUCTION)}
             >
-              Versión de producción
+              {tr('Versión de producción', 'Production version')}
             </button>
             <button type="button" className="btn btn-small" onClick={() => preset([])}>
-              Reglamento oficial
+              {tr('Reglamento oficial', 'Original rules')}
             </button>
             <button type="button" className="btn btn-small" onClick={() => preset(PROPOSAL)}>
-              Combinación recomendada
+              {tr('Combinación recomendada', 'Recommended combination')}
             </button>
             <button type="button" className="btn btn-small" onClick={() => preset(PROPOSAL_BLUFF)}>
-              Recomendada con carta tapada
+              {tr('Recomendada con carta tapada', 'Recommended, with hidden card')}
             </button>
             <button
               type="button"
               className="btn btn-small"
-              title="Como la versión de producción, pero el ganador de un desafío también suma los puntos de su pila."
+              title={tr(
+                'Como la versión de producción, pero el ganador de un desafío también suma los puntos de su pila.',
+                'Like the production version, but the winner of a challenge also scores the points of their pile.',
+              )}
               onClick={() => preset(AUTHOR_GAME)}
             >
-              Juego del autor
+              {tr('Juego del autor', 'Author’s game')}
             </button>
             {FINALS.map((f) => (
-              <button key={f.key} type="button" className="btn btn-small" title={f.summary} onClick={() => preset(f.variants)}>
-                {f.label}
+              <button key={f.key} type="button" className="btn btn-small" title={rulesLabel(f.summary)} onClick={() => preset(f.variants)}>
+                {rulesLabel(f.label)}
               </button>
             ))}
           </div>
           {production && (
             <div className="open-choices">
-              <p className="hint">Versión de producción activa. Opciones para probar:</p>
+              <p className="hint">{tr('Versión de producción activa. Opciones para probar:', 'Production version active. Options to try:')}</p>
               {PRODUCTION_OPEN.map((o) => {
                 const on = s.variants.includes(o.variant);
                 return (
                   <label key={o.variant}>
-                    {o.label}
-                    <span className="segmented" role="radiogroup" aria-label={o.label}>
+                    {rulesLabel(o.label)}
+                    <span className="segmented" role="radiogroup" aria-label={rulesLabel(o.label)}>
                       <button type="button" role="radio" aria-checked={!on} className={on ? '' : 'is-on'} onClick={() => on && toggleVariant(o.variant)}>
                         {o.off}
                       </button>
@@ -221,18 +239,19 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
             .filter((g) => g.keys.length > 0)
             .map((g) => (
               <section key={g.label} className="variant-group">
-                <h3>{g.label}</h3>
+                <h3>{rulesLabel(g.label)}</h3>
                 <ul>
                   {g.keys.map((key) => {
                     const v = VARIANTS.find((x) => x.key === key);
                     if (!v) return null;
+                    const text = variantText(v);
                     return (
                       <li key={v.key}>
                         <label className="check">
                           <input type="checkbox" checked={s.variants.includes(v.key)} onChange={() => toggleVariant(v.key)} />
                           <span>
-                            {v.label}
-                            <small>{v.description}</small>
+                            {text.label}
+                            <small>{text.description}</small>
                           </span>
                         </label>
                       </li>
@@ -245,26 +264,27 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
 
         <details className="variants deck-editor">
           <summary>
-            Baraja
+            {tr('Baraja', 'Deck')}
             <span className="muted">
-              {total} cartas{edited ? ` · ${edited} ${edited === 1 ? 'cambiada' : 'cambiadas'} a mano` : ''}
+              {count(total, ['carta', 'cartas'], ['card', 'cards'])}
+              {edited ? ` · ${count(edited, ['cambiada a mano', 'cambiadas a mano'], ['changed by hand', 'changed by hand'])}` : ''}
             </span>
           </summary>
           <div className="variant-presets">
-            <p className="hint">Copias de cada carta en el mazo. Parten de las variantes activas; lo que cambies aquí manda sobre ellas.</p>
+            <p className="hint">{tr('Copias de cada carta en el mazo. Parten de las variantes activas; lo que cambies aquí manda sobre ellas.', 'Copies of each card in the deck. They start from the active variants; whatever you change here overrides them.')}</p>
             <button type="button" className="btn btn-small" disabled={!edited} onClick={() => setS({ ...s, deck: {} })}>
-              Deshacer mis cambios
+              {tr('Deshacer mis cambios', 'Undo my changes')}
             </button>
           </div>
           <ul>
-            {CARD_TYPES.map((t) => (
+            {CARD_TYPES.map((t, i) => (
               <li key={t.key} className={`deck-row${t.key in s.deck ? ' is-edited' : ''}${copies[t.key] === 0 ? ' is-out' : ''}`}>
                 <label>
                   <span>
-                    {t.name}
+                    {typeName(i)}
                     <small>
                       {cardSummary(t)}
-                      {t.key in s.deck ? ` · antes ${fromVariants[t.key]}` : ''}
+                      {t.key in s.deck ? ` · ${tr('antes', 'was')} ${fromVariants[t.key]}` : ''}
                     </small>
                   </span>
                   <input
@@ -277,7 +297,7 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
                       const v = Math.round(Number(e.target.value));
                       if (Number.isFinite(v)) setCopies(t.key, Math.max(0, Math.min(MAX_COPIES, v)));
                     }}
-                    aria-label={`Copias de ${t.name}`}
+                    aria-label={tr(`Copias de ${typeName(i)}`, `Copies of ${typeName(i)}`)}
                   />
                 </label>
               </li>
@@ -294,9 +314,10 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
         )}
 
         <button type="submit" className="btn btn-primary btn-big" disabled={problems.length > 0}>
-          Empezar la partida
+          {tr('Empezar la partida', 'Start the game')}
         </button>
       </form>
+      {showRules && <RulesModal config={buildConfig(s)} numPlayers={n} onClose={() => setShowRules(false)} />}
     </div>
   );
 }

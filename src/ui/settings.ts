@@ -3,6 +3,7 @@
  */
 import { DIFFICULTY } from '../ai/index.ts';
 import { CARD_TYPES } from '../cards/catalog.ts';
+import { tr } from './i18n.ts';
 import { OFFICIAL, PRODUCTION, VARIANTS, isProduction, validateConfig, withRules, type RuleConfig } from '../rules/config.ts';
 
 export interface Seat {
@@ -165,12 +166,17 @@ export function deckSize(s: GameSettings): number {
 
 export function settingsProblems(s: GameSettings): string[] {
   const cfg = buildConfig(s);
-  const errs = validateConfig(cfg, s.seats.length);
+  const errs = validateConfig(cfg, s.seats.length, tr);
   const deal = s.seats.length * cfg.handSize + (s.seats.length - 1) * cfg.startCompensation;
   if (deckSize(s) < deal + s.seats.length) {
-    errs.push(`La baraja tiene ${deckSize(s)} cartas: hacen falta al menos ${deal + s.seats.length} para repartir y empezar a robar.`);
+    errs.push(
+      tr(
+        `La baraja tiene ${deckSize(s)} cartas: hacen falta al menos ${deal + s.seats.length} para repartir y empezar a robar.`,
+        `The deck has ${deckSize(s)} cards: at least ${deal + s.seats.length} are needed to deal and start drawing.`,
+      ),
+    );
   }
-  if (s.seats.some((seat) => !seat.name.trim())) errs.push('Todos los jugadores necesitan un nombre.');
-  if (s.seed.trim() && !/^\d+$/.test(s.seed.trim())) errs.push('La semilla debe ser un número entero.');
+  if (s.seats.some((seat) => !seat.name.trim())) errs.push(tr('Todos los jugadores necesitan un nombre.', 'Every player needs a name.'));
+  if (s.seed.trim() && !/^\d+$/.test(s.seed.trim())) errs.push(tr('La semilla debe ser un número entero.', 'The seed must be a whole number.'));
   return errs;
 }
