@@ -5,8 +5,10 @@ su reglamento.
 
 ## El reglamento: `reglamento/`
 
-Un cuadernillo A6 (105 × 148 mm) de 32 páginas, grapado, con la misma línea gráfica que las cartas. Los
-PDF están en `reglamento/pdf/`:
+Un cuadernillo A6 (105 × 148 mm) de 32 páginas, grapado, con la misma línea gráfica que las cartas. Hay dos
+ediciones, en español y en inglés, con el mismo contenido página a página. Los PDF están en
+`reglamento/pdf/`; los de la edición en inglés se llaman `TOGRA-rulebook-screen.pdf`,
+`TOGRA-rulebook-booklet-A4.pdf` y `TOGRA-rulebook-print.pdf`, en el mismo orden que esta tabla:
 
 | Archivo | Para qué |
 |---|---|
@@ -18,17 +20,21 @@ Para montar el cuadernillo en casa: imprime a doble cara, a tamaño real (100 %)
 largo; corta cada hoja por la mitad; apila las medias hojas en orden; dobla y grapa en el lomo. Una
 impresora doméstica deja unos milímetros en blanco en los bordes de la hoja: el texto queda dentro.
 
-El texto está en `reglamento/contenido.py`, las piezas de maqueta en `reglamento/maqueta.py` y
-`reglamento/reglamento.py` genera los tres PDF y comprueba que ninguna página desborda ni usa letra de
-menos de 8 puntos:
+El texto está en `reglamento/contenido.py` (español, el de referencia) y `reglamento/contenido_en.py`
+(inglés); las figuras y las tablas que comparten, en `reglamento/figuras.py`; las piezas de maqueta, en
+`reglamento/maqueta.py`. `reglamento/reglamento.py` comprueba que ninguna página desborda ni usa letra de menos
+de 8 puntos, y genera los PDF y las páginas que enseña la aplicación (`public/reglas/` y `src/ui/rulebook.json`,
+con el índice y los enlaces):
 
 ```
-python imprenta/reglamento/reglamento.py            # comprueba la maqueta y rehace los tres PDF
+python imprenta/plantillas/render.py --en           # una vez, antes de la edición en inglés: sus cartas
+python imprenta/reglamento/reglamento.py            # comprueba y rehace las dos ediciones (o pasa es o en)
+python imprenta/reglamento/reglamento.py medir      # solo comprueba la maqueta
 python imprenta/reglamento/reglamento.py revisar    # además, una imagen por página en reglamento/_revision/
 ```
 
 Las reglas que cuenta son las de la versión de producción (`PRODUCTION` en `src/rules/config.ts`). Si
-cambian, hay que cambiar el texto a mano.
+cambian, hay que cambiar los dos textos a mano.
 
 ## Para imprimir: `para-imprimir-A4/` y `para-imprimir-A3/`
 
@@ -79,12 +85,13 @@ No se imprime. Es lo que hace falta para rehacer las cartas o los PDF.
 | Carpeta / archivo | Contenido |
 |---|---|
 | `muestrario.jpg` | Todas las cartas de un vistazo, para revisarlas |
-| `diseno.json` | Nombres, textos (en español) y encargos de ilustración de cada carta |
+| `diseno.json` | Nombres y textos de cada carta, en español y en inglés (campo `en`), y encargos de ilustración |
 | `ilustraciones/` | Ilustraciones sin texto (Nano Banana 3 desde Gemini), una por tipo de carta |
 | `cartas/` | Cartas maquetadas a 300 ppp con 3 mm de sangrado: anversos, `reverso.png` y `reverso-territorio.png` |
+| `cartas-en/` | Los anversos en inglés, para la aplicación y el reglamento inglés. No está en el repositorio: lo genera `render.py --en` |
 | `plantillas/` | Scripts: `render.py` (maqueta), `lacre.py` (plantilla), `reversos.py` (prolonga la celosía de los reversos), `tirada.py` (PDF de impresión), `app.py` (lleva las cartas a la aplicación), `copias.json`, `puntos.json`, `traer.py` y `portapapeles.ps1` (traer ilustraciones) |
 | `fuentes/` | IM Fell English SC, EB Garamond y Cinzel, con licencia SIL Open Font License 1.1 (`fuentes/OFL.txt`) |
-| `reglamento/` | El reglamento: texto (`contenido.py`), maqueta (`maqueta.py`), generador (`reglamento.py`) y los PDF (`pdf/`) |
+| `reglamento/` | El reglamento: texto (`contenido.py` y `contenido_en.py`), figuras (`figuras.py`), maqueta (`maqueta.py`), generador (`reglamento.py`) y los PDF (`pdf/`) |
 | `requirements.txt` | Dependencias de Python de los scripts |
 
 Las pruebas de maqueta, de estilo y de color que se descartaron, y los scripts y fuentes que solo servían
@@ -97,9 +104,12 @@ la ruta del ejecutable en la variable de entorno `TOGRA_CHROME`.
 ```
 pip install -r imprenta/requirements.txt
 python imprenta/plantillas/render.py      # maqueta todas las cartas y el muestrario (o pasa claves concretas)
+python imprenta/plantillas/render.py --en # lo mismo en inglés, en cartas-en/
 python imprenta/plantillas/tirada.py      # rehace para-imprimir-A4/ y para-imprimir-A3/ (o pasa A4, A3, SRA3)
-python imprenta/plantillas/app.py         # copia las cartas, sin sangrado, a public/cards/ para la aplicación
+python imprenta/plantillas/app.py         # copia las cartas, sin sangrado, a public/cards/ para la aplicación (las inglesas, a public/cards/en/)
 ```
+
+La edición en inglés no tiene PDF de impresión: `tirada.py` monta los pliegos con `cartas/`.
 
 `tirada.py SRA3` genera también `para-imprimir-SRA3/` (320 × 450 mm, 16 cartas por pliego), por si algún día se imprime en una imprenta de pliego grande.
 

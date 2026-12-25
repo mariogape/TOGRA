@@ -18,8 +18,10 @@ recoge lo que se sabía en su fecha; los más antiguos tienen arriba una nota qu
 | [`evaluacion/datos/`](evaluacion/datos/) | Las mediciones guardadas, una por variante y etiqueta. Las lee y las escribe `npm run evaluar` |
 
 El reglamento de la versión de producción, para jugar en mesa, es
-[`imprenta/reglamento/pdf/TOGRA-reglamento-pantalla.pdf`](../imprenta/reglamento/pdf/TOGRA-reglamento-pantalla.pdf).
-Su texto está en [`imprenta/reglamento/contenido.py`](../imprenta/reglamento/contenido.py) y se maqueta con
+[`imprenta/reglamento/pdf/TOGRA-reglamento-pantalla.pdf`](../imprenta/reglamento/pdf/TOGRA-reglamento-pantalla.pdf)
+(en inglés, [`TOGRA-rulebook-screen.pdf`](../imprenta/reglamento/pdf/TOGRA-rulebook-screen.pdf)). Su texto está en
+[`imprenta/reglamento/contenido.py`](../imprenta/reglamento/contenido.py) y, en inglés, en
+[`contenido_en.py`](../imprenta/reglamento/contenido_en.py). Se maqueta con
 `python imprenta/reglamento/reglamento.py` (ver [`imprenta/README.md`](../imprenta/README.md)).
 
 ## Anteriores a la versión de producción

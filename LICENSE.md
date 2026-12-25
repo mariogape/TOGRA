@@ -8,7 +8,7 @@ queda reservado al autor. Cada parte del repositorio tiene su licencia:
 | Qué | Dónde | Licencia |
 |---|---|---|
 | El código: la aplicación, el motor, la IA, el simulador, los tests y los scripts | `src/`, `tests/`, `scripts/`, `imprenta/plantillas/`, `imprenta/reglamento/*.py` y los archivos de configuración de la raíz | [PolyForm Noncommercial 1.0.0](LICENSES/PolyForm-Noncommercial-1.0.0.md) |
-| Las reglas tal como están escritas, el reglamento, las cartas, las ilustraciones y la documentación | `docs/`, `public/cards/`, `imprenta/` (salvo los scripts y las fuentes) y los `README.md` | [Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional (CC BY-NC-ND 4.0)](LICENSES/CC-BY-NC-ND-4.0.txt) |
+| Las reglas tal como están escritas, el reglamento, las cartas, las ilustraciones y la documentación | `docs/`, `public/cards/`, `public/reglas/`, `imprenta/` (salvo los scripts y las fuentes) y los `README.md` | [Creative Commons Atribución-NoComercial-SinDerivadas 4.0 Internacional (CC BY-NC-ND 4.0)](LICENSES/CC-BY-NC-ND-4.0.txt) |
 | Las tipografías | `imprenta/fuentes/` | SIL Open Font License 1.1, de sus autores: [`imprenta/fuentes/OFL.txt`](imprenta/fuentes/OFL.txt) |
 
 Required Notice: Copyright (c) 2026 mariopeces

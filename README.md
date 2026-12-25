@@ -11,11 +11,15 @@ territorio se lo lleva la pila más fuerte. Gana quien conquista los territorios
 
 Este repositorio contiene tres cosas:
 
-- **El juego digital**: una aplicación web para jugar en local contra la IA o entre varias personas en la
-  misma pantalla.
+- **El juego digital**: una aplicación web, en español y en inglés, para jugar en local contra la IA o entre
+  varias personas en la misma pantalla.
 - **El simulador y el evaluador**: juegan miles de partidas entre IAs para comparar reglas.
 - **La baraja física**: ilustraciones, cartas maquetadas y scripts para generar los PDF de imprenta, en
   [`imprenta/`](imprenta/).
+
+> **In English**: TOGRA is a territory-control card game for 2 to 5 players. The web app has an ES/EN switch, and
+> there is an English [rulebook](imprenta/reglamento/pdf/TOGRA-rulebook-screen.pdf). To play: `npm ci`, `npm run dev`,
+> open <http://localhost:5173> and press **EN**. The rest of the documentation is in Spanish.
 
 ## Estado
 
@@ -24,14 +28,14 @@ lista `PRODUCTION` de [`src/rules/config.ts`](src/rules/config.ts) y es la que v
 aplicación. El reglamento original y las demás variantes que se probaron siguen disponibles en la
 pantalla de preparación.
 
-El **reglamento** de la versión de producción, para jugar en mesa con la baraja física, es un cuadernillo
-A6 de 32 páginas:
+El **reglamento** de la versión de producción es un cuadernillo A6 de 32 páginas, en español y en inglés. La
+aplicación lo enseña al pulsar **Reglas**, y también está en PDF:
 
-- [Leerlo en pantalla](imprenta/reglamento/pdf/TOGRA-reglamento-pantalla.pdf).
-- [Imprimirlo en casa](imprenta/reglamento/pdf/TOGRA-reglamento-cuadernillo-A4.pdf): cuatro hojas A4 a
-  doble cara que se cortan, se doblan y se grapan; la última página explica cómo.
-- [Llevarlo a una imprenta](imprenta/reglamento/pdf/TOGRA-reglamento-imprenta.pdf): páginas sueltas con
-  3 mm de sangrado.
+| | Español | Inglés |
+|---|---|---|
+| Leerlo en pantalla | [pantalla](imprenta/reglamento/pdf/TOGRA-reglamento-pantalla.pdf) | [screen](imprenta/reglamento/pdf/TOGRA-rulebook-screen.pdf) |
+| Imprimirlo en casa: cuatro hojas A4 a doble cara que se cortan, se doblan y se grapan (la última página explica cómo) | [cuadernillo](imprenta/reglamento/pdf/TOGRA-reglamento-cuadernillo-A4.pdf) | [booklet](imprenta/reglamento/pdf/TOGRA-rulebook-booklet-A4.pdf) |
+| Llevarlo a una imprenta: páginas sueltas con 3 mm de sangrado | [imprenta](imprenta/reglamento/pdf/TOGRA-reglamento-imprenta.pdf) | [print](imprenta/reglamento/pdf/TOGRA-rulebook-print.pdf) |
 
 ## Requisitos
 
@@ -56,14 +60,23 @@ A6 de 32 páginas:
    contra una IA de nivel Normal.
 6. La primera vez, la versión de producción ya viene activa. Si has cambiado las reglas, abre
    **Variantes de reglas** y pulsa **Versión de producción**. Debajo del botón se eligen las opciones que
-   esa versión deja abiertas: cartas en la mano, territorios para ganar y cómo acaba la partida.
+   esa versión deja abiertas: cartas en la mano y territorios para ganar.
 7. Pulsa **Empezar la partida**.
 
 Para parar la aplicación, pulsa Ctrl+C en la terminal.
 
-En la mesa, el botón **Reglas** muestra las reglas de la partida en curso y **Guardar historial**
-descarga la partida en un archivo de texto. Al empezar una partida, la aplicación guarda los ajustes de
-la pantalla de preparación en el navegador.
+Los botones **ES** y **EN** cambian el idioma de todo (interfaz, cartas y reglamento) en cualquier momento,
+también a media partida.
+
+En la mesa:
+
+- **Reglas** abre el reglamento maquetado, con su índice, y desde ahí se puede ampliar, abrir en PDF o
+  descargar. Otra pestaña resume las reglas de la partida en curso, que cambian si se juega con variantes.
+- El **historial** dibuja cada jugada en una línea: quién, qué carta, en qué territorio y qué provocó. Al pasar
+  el cursor se lee la jugada entera. **Descargar** guarda la partida completa en un archivo de texto.
+- Al pasar el cursor por una carta o un territorio, se ve ampliado.
+
+Al empezar una partida, la aplicación guarda los ajustes de la pantalla de preparación en el navegador.
 
 Con varios humanos en la misma pantalla, las manos se ocultan al cambiar de turno. Sin humanos, la
 partida se ve como espectador. Con 4 jugadores se puede jugar por equipos.
@@ -97,14 +110,18 @@ src/
   ui/         aplicación web (React)
 tests/        tests automáticos
 scripts/      baterías de experimentos y utilidades; listas de variantes en scripts/listas/
-public/cards/ imágenes de las cartas que muestra la aplicación (las de la baraja impresa)
+public/cards/ imágenes de las cartas que muestra la aplicación (las de la baraja impresa; en inglés, en en/)
+public/reglas/ páginas del reglamento que muestra la aplicación, en es/ y en/
 docs/         documentos de diseño y mediciones (índice en docs/README.md)
 imprenta/     baraja física: ilustraciones, cartas maquetadas, fuentes y scripts
 ```
 
 En el código, los nombres de carpetas, archivos e identificadores de `src/` y las claves de las cartas
-(`toledo-cutpurse`, `t-alhambra`…) están en inglés; los textos de la interfaz, los comentarios y los
-documentos, en español.
+(`toledo-cutpurse`, `t-alhambra`…) están en inglés; los comentarios y los documentos, en español. Los textos
+de la interfaz van en los dos idiomas, uno junto a otro: `tr('Mazo', 'Deck')` (`src/ui/i18n.ts`). Los nombres
+de las cartas y los textos de las variantes en inglés están en `src/cards/catalog.en.ts` y
+`src/rules/variants.en.ts`. `tests/idioma.test.ts` comprueba que no falte ninguna traducción ni quede texto en
+español con la aplicación en inglés.
 
 ## La baraja física y la aplicación
 
@@ -112,9 +129,9 @@ Llevan las mismas cartas: 68 de mano (el Trujamán del Rey, *Royal Interpreter*,
 20 territorios, dos de cada uno de los 10 lugares. Una prueba (`tests/produccion.test.ts`) comprueba que la
 baraja de la aplicación coincide con la de imprenta.
 
-Lo que cambia es el aspecto: la aplicación usa las cartas originales, con nombres y textos en inglés, y dibuja
-con un esquema, sin ilustración, las cartas nuevas (Volteador y Alguacil); la baraja física lleva ilustraciones
-nuevas, con nombres y textos en español.
+También se ven igual: la aplicación enseña las cartas maquetadas para imprimir, sin el sangrado. La edición en
+inglés de las cartas solo está en la aplicación y en las figuras del reglamento inglés; los PDF para imprimir
+la baraja son en español.
 
 La baraja de la aplicación sale de la variante `mazo-produccion` de `src/rules/config.ts`; la de imprenta,
 de `imprenta/plantillas/copias.json`.
