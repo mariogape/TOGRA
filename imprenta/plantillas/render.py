@@ -8,8 +8,9 @@ sitio en todas las cartas.
 La plantilla de producción es «Lacre» (lacre.py). Con --clasico se usa la anterior, la de bandas oscuras
 con marco dorado, que sigue en este archivo.
 
-Uso:  python imprenta/plantillas/render.py [--clasico] [clave ...]
+Uso:  python imprenta/plantillas/render.py [--en] [--clasico] [clave ...]
 Salida: imprenta/cartas/<clave>.png  (y reverso.png, reverso-territorio.png) e imprenta/muestrario.jpg
+        Con --en, la edición en inglés: imprenta/cartas-en/<clave>.png (los reversos no llevan texto: son los mismos).
 """
 import html
 import json
@@ -17,6 +18,7 @@ import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image
@@ -34,8 +36,39 @@ SANGRADO = 3.0
 MANO = (63.0, 88.0)  # tamaño de corte de las cartas de mano (póquer)
 TERRITORIO = (70.0, 120.0)  # tamaño de corte de las cartas de territorio (tarot)
 
-ABILITY_LABEL = {'scout': 'Ojeador', 'messenger': 'Mensajero', 'lock': 'Candado', 'thief': 'Ladrón', 'flip': 'Volteador', 'exile': 'Alguacil'}
+# Rótulos fijos de las cartas en cada idioma. Los nombres y los textos están en diseno.json (en inglés, en el campo «en»).
+HABILIDADES = {
+    'es': {'scout': 'Ojeador', 'messenger': 'Mensajero', 'lock': 'Candado', 'thief': 'Ladrón', 'flip': 'Volteador', 'exile': 'Alguacil'},
+    'en': {'scout': 'Scout', 'messenger': 'Messenger', 'lock': 'Lock', 'thief': 'Thief', 'flip': 'Trickster', 'exile': 'Bailiff'},
+}
+ROTULOS = {'es': {'sin': 'Sin habilidad', 'territorio': 'Territorio'}, 'en': {'sin': 'No ability', 'territorio': 'Territory'}}
 CIUDAD = {'toledo': 'Toledo', 'granada': 'Granada', 'neutral': 'Toledo · Granada'}
+
+# Idioma en curso: español, salvo que se llame a usar_idioma('en').
+IDIOMA = 'es'
+ABILITY_LABEL = HABILIDADES['es']
+ROTULO = ROTULOS['es']
+
+
+def usar_idioma(idioma: str) -> None:
+    """Cambia el idioma de las cartas que se maqueten a partir de aquí y la carpeta donde se guardan."""
+    global IDIOMA, ABILITY_LABEL, ROTULO, SALIDA
+    IDIOMA, ABILITY_LABEL, ROTULO = idioma, HABILIDADES[idioma], ROTULOS[idioma]
+    SALIDA = RAIZ / ('cartas' if idioma == 'es' else f'cartas-{idioma}')
+
+
+def cargar_datos() -> dict:
+    """diseno.json con los nombres y los textos en el idioma en curso."""
+    datos = json.loads((RAIZ / 'diseno.json').read_text(encoding='utf-8'))
+    if IDIOMA != 'es':
+        for c in datos['mano'] + datos['territorios']:
+            c.update(c[IDIOMA])
+    return datos
+
+
+def png_de(clave: str) -> Path:
+    """La carta maquetada en el idioma en curso. Los reversos no llevan texto: valen los de la edición en español."""
+    return RAIZ / 'cartas' / f'{clave}.png' if clave.startswith('reverso') else SALIDA / f'{clave}.png'
 
 # ───────────────────────────── Iconos (SVG propios, viewBox 24) ─────────────────────────────
 ICONO = {
@@ -328,13 +361,16 @@ def muestrario() -> Path:
 
 def main(args: list) -> None:
     clasico = '--clasico' in args
+    if '--en' in args:
+        assert not clasico, 'La plantilla clásica solo está en español.'
+        usar_idioma('en')
     keys = [a for a in args if not a.startswith('--')]
     if clasico:
         mano, terr, rev, rev_t = hand_html, territory_html, back_html, territory_back_html
     else:
         import lacre
         mano, terr, rev, rev_t = lacre.hand_html, lacre.territory_html, lacre.back_html, lacre.territory_back_html
-    datos = json.loads((RAIZ / 'diseno.json').read_text(encoding='utf-8'))
+    datos = cargar_datos()
     puntos = json.loads((RAIZ / 'plantillas' / 'puntos.json').read_text(encoding='utf-8'))
     SALIDA.mkdir(exist_ok=True)
     trabajos = []
@@ -343,9 +379,10 @@ def main(args: list) -> None:
             trabajos.append((c['key'], lambda c=c: mano(c, puntos[c['key']]), MANO))
     for t in datos['territorios']:
         trabajos.append((t['key'], lambda t=t: terr(t), TERRITORIO))
-    trabajos.append(('reverso', rev, MANO))
-    trabajos.append(('reverso-territorio', rev_t, TERRITORIO))
-    hechos = 0
+    if IDIOMA == 'es':
+        trabajos.append(('reverso', rev, MANO))
+        trabajos.append(('reverso-territorio', rev_t, TERRITORIO))
+    pendientes = []
     for key, build, size in trabajos:
         if keys and key not in keys:
             continue
@@ -355,13 +392,17 @@ def main(args: list) -> None:
         if not (ILUS / f'{art}.jpg').exists():
             print(f'-- {key}: falta la ilustración {art}.jpg')
             continue
-        render(build(), size, SALIDA / f'{key}.png')
-        hechos += 1
-        print(f'ok {key}')
-    print(f'{hechos} cartas maquetadas en {SALIDA}')
-    if not keys:
+        pendientes.append((key, build(), size))
+    # Cada carta es una ventana de Chrome: de cuatro en cuatro, para no cargar el equipo.
+    with ThreadPoolExecutor(4) as hilos:
+        for key in hilos.map(lambda t: (render(t[1], t[2], SALIDA / f'{t[0]}.png'), t[0])[1], pendientes):
+            print(f'ok {key}')
+    print(f'{len(pendientes)} cartas maquetadas en {SALIDA}')
+    if not keys and IDIOMA == 'es':
         print('muestrario:', muestrario())
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    # Se entra por el módulo importado, que es el que usa lacre.py: así los dos comparten el idioma en curso.
+    import render
+    render.main(sys.argv[1:])

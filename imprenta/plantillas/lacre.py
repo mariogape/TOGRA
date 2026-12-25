@@ -280,7 +280,7 @@ def hand_html(card: dict, p: dict, tinte: str = None) -> str:
     else:
         # Sin habilidad no hay texto: solo el rótulo, centrado en el papel.
         pie = (f'<div class="t" style="top:{PIE + 1.4}mm;bottom:{b}mm;left:{b + 4.6}mm;right:{b + 4.6}mm;display:flex;align-items:center;justify-content:center">'
-               f'<div class="lab">Sin habilidad</div></div>')
+               f'<div class="lab">{R.ROTULO["sin"]}</div></div>')
     css = f".name, .t, .txt {{ color: {c['tinta']}; }} .lab {{ color: {c['rotulo']}; }}"
     return pagina(R.MANO, card['key'], svg, nombre + pie, css)
 
@@ -328,7 +328,7 @@ def territory_html(t: dict, tinte: str = None) -> str:
     textos = (f'<div class="name" id="fit" style="top:{y0 + .5}mm;left:{x0 + 2}mm;right:{W - x1 + 2}mm;text-align:center;font-size:4.3mm;line-height:5.8mm">'
               f'{html.escape(t["name"])}</div>'
               f'<div class="lab" style="position:absolute;top:{y0 + 6.1}mm;left:{x0}mm;right:{W - x1}mm;text-align:center;font-size:2.4mm;letter-spacing:.08em;white-space:nowrap">'
-              f'{R.CIUDAD[t["city"]]} · Territorio</div>'
+              f'{R.CIUDAD[t["city"]]} · {R.ROTULO["territorio"]}</div>'
               f'<div class="t" style="top:{pie + 4.2}mm;left:{b + 18.5}mm;right:{b + 18.5}mm">'
               f'<p class="txt" style="font-style:italic;font-size:2.6mm;margin:0">{html.escape(t["blurb"])}</p></div>')
     css = f".name, .t, .txt {{ color: {c['tinta']}; }} .lab {{ color: {c['rotulo']}; }}"
