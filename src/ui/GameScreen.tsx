@@ -15,7 +15,8 @@ import type { GameSettings } from './settings.ts';
 import { cardKnown, challengeStatus, exportLog, pointsText, rulesSummary, territoryName, variantList } from './text.ts';
 import { TimelinePanel } from './TimelinePanel.tsx';
 import { useGame, type GameController } from './useGame.ts';
-import { ZoomLayer, useZoom, zoomCard, zoomTerritory } from './Zoom.tsx';
+import { LeaveModal, RoomModal } from './RoomParts.tsx';
+import { ZoomLayer, cardRule, isTouch, useZoom, zoomCard, zoomTerritory } from './Zoom.tsx';
 
 type Focus = { kind: 'card'; type: number } | { kind: 'territory'; territory: number } | null;
 
@@ -45,9 +46,13 @@ function targetLabel(action: Action['type'], card: string, owner: string): strin
   }
 }
 
-export function GameScreen({ settings, onExit }: { settings: GameSettings; onExit: () => void }) {
-  const game = useGame(settings);
-  const { state: st, names, options } = game;
+/** Partida en este dispositivo: contra la IA o pasándolo de mano en mano. */
+export function LocalGame({ settings, onExit }: { settings: GameSettings; onExit: () => void }) {
+  return <GameScreen game={useGame(settings)} onExit={onExit} />;
+}
+
+export function GameScreen({ game, onExit }: { game: GameController; onExit: () => void }) {
+  const { state: st, names, options, settings, room } = game;
   const ct = st.setup.cardType;
   const n = st.setup.numPlayers;
   const cfg = st.setup.config;
@@ -60,6 +65,8 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
   const [showDiscard, setShowDiscard] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [reviewing, setReviewing] = useState(false);
+  const [showRoom, setShowRoom] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const { zoom, handlers } = useZoom();
   // Los textos de las vistas previas se rehacen al cambiar de idioma.
   const lang = useLang();
@@ -168,11 +175,12 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
   };
 
   const downloadLog = (): void => {
-    const blob = new Blob([`TOGRA · ${tr('semilla', 'seed')} ${game.seed} · ${tr('reglas', 'rules')}: ${cfg.name}\n\n${exportLog(st, names)}`], { type: 'text/plain;charset=utf-8' });
+    const which = room ? `${tr('sala', 'room')} ${room.code}` : `${tr('semilla', 'seed')} ${game.seed}`;
+    const blob = new Blob([`TOGRA · ${which} · ${tr('reglas', 'rules')}: ${cfg.name}\n\n${exportLog(st, names)}`], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `togra-${tr('partida', 'game')}-${game.seed}.txt`;
+    a.download = `togra-${tr('partida', 'game')}-${room?.code ?? game.seed}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -180,8 +188,8 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
   const pendingScout = st.pending?.kind === 'scout' && options.length > 0;
   const handVisible = game.canSee(handPlayer);
   const hand = st.hands[handPlayer] ?? [];
-  /** Un único humano: la mano que se ve es siempre la suya. */
-  const ownHand = game.viewer >= 0 && settings.seats.filter((x) => x.kind === 'human').length === 1;
+  /** Un único humano en este dispositivo: la mano que se ve es siempre la suya. */
+  const ownHand = game.viewer >= 0 && (!!room || settings.seats.filter((x) => x.kind === 'human').length === 1);
   const order = Array.from({ length: n }, (_, i) => (i + Math.max(0, game.viewer)) % n);
 
   return (
@@ -217,8 +225,8 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
         </section>
 
         <Prompt game={game} selected={selected} onCancel={() => setSelected(null)} tapada={tapada} onTapada={canHide ? () => setTapada(!tapada) : null}>
-          <span className="hand-owner" style={playerStyle(handPlayer)}>
-            <Shield player={handPlayer} /> {ownHand ? tr('Tu mano', 'Your hand') : tr(`Mano de ${names[handPlayer]}`, `${names[handPlayer]}’s hand`)}
+          <span className={`hand-owner ${ownHand ? 'is-own' : ''}`} style={playerStyle(handPlayer)}>
+            <Shield player={handPlayer} /> <span>{ownHand ? tr('Tu mano', 'Your hand') : tr(`Mano de ${names[handPlayer]}`, `${names[handPlayer]}’s hand`)}</span>
           </span>
         </Prompt>
 
@@ -239,7 +247,7 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
               const see = (): void => setFocus({ kind: 'card', type });
               // La casilla recibe el cursor y la carta crece por encima de ella sin tapar la casilla de al lado.
               return (
-                <div key={c} className={`hand-slot can-zoom ${selected === c ? 'is-selected' : ''} ${playable ? 'is-playable' : ''}`} onMouseEnter={see}>
+                <div key={c} className={`hand-slot can-zoom ${selected === c ? 'is-selected' : ''} ${playable ? 'is-playable' : ''}`} onMouseEnter={see} data-zoom={isTouch() ? zoomCard(type) : undefined}>
                   <button
                     className="hand-card"
                     disabled={!playable}
@@ -286,7 +294,12 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
                 {game.paused ? tr('Reanudar', 'Resume') : tr('Pausar', 'Pause')}
               </button>
             )}
-            <button className="btn btn-small" onClick={onExit}>
+            {room && (
+              <button className="btn btn-small" onClick={() => setShowRoom(true)}>
+                {tr('Sala', 'Room')}
+              </button>
+            )}
+            <button className="btn btn-small" onClick={room ? () => setLeaving(true) : onExit}>
               {tr('Salir', 'Exit')}
             </button>
             <LangToggle />
@@ -301,7 +314,7 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
 
         <TimelinePanel game={game} onDownload={downloadLog} />
         <p className="seed muted" title={variantList(cfg) || undefined}>
-          {tr('Semilla', 'Seed')} {game.seed} · {rulesSummary(cfg)}
+          {room ? `${tr('Sala', 'Room')} ${room.code}` : `${tr('Semilla', 'Seed')} ${game.seed}`} · {rulesSummary(cfg)}
         </p>
       </aside>
 
@@ -333,7 +346,8 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
             setReviewing(false);
             game.restart();
           }}
-          onSetup={onExit}
+          onSetup={room ? (room.isHost ? room.toLobby : () => setLeaving(true)) : onExit}
+          room={room}
           onExport={downloadLog}
           onReview={() => setReviewing(true)}
         />
@@ -351,14 +365,21 @@ export function GameScreen({ settings, onExit }: { settings: GameSettings; onExi
           </button>
         </div>
       )}
-      <ZoomLayer zoom={zoom} />
+      {room?.trouble && (
+        <div className="error-bar" role="status">
+          {room.trouble}
+        </div>
+      )}
+      {room && showRoom && <RoomModal game={game} room={room} onClose={() => setShowRoom(false)} />}
+      {room && leaving && <LeaveModal room={room} onStay={() => setLeaving(false)} onLeave={onExit} />}
+      <ZoomLayer zoom={zoom} config={cfg} />
     </div>
   );
 }
 
 /** Marcador de los jugadores. (Exportado, como la columna de territorio y el aviso, para poder probarlo.) */
 export function PlayersBar({ game }: { game: GameController }) {
-  const { state: st, names, settings } = game;
+  const { state: st, names, settings, room } = game;
   const mode = st.setup.config.victory.mode;
   // Con victoria por puntos no hay un número fijo de territorios que conseguir.
   const toWin = mode === 'points' ? Math.max(1, ...st.conquered.map((c) => c.length)) : st.setup.config.territoriesToWin;
@@ -379,13 +400,19 @@ export function PlayersBar({ game }: { game: GameController }) {
                 {team >= 0 && <span className={`team-chip team-${team}`}>{TEAM_NAME[team]}</span>}
               </strong>
               <span className="player-sub">
-                {active ? (
+                {room && !room.online[p] && !room.auto[p] ? (
+                  <span className="offline-flag">{tr('Sin conexión', 'Offline')}</span>
+                ) : active ? (
                   <span className="turn-flag">{game.thinking ? tr('Pensando…', 'Thinking…') : p === game.viewer ? tr('Tu turno', 'Your turn') : tr('Su turno', 'Their turn')}</span>
                 ) : seat.kind === 'ai' ? (
                   <>
                     {tr('IA', 'AI')}
                     <span className="level"> {difficultyText(seat.level).label}</span>
                   </>
+                ) : room?.auto[p] ? (
+                  tr('Juega la IA', 'AI playing')
+                ) : room ? (
+                  tr('En línea', 'Online')
                 ) : (
                   tr('Humano', 'Human')
                 )}{' '}
@@ -683,12 +710,12 @@ export function Prompt({
   /** Lo que va delante del aviso, en la misma franja: de quién es la mano que se ve. */
   children?: ReactNode;
 }) {
-  const { state: st, names, options } = game;
+  const { state: st, names, options, room } = game;
   const ct = st.setup.cardType;
   const cfg = st.setup.config;
   const pend = st.pending;
   let text: string;
-  let buttons: { label: string; action: Action; primary?: boolean }[] = [];
+  let buttons: { label: string; action?: Action; run?: () => void; primary?: boolean }[] = [];
   let tone = 'wait';
   const inSlot = (i: number): string => territoryName(st.slots[i]!.territory);
 
@@ -696,6 +723,12 @@ export function Prompt({
     text = tr('Partida terminada.', 'Game over.');
   } else if (game.paused) {
     text = tr('Partida en pausa.', 'Game paused.');
+  } else if (room?.sending) {
+    text = tr('Enviando tu jugada…', 'Sending your move…');
+  } else if (!options.length && room && !room.online[game.decider] && !room.auto[game.decider]) {
+    const who = names[game.decider];
+    text = tr(`Le toca a ${who}, que no tiene conexión.`, `It’s ${who}’s turn, but they are offline.`);
+    if (room.isHost) buttons = [{ label: tr('Que juegue la IA', 'Let the AI play'), run: () => room.setAuto(game.decider, true) }];
   } else if (!options.length) {
     text = game.thinking
       ? tr(`${names[game.decider]} está pensando…`, `${names[game.decider]} is thinking…`)
@@ -808,10 +841,12 @@ export function Prompt({
           </span>
         )}
       </p>
+      {/* En el móvil no hay panel de detalle a la vista: lo que hace la carta elegida se lee aquí. */}
+      {choosing && !tapada && cardRule(ct[selected!], cfg) && <small className="prompt-rule">{cardRule(ct[selected!], cfg)}</small>}
       {(buttons.length > 0 || choosing) && (
         <div className="prompt-actions">
           {buttons.map((b) => (
-            <button key={b.label} className={`btn btn-small ${b.primary ? 'btn-primary' : ''}`} onClick={() => game.act(b.action)}>
+            <button key={b.label} className={`btn btn-small ${b.primary ? 'btn-primary' : ''}`} onClick={() => (b.run ? b.run() : game.act(b.action!))}>
               {b.label}
             </button>
           ))}

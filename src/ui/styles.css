@@ -360,6 +360,137 @@ legend {
   align-items: center;
 }
 
+/* ───────── Jugar en línea ───────── */
+
+.mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+
+.mode-row > .btn {
+  margin-bottom: 0.9rem;
+}
+
+.seat-open {
+  font-size: 0.92rem;
+  font-style: italic;
+}
+
+.left-room {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--oro);
+  border-radius: 3px;
+}
+
+.left-room > span {
+  flex: 1 1 12rem;
+}
+
+.join {
+  display: grid;
+  gap: 1rem;
+  max-width: 26rem;
+}
+
+.join > label {
+  display: grid;
+  gap: 0.3rem;
+  font-family: var(--display);
+  color: var(--pergamino-2);
+}
+
+.join input {
+  font-size: 1.15rem;
+}
+
+.join .code-input {
+  font-family: var(--display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+.join-actions,
+.invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.4rem;
+}
+
+.invite-qr {
+  width: clamp(120px, 34vw, 168px);
+  aspect-ratio: 1;
+  border-radius: 6px;
+}
+
+.room-code {
+  font-family: var(--display);
+  font-size: clamp(2.1rem, 9vw, 3rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.16em;
+  color: var(--oro);
+  user-select: all;
+}
+
+.room-seats {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 0.8rem;
+}
+
+.room-seats li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  min-height: 2.3rem;
+}
+
+.room-seats li.is-open strong {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--pergamino-2);
+}
+
+.room-seats .muted {
+  font-size: 0.88rem;
+}
+
+.seat-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.modal .room-seats {
+  margin-block: 1.1rem 0;
+}
+
+.modal .room-seats .btn {
+  margin-left: auto;
+}
+
+.offline-flag {
+  color: #ffb4a4;
+}
+
 .team-chip {
   font-family: var(--display);
   font-size: 0.8rem;
@@ -1141,6 +1272,11 @@ button.strip.is-target:hover {
   gap: 0.4rem;
 }
 
+/* Solo en pantallas táctiles: qué hace la carta elegida. */
+.prompt-rule {
+  display: none;
+}
+
 /* Mano */
 
 .hand-area {
@@ -1588,6 +1724,7 @@ button.stock-pile {
   inset: 0;
   z-index: 20;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: 1rem;
   background: rgb(8 6 4 / 0.66);
@@ -1599,7 +1736,7 @@ button.stock-pile {
 
 .modal {
   width: min(520px, 100%);
-  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
   display: flex;
   flex-direction: column;
   background: var(--tinta-2);
@@ -1691,9 +1828,30 @@ button.stock-pile {
   }
 }
 
+/* En una pantalla táctil, en el centro y con su regla debajo. */
+.zoom-touch {
+  left: 50%;
+  top: 50%;
+  width: min(66vw, 44dvh);
+  max-height: 92dvh;
+  translate: -50% -50%;
+  animation-delay: 0s;
+}
+
+.zoom-touch.zoom-terr {
+  width: min(60vw, 38dvh);
+}
+
 @media (hover: none) {
-  .zoom {
-    display: none;
+  .game [data-zoom] {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  /* Un botón apagado no se entera de los toques: que los reciba la carta. */
+  .hand-card:disabled,
+  .strip:disabled {
+    pointer-events: none;
   }
 }
 
@@ -2128,6 +2286,7 @@ button.stock-pile {
 
 .final-terrs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.4rem;
 }
 
@@ -2269,6 +2428,209 @@ button.stock-pile {
 
   .stock {
     justify-self: end;
+  }
+}
+
+/* De pie (móviles y tabletas), la mesa ocupa justo la pantalla: jugadores arriba, tu mano abajo y los territorios en
+   medio, que se desplazan si no caben. Debajo asoman los botones y, al bajar, el historial. */
+@media (max-width: 980px) and (orientation: portrait) {
+  .board {
+    height: calc(100dvh - 3.1rem);
+    min-height: 30rem;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    padding-bottom: 0.4rem;
+  }
+
+  .side {
+    grid-template-rows: auto auto minmax(0, 60dvh) auto;
+    padding-top: 0.45rem;
+  }
+
+  .side .wordmark {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .setup-art {
+    display: none;
+  }
+
+  .setup {
+    align-items: start;
+  }
+
+  .setup .segmented button {
+    font-size: 0.95rem;
+    padding-inline: 0.8em;
+  }
+
+  /* El nivel solo hace falta si juega la IA, y va debajo del nombre. */
+  .seats li > select:last-of-type:disabled {
+    display: none;
+  }
+
+  .seats li > select + select {
+    grid-column: 2 / -1;
+  }
+
+  .game {
+    --hw: min(calc((100vw - 1.8rem - 1.05rem) / 4), 17dvh);
+    --tw: clamp(66px, min(21vw, 12.5dvh), 110px);
+    /* Dos territorios y un trozo del tercero, para que se vea que hay más. */
+    --tcol: 42.5vw;
+  }
+
+  .board {
+    padding-inline: 0.9rem;
+    gap: 0.35rem;
+  }
+
+  .table {
+    gap: 10px;
+    margin-inline: -0.9rem;
+    padding-inline: 0.9rem;
+    scroll-padding-inline: 0.9rem;
+    scroll-snap-type: x proximity;
+  }
+
+  .terr {
+    scroll-snap-align: start;
+  }
+
+  .hand {
+    gap: 0.35rem;
+    justify-content: center;
+  }
+
+  .hand-area {
+    row-gap: 0.25rem;
+  }
+
+  /* El mazo y los descartes, solo con su cuenta. */
+  .stock {
+    justify-self: stretch;
+    justify-content: space-between;
+  }
+
+  .stock-pile {
+    width: auto;
+  }
+
+  .stock-pile .card-img,
+  .stock-pile .stock-empty {
+    display: none;
+  }
+
+  button.stock-pile {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .hand-owner.is-own {
+    border: 0;
+    padding: 0;
+  }
+
+  .hand-owner.is-own > span {
+    display: none;
+  }
+
+  .prompt {
+    flex-wrap: wrap;
+    gap: 0.3rem 0.6rem;
+  }
+
+  .prompt p {
+    flex: 1 1 60%;
+  }
+
+  .inspector {
+    display: none;
+  }
+
+  /* Final de la partida: el nombre y la puntuación arriba, los territorios debajo. */
+  .final-board li {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.45rem;
+    padding: 0.45rem 0.6rem;
+  }
+
+  .final-who {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .final-terrs {
+    padding-left: 2.7rem;
+  }
+
+  .mini-terr {
+    width: 42px;
+  }
+
+  /* De tres jugadores en adelante, todos en una fila: nombre, puntos y territorios. */
+  .players:has(.player:nth-child(3)) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .players:has(.player:nth-child(3)) .player {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.15rem 0.25rem;
+    padding: 0.3rem 0.35rem;
+  }
+
+  .players:has(.player:nth-child(3)) .player > .shield {
+    display: none;
+  }
+
+  .players:has(.player:nth-child(3)) .player-id strong {
+    font-size: 0.82rem;
+  }
+
+  .players:has(.player:nth-child(3)) .player-sub:not(:has(.offline-flag)) {
+    display: none;
+  }
+
+  .players:has(.player:nth-child(3)) .player-sub {
+    font-size: 0.68rem;
+  }
+
+  .players:has(.player:nth-child(3)) .player-terrs {
+    grid-column: 1;
+    grid-row: 2;
+    gap: 2px;
+  }
+
+  .players:has(.player:nth-child(3)) .player-points {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    border: 0;
+    padding: 0;
+  }
+
+  .players:has(.player:nth-child(3)) .terr-slot {
+    width: 12px;
+    height: 18px;
+  }
+}
+
+@media (hover: none) and (max-width: 980px) {
+  .prompt-rule {
+    display: block;
+    order: 1;
+    color: inherit;
+    flex: 1 0 100%;
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+
+  .prompt-actions {
+    order: 2;
   }
 }
 

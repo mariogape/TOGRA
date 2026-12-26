@@ -5,12 +5,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DIFFICULTY, makeBot, playOut } from '../src/ai/index.ts';
 import { ABILITY_LABEL_EN, CARD_NAME_EN, TERRITORY_EN } from '../src/cards/catalog.en.ts';
 import { ABILITY_LABEL, CARD_TYPES, TERRITORIES, type Ability } from '../src/cards/catalog.ts';
 import { applyAction, createGame, legalActions, makeRng, rngInt, toMove } from '../src/engine/index.ts';
 import type { GameState } from '../src/engine/index.ts';
+import type { Refusal, RoomSeat, RoomView } from '../src/net/protocol.ts';
+import type { RoomSession } from '../src/net/session.ts';
 import {
   AUTHOR_GAME,
   FINALS,
@@ -29,12 +31,15 @@ import { count, listAnd, ordinal, setLang, tr } from '../src/ui/i18n.ts';
 import { cardSrc, difficultyText, seatName } from '../src/ui/labels.ts';
 import { CardDetail, DiscardModal, GameOverModal, GameRules, ResolutionModal, RulesModal, TerritoryDetail } from '../src/ui/Modals.tsx';
 import { PlayersBar, Prompt, TerritoryColumn } from '../src/ui/GameScreen.tsx';
+import { JoinScreen, RoomScreen, unsupportedText } from '../src/ui/Online.tsx';
+import { LeaveModal, RoomModal } from '../src/ui/RoomParts.tsx';
 import { SetupScreen } from '../src/ui/SetupScreen.tsx';
 import { DEFAULT_SETTINGS, settingsProblems } from '../src/ui/settings.ts';
 import { pileTargets } from '../src/ui/targets.ts';
 import { abilityRule, challengeStatus, describeEvent, exportLog, rulesSummary, variantList } from '../src/ui/text.ts';
 import { buildTimeline } from '../src/ui/timeline.ts';
-import type { GameController } from '../src/ui/useGame.ts';
+import type { GameController, RoomControls } from '../src/ui/useGame.ts';
+import { roomTrouble } from '../src/ui/useRoomGame.ts';
 
 const NAMES = ['Ann', 'Ben', 'Cat', 'Dan', 'Eve'];
 const nothing = (): void => {};
@@ -242,6 +247,86 @@ describe('interfaz en inglés', () => {
     });
     // Han salido todas las preguntas que hace el juego.
     for (const kind of ['turno', 'messenger', 'thief', 'flip', 'exile', 'relocate', 'scout', 'useAbility', 'declare', 'extraPlay']) expect([...asked]).toContain(kind);
+  });
+
+  it('las pantallas de las partidas en línea están en inglés', () => {
+    vi.stubGlobal('location', { hostname: 'example.org', origin: 'https://example.org', pathname: '/TOGRA/', hash: '', search: '' });
+    const config = configFromVariants(PRODUCTION);
+    const seats: RoomSeat[] = [
+      { name: 'Ann', kind: 'human', level: 'normal', auto: false },
+      { name: 'Ben', kind: 'human', level: 'normal', auto: false },
+      { name: 'Cat', kind: 'ai', level: 'facil', auto: false },
+      { name: '', kind: 'open', level: 'normal', auto: false },
+    ];
+    /** Una sala de mentira: solo lo que miran las pantallas. */
+    const session = (kind: 'host' | 'guest', view: RoomView | null, room: object = {}, connected = true): RoomSession =>
+      ({
+        kind,
+        code: 'KXMRTP',
+        room: { seats, view, status: 'in', why: null, vacant: [], unanswered: false, hostOnline: true, sending: null, ...room },
+        subscribe: () => nothing,
+        version: () => 1,
+        view: () => view,
+        online: () => [true, false, true, false],
+        connected: () => connected,
+        act: nothing,
+        leave: nothing,
+      }) as unknown as RoomSession;
+    const shown = (s: RoomSession, where: string): string => {
+      const el = createElement(RoomScreen, { session: s, settings: DEFAULT_SETTINGS, onExit: nothing });
+      expectEnglishView(el, where);
+      return readable(renderToStaticMarkup(el));
+    };
+
+    // Preparación y entrada.
+    const initial = { ...DEFAULT_SETTINGS, online: true, seats: seats.slice(0, 3).map((x) => ({ name: x.name, kind: x.kind === 'ai' ? ('ai' as const) : ('human' as const), level: x.level })) };
+    for (const busy of [false, true]) {
+      expectEnglishView(createElement(SetupScreen, { initial, onStart: nothing, onJoin: nothing, busy, left: { code: 'KXMRTP', resume: nothing, forget: nothing } }), 'crear la sala');
+      expectEnglishView(createElement(JoinScreen, { code: '', busy, onJoin: nothing, onBack: nothing }), 'entrar');
+    }
+    expectEnglish(unsupportedText(), 'navegador antiguo');
+
+    // Sala de espera, de quien la crea y de quien entra.
+    const lobby: RoomView = { code: 'KXMRTP', rev: 1, seat: 0, seats, rules: config, game: null };
+    expect(shown(session('host', lobby), 'sala del anfitrión')).toContain('One player is missing');
+    expect(shown(session('guest', { ...lobby, seat: 1 }), 'sala del invitado')).toContain('You are in');
+
+    // Sin entrar todavía, con cada motivo, y la sala cerrada.
+    const waiting: [object, boolean, string][] = [
+      [{ status: 'joining' }, true, 'Joining the room'],
+      [{ status: 'joining', unanswered: true }, true, 'Nobody is answering'],
+      [{ status: 'joining', unanswered: true }, false, 'Could not connect'],
+      ...(['full', 'version', 'started'] as Refusal[]).map((why): [object, boolean, string] => [{ status: 'refused', why }, true, 'Room']),
+      [{ status: 'refused', why: 'started', vacant: [{ seat: 1, name: 'Ben' }] }, true, 'Ben’s'],
+      [{ status: 'closed' }, true, 'has been closed'],
+      [{ status: 'closed', why: 'kicked' }, true, 'have left'],
+    ];
+    for (const [room, connected, expected] of waiting) expect(shown(session('guest', null, room, connected), JSON.stringify(room))).toContain(expected);
+
+    // Avisos de conexión.
+    const view = { ...lobby, seat: 1 };
+    expect(roomTrouble(session('guest', view), 'Ann')).toBeNull();
+    for (const s of [session('guest', view, { hostOnline: false }), session('host', lobby, {}, false)]) expectEnglish(roomTrouble(s, 'Ann')!, 'conexión');
+
+    // La mesa y sus ventanas.
+    const s = createGame({ numPlayers: 3, seed: 4, config, record: true });
+    const table = { state: s, id: 1, step: 0, options: [] };
+    const playing = seats.slice(0, 3);
+    for (const auto of [false, true]) {
+      const game: RoomView = { ...lobby, seats: playing.map((x, i) => (i === 1 ? { ...x, auto } : x)), game: table };
+      expect(shown(session('host', game), 'mesa del anfitrión')).toContain('Room');
+      expect(shown(session('guest', { ...game, seat: 2 }, { hostOnline: false }), 'mesa del invitado')).toContain('not responding');
+    }
+    const room: RoomControls = { code: 'KXMRTP', isHost: true, hostName: 'Ann', online: [true, false, true], auto: [false, false, true], sending: false, trouble: null, setAuto: nothing, toLobby: nothing };
+    for (const isHost of [true, false]) {
+      const r = { ...room, isHost };
+      const game = { ...controller(s), room: r };
+      expectEnglishView(createElement(RoomModal, { game, room: r, onClose: nothing }), 'ventana de la sala');
+      expectEnglishView(createElement(LeaveModal, { room: r, onStay: nothing, onLeave: nothing }), 'salir de la sala');
+      const over = finished(3, 5, PRODUCTION);
+      expectEnglishView(createElement(GameOverModal, { state: over, names: NAMES, room: r, onAgain: nothing, onSetup: nothing, onExport: nothing, onReview: nothing }), 'final en línea');
+    }
+    vi.unstubAllGlobals();
   });
 
   it('la franja de avisos es corta en los dos idiomas', () => {

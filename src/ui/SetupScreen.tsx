@@ -7,7 +7,9 @@ import { CARD_TYPES, type CardType } from '../cards/catalog.ts';
 import { AUTHOR_GAME, FINALS, PRODUCTION, PRODUCTION_OPEN, PROPOSAL, PROPOSAL_BLUFF, VARIANTS, VARIANT_GROUPS, isProduction } from '../rules/config.ts';
 import { count, tr, useLang } from './i18n.ts';
 import { abilityName, cardSrc, difficultyText, rulesLabel, seatName, typeName, variantText } from './labels.ts';
+import { onlineSupported } from '../net/code.ts';
 import { RulesModal } from './Modals.tsx';
+import { unsupportedText } from './Online.tsx';
 import { LangToggle, Shield, playerStyle } from './parts.tsx';
 import { MAX_COPIES, buildConfig, defaultSeat, deckCopies, settingsProblems, variantCopies, type GameSettings, type Seat } from './settings.ts';
 
@@ -23,7 +25,18 @@ function cardSummary(t: CardType): string {
   return parts.join(' + ') + (t.ability ? ` · ${abilityName(t.ability)}` : '');
 }
 
-export function SetupScreen({ initial, onStart }: { initial: GameSettings; onStart: (s: GameSettings) => void }) {
+export interface SetupProps {
+  initial: GameSettings;
+  onStart: (s: GameSettings) => void;
+  /** Entrar en la sala de otra persona. */
+  onJoin?: () => void;
+  /** Sala que se quedó abierta en este navegador. */
+  left?: { code: string; resume: () => void; forget: () => void } | null;
+  /** Se está abriendo una sala. */
+  busy?: boolean;
+}
+
+export function SetupScreen({ initial, onStart, onJoin, left, busy = false }: SetupProps) {
   const [s, setS] = useState<GameSettings>(initial);
   const [showRules, setShowRules] = useState(false);
   // El nombre de fábrica del primer jugador («Jugador») sigue al idioma. Uno en blanco se deja: hay que escribirlo.
@@ -34,13 +47,20 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
   const n = s.seats.length;
   const problems = settingsProblems(s);
   const canTeams = n === 4;
+  /** Sitio para alguien que juega desde otro dispositivo. */
+  const remote = (i: number): boolean => s.online && i > 0;
 
   const setCount = (count: number): void => {
-    const seats = Array.from({ length: count }, (_, i) => s.seats[i] ?? defaultSeat(i));
+    const seats = Array.from({ length: count }, (_, i) => s.seats[i] ?? (s.online ? { ...defaultSeat(i), kind: 'human' as const } : defaultSeat(i)));
     setS({ ...s, seats, teams: count === 4 ? s.teams : false, first: s.first !== 'random' && s.first >= count ? 'random' : s.first });
   };
   const setSeat = (i: number, patch: Partial<Seat>): void => {
     setS({ ...s, seats: s.seats.map((seat, k) => (k === i ? { ...seat, ...patch } : seat)) });
+  };
+  /** Al pasar a jugar en línea los demás sitios esperan a personas; al volver, los ocupa la IA. */
+  const setOnline = (online: boolean): void => {
+    if (online === s.online) return;
+    setS({ ...s, online, seats: s.seats.map((seat, i) => ({ ...seat, kind: i === 0 || online ? 'human' : 'ai' })) });
   };
   const toggleVariant = (key: string): void => {
     setS({ ...s, variants: s.variants.includes(key) ? s.variants.filter((k) => k !== key) : [...s.variants, key] });
@@ -84,8 +104,35 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
           <p className="setup-tag">{tr('Toledo y Granada. Disputa los territorios y reúne más que nadie.', 'Toledo and Granada. Fight over the territories and gather more than anyone else.')}</p>
         </header>
 
+        {left && (
+          <div className="left-room" role="status">
+            <span>{tr(`Tienes una sala abierta: ${left.code}`, `You have an open room: ${left.code}`)}</span>
+            <button type="button" className="btn btn-small btn-primary" disabled={busy} onClick={left.resume}>
+              {tr('Volver', 'Return')}
+            </button>
+            <button type="button" className="btn btn-small" disabled={busy} onClick={left.forget}>
+              {tr('Olvidarla', 'Discard')}
+            </button>
+          </div>
+        )}
+
         <fieldset>
           <legend>{tr('Jugadores', 'Players')}</legend>
+          <div className="mode-row">
+            <div className="segmented" role="radiogroup" aria-label={tr('Dónde se juega', 'Where to play')}>
+              <button type="button" role="radio" aria-checked={!s.online} className={s.online ? '' : 'is-on'} onClick={() => setOnline(false)}>
+                {tr('En este dispositivo', 'On this device')}
+              </button>
+              <button type="button" role="radio" aria-checked={s.online} className={s.online ? 'is-on' : ''} onClick={() => setOnline(true)}>
+                {tr('Cada uno en el suyo', 'Each on their own')}
+              </button>
+            </div>
+            {onJoin && (
+              <button type="button" className="btn btn-small" onClick={onJoin}>
+                {tr('Entrar con una clave', 'Join with a code')}
+              </button>
+            )}
+          </div>
           <div className="segmented" role="radiogroup" aria-label={tr('Número de jugadores', 'Number of players')}>
             {[2, 3, 4, 5].map((c) => (
               <button key={c} type="button" role="radio" aria-checked={n === c} className={n === c ? 'is-on' : ''} onClick={() => setCount(c)}>
@@ -98,16 +145,24 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
             {s.seats.map((seat, i) => (
               <li key={i} style={playerStyle(i)}>
                 <Shield player={i} size={22} />
-                <input
-                  value={seat.name}
-                  onChange={(e) => setSeat(i, { name: e.target.value })}
-                  aria-label={tr(`Nombre del jugador ${i + 1}`, `Name of player ${i + 1}`)}
-                  maxLength={16}
-                />
-                <select value={seat.kind} onChange={(e) => setSeat(i, { kind: e.target.value as Seat['kind'] })} aria-label={tr(`Tipo del jugador ${i + 1}`, `Type of player ${i + 1}`)}>
-                  <option value="human">{tr('Humano', 'Human')}</option>
-                  <option value="ai">{tr('IA', 'AI')}</option>
-                </select>
+                {remote(i) && seat.kind === 'human' ? (
+                  <span className="muted seat-open">{tr('Entra con la clave', 'Joins with the code')}</span>
+                ) : (
+                  <input
+                    value={seat.name}
+                    onChange={(e) => setSeat(i, { name: e.target.value })}
+                    aria-label={tr(`Nombre del jugador ${i + 1}`, `Name of player ${i + 1}`)}
+                    maxLength={16}
+                  />
+                )}
+                {s.online && i === 0 ? (
+                  <span className="muted seat-open">{tr('Tú', 'You')}</span>
+                ) : (
+                  <select value={seat.kind} onChange={(e) => setSeat(i, { kind: e.target.value as Seat['kind'] })} aria-label={tr(`Tipo del jugador ${i + 1}`, `Type of player ${i + 1}`)}>
+                    <option value="human">{s.online ? tr('Persona', 'Person') : tr('Humano', 'Human')}</option>
+                    <option value="ai">{tr('IA', 'AI')}</option>
+                  </select>
+                )}
                 <select
                   value={seat.level}
                   disabled={seat.kind !== 'ai'}
@@ -125,7 +180,17 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
               </li>
             ))}
           </ul>
-          {s.seats.filter((x) => x.kind === 'human').length > 1 && (
+          {s.online && (
+            <p className="hint">
+              {onlineSupported()
+                ? tr(
+                    'Al crear la sala verás una clave, un enlace y un código QR para los demás. Este dispositivo lleva la partida: déjalo abierto.',
+                    'When you create the room you will get a code, a link and a QR code for the others. This device runs the game: keep it open.',
+                  )
+                : unsupportedText()}
+            </p>
+          )}
+          {!s.online && s.seats.filter((x) => x.kind === 'human').length > 1 && (
             <p className="hint">{tr('Varios humanos comparten pantalla: las manos se ocultan al cambiar de turno.', 'Several humans share the screen: hands are hidden between turns.')}</p>
           )}
           {s.seats.every((x) => x.kind === 'ai') && <p className="hint">{tr('Sin humanos, verás la partida como espectador con todas las manos a la vista.', 'With no humans, you will watch the game as a spectator with every hand visible.')}</p>}
@@ -166,7 +231,7 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
             </label>
             <label>
               {tr('Semilla', 'Seed')}
-              <input value={s.seed} onChange={(e) => setS({ ...s, seed: e.target.value })} placeholder={tr('Aleatoria', 'Random')} inputMode="numeric" />
+              <input value={s.online ? '' : s.seed} disabled={s.online} onChange={(e) => setS({ ...s, seed: e.target.value })} placeholder={tr('Aleatoria', 'Random')} inputMode="numeric" />
             </label>
           </div>
         </fieldset>
@@ -313,8 +378,8 @@ export function SetupScreen({ initial, onStart }: { initial: GameSettings; onSta
           </ul>
         )}
 
-        <button type="submit" className="btn btn-primary btn-big" disabled={problems.length > 0}>
-          {tr('Empezar la partida', 'Start the game')}
+        <button type="submit" className="btn btn-primary btn-big" disabled={problems.length > 0 || busy || (s.online && !onlineSupported())}>
+          {!s.online ? tr('Empezar la partida', 'Start the game') : busy ? tr('Creando la sala…', 'Creating the room…') : tr('Crear la sala', 'Create the room')}
         </button>
       </form>
       {showRules && <RulesModal config={buildConfig(s)} numPlayers={n} onClose={() => setShowRules(false)} />}

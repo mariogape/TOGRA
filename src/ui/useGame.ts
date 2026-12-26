@@ -39,6 +39,26 @@ export interface GameController {
   confirmHandoff: () => void;
   setPaused: (p: boolean) => void;
   restart: () => void;
+  /** Partida en línea, con cada jugador en su dispositivo; sin esto, todos juegan en este. */
+  room?: RoomControls;
+}
+
+export interface RoomControls {
+  code: string;
+  /** Este dispositivo es el que creó la sala y lleva la partida. */
+  isHost: boolean;
+  hostName: string;
+  /** Por jugador: tiene conexión. */
+  online: readonly boolean[];
+  /** Por jugador: la IA juega por él mientras no está. */
+  auto: readonly boolean[];
+  /** La jugada se ha enviado y aún no se ha confirmado. */
+  sending: boolean;
+  /** Problema de conexión que hay que contar, o null. */
+  trouble: string | null;
+  setAuto: (player: number, auto: boolean) => void;
+  /** Volver a la sala de espera con los mismos jugadores (solo quien la creó). */
+  toLobby: () => void;
 }
 
 function newSeed(settings: GameSettings): number {

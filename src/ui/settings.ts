@@ -14,6 +14,8 @@ export interface Seat {
 }
 
 export interface GameSettings {
+  /** Cada jugador en su dispositivo: los asientos humanos, menos el primero, esperan a que alguien entre con la clave. */
+  online: boolean;
   seats: Seat[];
   teams: boolean;
   /** Claves de VARIANTS activas. */
@@ -44,6 +46,7 @@ export function defaultSeat(i: number): Seat {
 }
 
 export const DEFAULT_SETTINGS: GameSettings = {
+  online: false,
   seats: [defaultSeat(0), defaultSeat(1)],
   teams: false,
   // Al abrir el juego viene cargada la versión de producción.

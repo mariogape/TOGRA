@@ -13,7 +13,7 @@ import { abilityName, bonusName, territoryBlurb, territoryName, typeName, varian
 import { AbilityIcon, CardBack, CardFace, Modal, Pips, Shield, TerritoryFace, playerStyle } from './parts.tsx';
 import { Rulebook } from './Rulebook.tsx';
 import { abilityRule, activeVariants, bonusText, followsRulebook, pointsText, tiebreakText, winText } from './text.ts';
-import type { ResolutionEvent } from './useGame.ts';
+import type { ResolutionEvent, RoomControls } from './useGame.ts';
 import { zoomCard, zoomTerritory } from './Zoom.tsx';
 
 const cityTag = (city: 'toledo' | 'granada'): string => tr(`Territorio de ${CITY_LABEL[city]}`, `${CITY_LABEL[city]} territory`);
@@ -431,6 +431,7 @@ export function GameOverModal({
   onSetup,
   onExport,
   onReview,
+  room,
 }: {
   state: GameState;
   names: readonly string[];
@@ -438,6 +439,7 @@ export function GameOverModal({
   onSetup: () => void;
   onExport: () => void;
   onReview: () => void;
+  room?: RoomControls;
 }) {
   const teams = new Set(state.winners.map((p) => state.setup.teamOf[p]));
   const draw = teams.size !== 1;
@@ -465,11 +467,13 @@ export function GameOverModal({
             {tr('Descargar historial', 'Download history')}
           </button>
           <button className="btn" onClick={onSetup}>
-            {tr('Cambiar ajustes', 'Change settings')}
+            {!room ? tr('Cambiar ajustes', 'Change settings') : room.isHost ? tr('Cambiar jugadores', 'Change players') : tr('Salir de la sala', 'Leave the room')}
           </button>
-          <button className="btn btn-primary" autoFocus onClick={onAgain}>
-            {tr('Jugar otra', 'Play again')}
-          </button>
+          {(!room || room.isHost) && (
+            <button className="btn btn-primary" autoFocus onClick={onAgain}>
+              {tr('Jugar otra', 'Play again')}
+            </button>
+          )}
         </>
       }
     >
@@ -508,6 +512,7 @@ export function GameOverModal({
       </ol>
       <p className="muted">
         {count(state.turn, ['turno', 'turnos'], ['turn', 'turns'])} · {count(challenges, ['desafío resuelto', 'desafíos resueltos'], ['challenge resolved', 'challenges resolved'])}
+        {room && !room.isHost && ` · ${tr(`Si ${room.hostName} empieza otra partida, entrarás directamente.`, `If ${room.hostName} starts another game, you will join it automatically.`)}`}
       </p>
     </Modal>
   );
