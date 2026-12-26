@@ -7,19 +7,23 @@ cualquiera de los dos) y algunas tienen una habilidad. Cuando un jugador reúne 
 cartas que marca la regla, se proclama un desafío; los rivales tienen su turno para responder y el
 territorio se lo lleva la pila más fuerte. Gana quien conquista los territorios que fija la regla.
 
+**[Jugar ahora](https://mariogape.github.io/TOGRA/)**: en el ordenador o en el móvil, sin instalar nada. Contra la IA,
+varios en la misma pantalla o [cada uno en su dispositivo](#jugar-cada-uno-en-su-dispositivo).
+
 ![Las cartas de la baraja física](imprenta/muestrario.jpg)
 
 Este repositorio contiene tres cosas:
 
-- **El juego digital**: una aplicación web, en español y en inglés, para jugar en local contra la IA o entre
-  varias personas en la misma pantalla.
+- **El juego digital**: una aplicación web, en español y en inglés, para jugar contra la IA, entre varias
+  personas en la misma pantalla o cada una en su dispositivo.
 - **El simulador y el evaluador**: juegan miles de partidas entre IAs para comparar reglas.
 - **La baraja física**: ilustraciones, cartas maquetadas y scripts para generar los PDF de imprenta, en
   [`imprenta/`](imprenta/).
 
-> **In English**: TOGRA is a territory-control card game for 2 to 5 players. The web app has an ES/EN switch, and
-> there is an English [rulebook](imprenta/reglamento/pdf/TOGRA-rulebook-screen.pdf). To play: `npm ci`, `npm run dev`,
-> open <http://localhost:5173> and press **EN**. The rest of the documentation is in Spanish.
+> **In English**: TOGRA is a territory-control card game for 2 to 5 players.
+> [Play it in your browser](https://mariogape.github.io/TOGRA/) and press **EN**: against the AI, on a shared screen, or
+> each player on their own device with a room code. There is also an English
+> [rulebook](imprenta/reglamento/pdf/TOGRA-rulebook-screen.pdf). The rest of the documentation is in Spanish.
 
 ## Estado
 
@@ -43,6 +47,18 @@ aplicación lo enseña al pulsar **Reglas**, y también está en PDF:
 - Para rehacer la baraja física: Python 3 y Google Chrome o Chromium. Ver
   [`imprenta/README.md`](imprenta/README.md).
 
+## Jugar cada uno en su dispositivo
+
+1. Quien organiza la partida elige **Cada uno en el suyo** y pulsa **Crear la sala**.
+2. Los demás entran con el enlace o el código QR que aparece, o con **Entrar con una clave** y las seis letras de la
+   sala.
+3. Cuando están todos, quien la creó pulsa **Empezar la partida**. Su página tiene que seguir abierta: la partida se
+   lleva desde ahí.
+
+Se puede recargar la página o perder la conexión y volver al mismo sitio. Los mensajes van cifrados y pasan por
+servidores públicos gratuitos, que no dan garantía de servicio. El detalle está en
+[`docs/partidas-en-linea.md`](docs/partidas-en-linea.md).
+
 ## Jugar una partida en local
 
 1. Clona el repositorio y entra en su carpeta.
@@ -55,7 +71,7 @@ aplicación lo enseña al pulsar **Reglas**, y también está en PDF:
    npm run dev
    ```
 4. Abre <http://localhost:5173> en el navegador.
-5. En la pantalla de preparación, elige en **Jugadores** cuántos sois (de 2 a 5) y, para cada uno, si es
+5. En la pantalla de preparación, deja **En este dispositivo** y elige en **Jugadores** cuántos sois (de 2 a 5) y, para cada uno, si es
    humano o IA y con qué nivel: Fácil, Normal, Difícil o Experto. La primera vez hay un jugador humano
    contra una IA de nivel Normal.
 6. La primera vez, la versión de producción ya viene activa. Si has cambiado las reglas, abre
@@ -74,7 +90,8 @@ En la mesa:
   descargar. Otra pestaña resume las reglas de la partida en curso, que cambian si se juega con variantes.
 - El **historial** dibuja cada jugada en una línea: quién, qué carta, en qué territorio y qué provocó. Al pasar
   el cursor se lee la jugada entera. **Descargar** guarda la partida completa en un archivo de texto.
-- Al pasar el cursor por una carta o un territorio, se ve ampliado.
+- Al pasar el cursor por una carta o un territorio, se ve ampliado. En una pantalla táctil, se amplía al mantenerlo
+  pulsado.
 
 Al empezar una partida, la aplicación guarda los ajustes de la pantalla de preparación en el navegador.
 
@@ -91,12 +108,16 @@ partida se ve como espectador. Con 4 jugadores se puede jugar por equipos.
 | `npm test` | Tests automáticos (Vitest) |
 | `npm run test:watch` | Tests en modo continuo |
 | `npm run typecheck` | Comprobación de tipos |
+| `npm run publicar` | Actualiza la web publicada (hace falta permiso para subir al repositorio) |
 | `npm run sim -- --help` | Simulador de partidas entre IAs |
 | `npm run evaluar -- run --configs …` | Mide variantes de reglas y les pone nota |
 | `npm run validar -- anclas` | Comprobaciones de validez de esa nota |
 
 El simulador, el evaluador y la IA están explicados en
 [`docs/simulador-e-ia.md`](docs/simulador-e-ia.md).
+
+La web publicada no cambia sola: `npm run publicar` compila lo que hay en el último commit y lo sube a la rama
+`gh-pages`, que es la que sirve GitHub Pages.
 
 ## Mapa de carpetas
 
@@ -107,6 +128,7 @@ src/
   engine/     motor del juego
   ai/         bots: aleatorio, heurístico e ISMCTS
   sim/        simulador, estadísticas y evaluador
+  net/        partidas en línea: salas, mensajes y cifrado
   ui/         aplicación web (React)
 tests/        tests automáticos
 scripts/      baterías de experimentos y utilidades; listas de variantes en scripts/listas/
@@ -146,6 +168,7 @@ El índice completo, con el estado de cada documento, está en [`docs/README.md`
 
 Vigentes:
 
+- [`docs/partidas-en-linea.md`](docs/partidas-en-linea.md): cómo se juega en línea, qué se envía y sus límites.
 - [`docs/simulador-e-ia.md`](docs/simulador-e-ia.md): simulador, evaluador, cómo cambiar las reglas e IA.
 - [`docs/sistema-evaluacion.md`](docs/sistema-evaluacion.md): la nota con la que se comparan las variantes.
 - [`docs/reglamento-interpretacion.md`](docs/reglamento-interpretacion.md): el reglamento original, las
@@ -162,6 +185,7 @@ Anteriores a la versión de producción e históricos:
 
 ## Créditos y licencias
 
+- Los códigos QR de las salas los dibuja [`uqr`](https://github.com/unjs/uqr) (licencia MIT).
 - Las ilustraciones de las cartas (`imprenta/ilustraciones/`, que también usa la aplicación desde
   `public/cards/`) se generaron con Gemini.
 - La IA implementa ISMCTS a partir del artículo de Cowling, Powley y Whitehouse (2012) y sigue la

@@ -11,6 +11,7 @@ recoge lo que se sabía en su fecha; los más antiguos tienen arriba una nota qu
 
 | Documento | Qué contiene |
 |---|---|
+| [`partidas-en-linea.md`](partidas-en-linea.md) | Cómo se juega cada uno en su dispositivo, cómo funciona por dentro, qué se envía y sus límites |
 | [`simulador-e-ia.md`](simulador-e-ia.md) | Cómo usar el simulador y el evaluador, cómo cambiar las reglas y cómo funciona la IA |
 | [`sistema-evaluacion.md`](sistema-evaluacion.md) | La nota de diversión con la que se comparan las variantes: qué mide, cómo se validó y sus límites |
 | [`reglamento-interpretacion.md`](reglamento-interpretacion.md) | El reglamento original (`OFFICIAL` en el código), las aclaraciones del autor y la definición de cada variante, también de las que forman la versión de producción (apartado 4). No la describe como juego completo |

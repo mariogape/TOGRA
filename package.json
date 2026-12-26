@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "publicar": "node scripts/publicar.ts",
     "sim": "node src/sim/cli.ts",
     "evaluar": "node src/sim/evaluate.ts",
     "validar": "node src/sim/validate.ts"
